@@ -51,6 +51,7 @@
       <nav class="head-nav" aria-label="Main">
         <a href="#arcade">Games</a>
         <a href="#science">Why it works</a>
+        <a href="#parents">Parents</a>
         <a href="#member">Member area</a>
         <a href="#letters">Letters</a>
         <a href="#plans">Plans</a>
@@ -71,14 +72,14 @@
         <div class="hero-copy">
           <span class="hero-pill"><i aria-hidden="true"></i> Reading games for ages 3–7</span>
           <h1>Reading clicks when it feels like <mark>play</mark>.</h1>
-          <p class="lead">Nine joyful games teach real phonics: letter sounds, blending, rhyme, sight words and handwriting. Play free in the browser. Sign in and the member area keeps every letter and lesson in one happy place.</p>
+          <p class="lead">Nine joyful games teach real phonics with the picture clues from the SenseAble program: letter sounds, blending, rhyme, sight words and handwriting. Play free in the browser. Sign in and the member area keeps every letter and lesson in one happy place.</p>
           <div class="hero-actions">
             <a class="btn btn--coral" href="#arcade">Play free games</a>
             <a class="btn btn--white" href="/member">Open the member area</a>
           </div>
           <div class="hero-facts">
             <div><b>9 games</b><span>3D worlds and 2D favorites</span></div>
-            <div><b>26 letters</b><span>sounds, tracing and games</span></div>
+            <div><b>26 letters</b><span>SenseAble picture clues</span></div>
             <div><b>59 lessons</b><span>inside the member area</span></div>
           </div>
         </div>
@@ -212,7 +213,7 @@
             </li>
             <li class="pillar">
               <div class="pillar-icon" style="--tint:#DFF8EC" aria-hidden="true">🔤</div>
-              <div><h3>Phonics</h3><p>Link every letter to its sound, with the sound spoken the moment it appears.</p></div>
+              <div><h3>Phonics</h3><p>Link every letter to its sound, with the sound spoken the moment it appears and a picture clue to hold it in memory.</p></div>
             </li>
             <li class="pillar">
               <div class="pillar-icon" style="--tint:#FFF3D6" aria-hidden="true">⚡</div>
@@ -261,9 +262,9 @@
             <div class="mock-stat" style="--tint:#DFF8EC"><b>8</b><span>lessons done</span></div>
             <div class="mock-stat" style="--tint:#FFF3D6"><b>🚀</b><span>Star Letters</span></div>
           </div>
-          <div class="mock-row"><em aria-hidden="true">🔤</em> Letter A · apple <span class="mock-bar"><span style="width:100%"></span></span></div>
-          <div class="mock-row"><em aria-hidden="true">🅱️</em> Letter B · ball <span class="mock-bar"><span style="width:100%"></span></span></div>
-          <div class="mock-row"><em aria-hidden="true">🐱</em> Letter C · cat <span class="mock-bar"><span style="width:62%"></span></span></div>
+          <div class="mock-row"><em aria-hidden="true">🍎</em> Letter A · apple <span class="mock-bar"><span style="width:100%"></span></span></div>
+          <div class="mock-row"><em aria-hidden="true">🏏</em> Letter B · bat <span class="mock-bar"><span style="width:100%"></span></span></div>
+          <div class="mock-row"><em aria-hidden="true">🍪</em> Letter C · cookie <span class="mock-bar"><span style="width:62%"></span></span></div>
         </div>
       </div>
     </section>
@@ -273,19 +274,71 @@
       <div class="wrap">
         <div class="lab-top">
           <div class="sec-head">
-            <span class="kicker kicker--grape">Letter lab</span>
-            <h2>Tap a letter. Play its game.</h2>
-            <p class="sec-lead">Every letter opens Letter Breaker with that letter as the star. Play a letter to mark it done and grow your progress bar.</p>
+            <span class="kicker kicker--grape">The SenseAble alphabet chart</span>
+            <h2>Tap a letter. Hear its sound. Play its game.</h2>
+            <p class="sec-lead">Every letter uses the picture clue from the SenseAble program. A is an apple. B is a bat. D is a duck. Tap a letter to open its game. Each new letter adds a sticker to your bar.</p>
           </div>
           <div class="lab-progress">
-            <div class="lab-progress-label"><span>Letters played</span><span id="labCount">0 of 26</span></div>
+            <div class="lab-progress-label"><span>Sticker jar</span><span id="labCount">0 of 26</span></div>
             <div class="lab-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="26" aria-valuenow="0" id="labBar"><span style="width:0%"></span></div>
           </div>
         </div>
         <div class="letter-grid" id="letterGrid"></div>
+        <div class="sound-board" id="soundBoard" aria-label="More SenseAble sound symbols"></div>
         <div class="lab-foot">
           <p>Every letter has a sound and a picture clue. Tap one to start. <a href="/member" style="color:var(--sky-deep)">Sign in</a> to save your progress.</p>
-          <button class="lab-reset" type="button" id="labReset" hidden>Reset progress</button>
+          <div class="lab-foot-actions">
+            <a class="btn btn--white btn--sm" href="/assets/img/senseable-alphabet-chart.jpg" target="_blank" rel="noopener">🖨️ Print the SenseAble chart</a>
+            <button class="lab-reset" type="button" id="labReset" hidden>Reset progress</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOR PARENTS -->
+    <section class="section parents" id="parents">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="kicker kicker--teal">For parents</span>
+          <h2>Easy to help. Easy to see progress.</h2>
+          <p class="sec-lead">You do not need to teach reading. Sit close, press play, and use the same picture clues your child sees in the games.</p>
+        </div>
+        <div class="parent-grid">
+          <article class="parent-card" style="--tint:#FFF3D6">
+            <span class="parent-emoji" aria-hidden="true">⏱️</span>
+            <h3>5 minutes a day</h3>
+            <p>One letter or one game is enough. Short, happy practice beats a long lesson. Stop while your child still smiles.</p>
+          </article>
+          <article class="parent-card" style="--tint:#EAF5FF">
+            <span class="parent-emoji" aria-hidden="true">🖼️</span>
+            <h3>Say the clue together</h3>
+            <p>Point to the picture and say the word: “A is an apple. B is a bat.” Ask your child to say it back, then let them play.</p>
+          </article>
+          <article class="parent-card" style="--tint:#DFF8EC">
+            <span class="parent-emoji" aria-hidden="true">⭐</span>
+            <h3>Watch progress grow</h3>
+            <p>Letters played and lessons ticked get saved in the member area. Open it with your child to see each new sticker.</p>
+          </article>
+          <article class="parent-card" style="--tint:#FFE8F2">
+            <span class="parent-emoji" aria-hidden="true">🛡️</span>
+            <h3>Safe by design</h3>
+            <p>No ads, no chat and no in-game buying. Sound comes from the browser, so there is nothing to install.</p>
+          </article>
+        </div>
+        <div class="parent-tip">
+          <div class="parent-tip-copy">
+            <span class="kicker kicker--sun">A SenseAble routine</span>
+            <h3>1. Tap a letter · 2. Say the clue · 3. Play the game</h3>
+            <p>The picture clues come from the SenseAble Alphabet Chart, used by Jeanne Northup for more than 50 years. You can print the chart for the fridge or the homework table.</p>
+            <div class="parent-tip-actions">
+              <a class="btn btn--coral btn--sm" href="/assets/img/senseable-alphabet-chart.jpg" target="_blank" rel="noopener">See the full chart</a>
+              <a class="btn btn--white btn--sm" href="/faqs">Parent FAQs</a>
+              <a class="btn btn--white btn--sm" href="/dyslexia">Help with dyslexia</a>
+            </div>
+          </div>
+          <a class="parent-chart" href="/assets/img/senseable-alphabet-chart.jpg" target="_blank" rel="noopener" aria-label="Open the SenseAble alphabet chart">
+            <img src="assets/img/senseable-alphabet-chart.jpg" width="1072" height="2200" loading="lazy" alt="The SenseAble alphabet chart: each letter with its picture clue, plus short and long vowels, soft c and soft g" />
+          </a>
         </div>
       </div>
     </section>
@@ -384,6 +437,7 @@
       <nav class="foot-links" aria-label="Footer">
         <a href="#arcade">Games</a>
         <a href="#science">Why it works</a>
+        <a href="#parents">Parents</a>
         <a href="#plans">Plans</a>
         <a href="/our-story">Our Story</a>
         <a href="/dyslexia">Dyslexia</a>

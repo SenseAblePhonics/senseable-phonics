@@ -165,7 +165,7 @@ function viewOverview() {
       h('div', null,
         h('h1', null, `Hi, ${state.user.name || 'friend'}! ⭐`),
         h('p', null, letters.length === 0
-          ? 'Let’s play the first letter today. Tap a letter in the Letter Lab or open a game.'
+          ? 'Let’s play the first letter today. Tap a letter in the Letter Lab or open a game. 🍎'
           : letters.length >= 26
             ? 'Wow! All 26 letters played. Try the lessons below to keep going.'
             : `You have played ${letters.length} of 26 letters. Keep going — you are doing great!`)
@@ -208,6 +208,15 @@ function viewOverview() {
       )
     : null;
 
+  const tip = h('div', { class: 'mb-card mb-tip' },
+    h('h2', null, 'Grown-up tip'),
+    h('p', null, 'Try 5 happy minutes: tap a letter in the Letter Lab or open one game. Say the picture clue together — A is an apple, B is a bat, P is a penguin. Stop while it still feels like play.'),
+    h('div', { class: 'mb-actions' },
+      h('a', { class: 'btn btn--white btn--sm', href: '/#parents' }, 'Open the parent guide'),
+      h('a', { class: 'btn btn--white btn--sm', href: '/assets/img/senseable-alphabet-chart.jpg', target: '_blank', rel: 'noopener' }, 'Print the alphabet chart')
+    )
+  );
+
   const quick = h('div', { class: 'mb-card' },
     h('h2', null, 'Jump back in'),
     h('p', { class: 'mb-sub' }, 'Pick a game and keep the streak going.'),
@@ -225,7 +234,7 @@ function viewOverview() {
     )
   );
 
-  mbMain.replaceChildren(greet, stats, letterCard, nextCard, quick);
+  mbMain.replaceChildren(greet, stats, letterCard, tip, nextCard, quick);
 }
 
 function viewLessons() {
@@ -315,9 +324,11 @@ function viewAccount() {
     h('h2', null, 'Plans and billing'),
     h('p', { class: 'mb-sub' }, 'How to change or cancel your plan.'),
     h('p', { class: 'mb-note' },
-      'To change or cancel your plan, or to update your payment details, contact us through the form on ‘senseable.com’ and we will take care of it.',
-      ' ',
-      h('a', { href: 'https://senseable.com/', target: '_blank', rel: 'noopener', style: 'color:var(--sky-deep)' }, 'Open senseable.com')
+      'To change or cancel your plan, or to update your payment details, email us at ',
+      h('a', { href: 'mailto:info@senseable.com', style: 'color:var(--sky-deep)' }, 'info@senseable.com'),
+      ' or use the ',
+      h('a', { href: '/contact', style: 'color:var(--sky-deep)' }, 'contact page'),
+      '. We will take care of it.'
     )
   );
 

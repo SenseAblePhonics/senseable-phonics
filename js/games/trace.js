@@ -53,7 +53,7 @@ export default {
     const canvas = h('canvas', { class: 'trc-canvas', 'aria-label': 'Tracing area' });
 
     const promptTitle = h('span', { class: 'trc-ptitle' }, 'Trace the letter ', h('b', { class: 'trc-ch' }, 'A'));
-    const promptSub = h('small', {}, 'A says "ah", like 🍎 apple');
+    const promptSub = h('small', {}, 'A says "ă", like 🍎 apple');
     const prompt = h('div', { class: 'g-prompt' }, h('div', {}, promptTitle, promptSub));
     const meterFill = h('span');
     const meterPct = h('em', {}, '0% traced');

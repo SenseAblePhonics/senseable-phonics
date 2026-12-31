@@ -1,6 +1,6 @@
 // SenseAble Phonics — site controller.
 // Builds the letter grid, the game filters and the game launcher.
-import { $, $$, h, LETTERS, store } from './kit.js';
+import { $, $$, h, LETTERS, PHONICS_MARKS, store } from './kit.js';
 import { sfx, stopSpeech, unlockAudio } from './audio.js';
 
 const LOADERS = {
@@ -183,7 +183,7 @@ function renderLetters() {
       class: 'letter-tile' + (done ? ' is-done' : ''),
       type: 'button',
       dataset: { letter: item.l },
-      'aria-label': `Letter ${item.l}. ${item.word}. Opens Letter Breaker.`,
+      'aria-label': `Letter ${item.l}. ${item.word}. ${item.cue ? 'Picture clue: ' + item.cue + '. ' : ''}Opens Letter Breaker.`,
       style: { '--lc': item.color },
       onclick: () => {
         sfx('click');
@@ -193,6 +193,7 @@ function renderLetters() {
     },
       h('span', { class: 'lt-char' }, item.l),
       h('span', { class: 'lt-cue', 'aria-hidden': 'true' }, item.cue),
+      h('span', { class: 'lt-word' }, item.word),
       h('span', { class: 'lt-sound' }, `/${item.sound}/`),
       done ? h('span', { class: 'lt-done', 'aria-hidden': 'true' }, '✓') : null
     );
@@ -200,6 +201,43 @@ function renderLetters() {
   });
   updateLabProgress();
 }
+
+// SenseAble sound symbols: short and long vowels, soft c and soft g.
+function renderSoundBoard() {
+  const host = $('#soundBoard');
+  if (!host) return;
+  host.innerHTML = '';
+  PHONICS_MARKS.forEach((group) => {
+    if (group.board) {
+      host.append(
+        h('div', { class: 'sound-card sound-card--board', style: { '--tint': group.title === 'Short vowels' ? '#DFF8EC' : '#FFF3D6' } },
+          h('div', { class: 'sound-board-title' }, group.title),
+          h('div', { class: 'sound-board-grid' },
+            ...group.items.map((it) =>
+              h('span', { class: 'sound-mark', title: it.word },
+                h('b', null, it.mark),
+                h('small', null, it.word)
+              )
+            )
+          )
+        )
+      );
+    } else {
+      host.append(
+        h('div', { class: 'sound-card sound-card--soft', style: { '--tint': group.title === 'Soft c' ? '#EAF5FF' : '#FFE8F2' } },
+          h('span', { class: 'sound-soft-cue', 'aria-hidden': 'true' }, group.cue),
+          h('div', null,
+            h('small', { class: 'sound-soft-label' }, group.title),
+            h('b', { class: 'sound-soft-mark' }, group.mark),
+            h('span', { class: 'sound-soft-word' }, `like ${group.word}`)
+          )
+        )
+      );
+    }
+  });
+}
+
+renderSoundBoard();
 
 if (labReset) {
   labReset.addEventListener('click', () => {

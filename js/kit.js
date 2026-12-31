@@ -128,33 +128,50 @@ export function confetti(host = document.body, count = 80) {
 }
 
 // ---- The alphabet. Every letter has a cue picture (emoji) and its main sound.
+// The cue words come from the SenseAble Alphabet Chart (© SenseAble, L.L.C.):
+// A is an apple, B is a bat, D is a duck, P is a penguin, and so on. Use the
+// same picture clue as the program so a child learns one link for each letter.
 export const LETTERS = [
   { l: 'A', cue: '🍎', word: 'apple', sound: 'ah', color: '#FF5B2E' },
-  { l: 'B', cue: '⚽', word: 'ball', sound: 'buh', color: '#00BFA6' },
-  { l: 'C', cue: '🐱', word: 'cat', sound: 'kuh', color: '#FFC83D' },
-  { l: 'D', cue: '🐶', word: 'dog', sound: 'duh', color: '#8B5CF6' },
+  { l: 'B', cue: '🏏', word: 'bat', sound: 'buh', color: '#00BFA6' },
+  { l: 'C', cue: '🍪', word: 'cookie', sound: 'kuh', color: '#FFC83D' },
+  { l: 'D', cue: '🦆', word: 'duck', sound: 'duh', color: '#8B5CF6' },
   { l: 'E', cue: '🥚', word: 'egg', sound: 'eh', color: '#38BDF8' },
   { l: 'F', cue: '🐟', word: 'fish', sound: 'fff', color: '#F472B6' },
-  { l: 'G', cue: '🐐', word: 'goat', sound: 'guh', color: '#FF5B2E' },
-  { l: 'H', cue: '🎩', word: 'hat', sound: 'huh', color: '#00BFA6' },
-  { l: 'I', cue: '🎨', word: 'ink', sound: 'ih', color: '#FFC83D' },
-  { l: 'J', cue: '🍯', word: 'jam', sound: 'juh', color: '#8B5CF6' },
-  { l: 'K', cue: '🪁', word: 'kite', sound: 'kuh', color: '#38BDF8' },
-  { l: 'L', cue: '🦁', word: 'lion', sound: 'lll', color: '#F472B6' },
-  { l: 'M', cue: '🌙', word: 'moon', sound: 'mmm', color: '#FF5B2E' },
-  { l: 'N', cue: '🪺', word: 'nest', sound: 'nnn', color: '#00BFA6' },
+  { l: 'G', cue: '👻', word: 'ghost', sound: 'guh', color: '#FF5B2E' },
+  { l: 'H', cue: '🐴', word: 'horse', sound: 'huh', color: '#00BFA6' },
+  { l: 'I', cue: '✋', word: 'itch', sound: 'ih', color: '#FFC83D' },
+  { l: 'J', cue: '🤸', word: 'jumping jack', sound: 'juh', color: '#8B5CF6' },
+  { l: 'K', cue: '⚽', word: 'kicking', sound: 'kuh', color: '#38BDF8' },
+  { l: 'L', cue: '💡', word: 'lamp', sound: 'lll', color: '#F472B6' },
+  { l: 'M', cue: '⛰️', word: 'mountain', sound: 'mmm', color: '#FF5B2E' },
+  { l: 'N', cue: '👃', word: 'nose', sound: 'nnn', color: '#00BFA6' },
   { l: 'O', cue: '🐙', word: 'octopus', sound: 'ah', color: '#FFC83D' },
-  { l: 'P', cue: '🐷', word: 'pig', sound: 'puh', color: '#8B5CF6' },
+  { l: 'P', cue: '🐧', word: 'penguin', sound: 'puh', color: '#8B5CF6' },
   { l: 'Q', cue: '👑', word: 'queen', sound: 'kwuh', color: '#38BDF8' },
-  { l: 'R', cue: '🌧️', word: 'rain', sound: 'rrr', color: '#F472B6' },
-  { l: 'S', cue: '☀️', word: 'sun', sound: 'sss', color: '#FF5B2E' },
-  { l: 'T', cue: '🎈', word: 'top', sound: 'tuh', color: '#00BFA6' },
-  { l: 'U', cue: '☂️', word: 'umbrella', sound: 'uh', color: '#FFC83D' },
-  { l: 'V', cue: '🚐', word: 'van', sound: 'vvv', color: '#8B5CF6' },
-  { l: 'W', cue: '🕸️', word: 'web', sound: 'wuh', color: '#38BDF8' },
-  { l: 'X', cue: '🦊', word: 'fox', sound: 'ks', color: '#F472B6' },
-  { l: 'Y', cue: '🧶', word: 'yarn', sound: 'yuh', color: '#FF5B2E' },
+  { l: 'R', cue: '🐓', word: 'rooster', sound: 'rrr', color: '#F472B6' },
+  { l: 'S', cue: '🐍', word: 'snake', sound: 'sss', color: '#FF5B2E' },
+  { l: 'T', cue: '☎️', word: 'telephone', sound: 'tuh', color: '#00BFA6' },
+  { l: 'U', cue: '🙌', word: 'up', sound: 'uh', color: '#FFC83D' },
+  { l: 'V', cue: '🏺', word: 'vase', sound: 'vvv', color: '#8B5CF6' },
+  { l: 'W', cue: '🌊', word: 'water', sound: 'wuh', color: '#38BDF8' },
+  { l: 'X', cue: '📦', word: 'box', sound: 'ks', color: '#F472B6' },
+  { l: 'Y', cue: '💛', word: 'yellow', sound: 'yuh', color: '#FF5B2E' },
   { l: 'Z', cue: '🦓', word: 'zebra', sound: 'zzz', color: '#00BFA6' },
 ];
 
 export const LETTER_BY_CHAR = LETTERS.reduce((m, item) => { m[item.l] = item; return m; }, {});
+
+// Extra SenseAble chart symbols: short and long vowel marks, and soft c and g.
+export const PHONICS_MARKS = [
+  { title: 'Short vowels', board: true, items: [
+    { mark: 'ă', word: 'apple' }, { mark: 'ĕ', word: 'egg' }, { mark: 'ĭ', word: 'itch' },
+    { mark: 'ŏ', word: 'octopus' }, { mark: 'ŭ', word: 'up' },
+  ] },
+  { title: 'Long vowels', board: true, items: [
+    { mark: 'ā', word: 'says A' }, { mark: 'ē', word: 'says E' }, { mark: 'ī', word: 'says I' },
+    { mark: 'ō', word: 'says O' }, { mark: 'ū', word: 'says U' },
+  ] },
+  { title: 'Soft c', mark: 'ç', word: 'cent', cue: '¢' },
+  { title: 'Soft g', mark: 'ġ', word: 'gingerbread', cue: '🍪' },
+];
