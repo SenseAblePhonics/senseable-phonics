@@ -1067,6 +1067,222 @@
     @media (max-width: 480px) {
       .breakout-game-area { top: 50px; }
     }
+    /* ===== MODERN LANDING (2026 refresh) ===== */
+    .lp {
+      --ink: #16173A;
+      --ink-soft: #55587C;
+      --line: #E3E6F3;
+      --paper: #F4F6FD;
+      --indigo: #4636FF;
+      --indigo-deep: #2C1FC0;
+      --sun: #FFC53D;
+      --sun-deep: #D99B00;
+      --coral: #FF6B5E;
+      --mint: #12C48B;
+      --sky: #2FA8FF;
+      font-family: 'Nunito', sans-serif;
+      color: var(--ink);
+      background: #fff;
+    }
+    .lp h1, .lp h2, .lp h3 {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .lp-wrap { max-width: 1120px; margin: 0 auto; }
+    .lp-section { padding: 88px 20px; }
+
+    /* Buttons — push-button style */
+    .lp-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 1.05rem;
+      padding: 15px 28px; border-radius: 999px; border: 2px solid transparent;
+      cursor: pointer; text-decoration: none; white-space: nowrap;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+    }
+    .lp-btn:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+    .lp-btn--sm { padding: 10px 20px; font-size: 0.92rem; }
+    .lp-btn--block { display: flex; width: 100%; }
+    .lp-btn--primary { background: var(--indigo); color: #fff; box-shadow: 0 6px 0 var(--indigo-deep); }
+    .lp-btn--primary:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--indigo-deep); color: #fff; }
+    .lp-btn--primary:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--indigo-deep); }
+    .lp-btn--ghost { background: #fff; color: var(--ink); border-color: var(--ink); box-shadow: 0 6px 0 var(--ink); }
+    .lp-btn--ghost:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--ink); color: var(--ink); }
+    .lp-btn--ghost:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+    .lp-btn--sun { background: var(--sun); color: var(--ink); box-shadow: 0 6px 0 var(--sun-deep); }
+    .lp-btn--sun:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--sun-deep); color: var(--ink); }
+    .lp-btn--sun:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--sun-deep); }
+    .lp-btn--light { background: #fff; color: var(--indigo); box-shadow: 0 6px 0 rgba(0,0,0,0.18); }
+    .lp-btn--light:hover { transform: translateY(-2px); box-shadow: 0 8px 0 rgba(0,0,0,0.18); color: var(--indigo); }
+
+    /* Nav */
+    .lp-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 60; transition: background 0.25s, box-shadow 0.25s; }
+    .lp-nav.is-scrolled { background: rgba(255,255,255,0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line), 0 8px 24px rgba(22,23,58,0.06); }
+    .lp-nav-inner { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .lp-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+    .lp-logo img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid var(--ink); }
+    .lp-logo-name { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 1.3rem; line-height: 1; display: flex; flex-direction: column; }
+    .lp-logo-name small { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.68rem; letter-spacing: 0.02em; color: var(--ink-soft); margin-top: 3px; }
+    .lp-links { display: flex; align-items: center; gap: 28px; }
+    .lp-links a { font-weight: 800; font-size: 0.95rem; color: var(--ink); text-decoration: none; }
+    .lp-links a:hover { color: var(--indigo); }
+
+    /* Hero */
+    .lp-hero { position: relative; background: var(--paper); padding: 136px 20px 76px; overflow: hidden; }
+    .lp-hero::before { content: ''; position: absolute; width: 720px; height: 720px; right: -180px; top: -220px; border-radius: 50%; background: radial-gradient(circle, rgba(255,197,61,0.55) 0%, rgba(255,197,61,0) 65%); pointer-events: none; }
+    .lp-hero::after { content: ''; position: absolute; width: 560px; height: 560px; left: -200px; bottom: -260px; border-radius: 50%; background: radial-gradient(circle, rgba(70,54,255,0.16) 0%, rgba(70,54,255,0) 65%); pointer-events: none; }
+    .lp-hero-grid { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
+    .lp-eyebrow { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 15px; font-weight: 800; font-size: 0.85rem; color: var(--ink); }
+    .lp-eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
+    .lp-hero h1 { font-size: clamp(2.7rem, 5.2vw, 4.5rem); line-height: 1.02; margin: 20px 0 20px; }
+    .lp-hero .lead { font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.6; color: var(--ink-soft); max-width: 32em; margin: 0 0 30px; font-weight: 600; }
+    .lp-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .lp-facts { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 40px 0 0; padding: 26px 0 0; border-top: 1.5px solid var(--line); }
+    .lp-facts div { margin: 0; }
+    .lp-facts dt, .lp-facts b { display: block; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 1.55rem; line-height: 1.1; color: var(--ink); }
+    .lp-facts dd, .lp-facts span { display: block; font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); margin-top: 4px; max-width: 11em; }
+
+    .lp-art { position: relative; }
+    .lp-collage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; background: #fff; padding: 18px; border-radius: 32px; border: 2px solid var(--ink); box-shadow: 12px 12px 0 var(--ink); }
+    .lp-tile { border-radius: 20px; background: var(--paper); padding: 10px; aspect-ratio: 1; display: flex; }
+    .lp-tile img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .lp-tile:nth-child(2) { transform: rotate(2deg); }
+    .lp-tile:nth-child(4) { transform: rotate(-2deg); }
+    .lp-tile:nth-child(6) { transform: rotate(1.5deg); }
+
+    /* Letter strip */
+    .lp-marquee { background: #fff; padding: 16px 0; border-top: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+    .lp-marquee img { height: 62px; width: 62px; object-fit: contain; margin: 0 10px; flex: none; }
+
+    /* Section heads */
+    .lp-h2 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.06; margin: 0 0 14px; }
+    .lp-lead { color: var(--ink-soft); font-size: 1.08rem; line-height: 1.6; max-width: 40em; margin: 0; font-weight: 600; }
+
+    /* Games — dark arcade */
+    .lp-games { background: var(--ink); color: #fff; position: relative; overflow: hidden; }
+    .lp-games::before { content: ''; position: absolute; width: 680px; height: 680px; left: 50%; top: -420px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(70,54,255,0.5) 0%, rgba(70,54,255,0) 70%); pointer-events: none; }
+    .lp-games .lp-wrap { position: relative; z-index: 1; }
+    .lp-games .lp-h2 { color: #fff; }
+    .lp-games .lp-lead { color: rgba(255,255,255,0.68); }
+    .lp-games-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
+    .lp-game { position: relative; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 12px; background: #21233F; border: 1.5px solid rgba(255,255,255,0.1); border-radius: 24px; padding: 24px; cursor: pointer; font: inherit; color: #fff; transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease; }
+    .lp-game:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.45); background: #272A4B; }
+    .lp-game:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+    .lp-game-icon { width: 58px; height: 58px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 30px; background: var(--tint, rgba(255,255,255,0.1)); }
+    .lp-game h3 { font-size: 1.35rem; margin: 0; color: #fff; }
+    .lp-game p { margin: 0; font-size: 0.95rem; line-height: 1.5; color: rgba(255,255,255,0.68); font-weight: 600; }
+    .lp-game-play { margin-top: auto; padding-top: 8px; display: inline-flex; align-items: center; gap: 8px; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 0.95rem; color: var(--play, #fff); }
+    .lp-game-play i { width: 26px; height: 26px; border-radius: 50%; background: var(--play-bg, rgba(255,255,255,0.14)); display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; }
+    .lp-game--featured { grid-column: span 2; grid-row: span 2; background: linear-gradient(150deg, #4636FF 0%, #2FA8FF 100%); border-color: transparent; padding: 34px; justify-content: flex-end; overflow: hidden; }
+    .lp-game--featured:hover { background: linear-gradient(150deg, #4F40FF 0%, #45B2FF 100%); border-color: transparent; }
+    .lp-game--featured::before { content: '🚀'; position: absolute; right: 28px; top: 14px; font-size: 120px; line-height: 1; transform: rotate(12deg); opacity: 0.9; }
+    .lp-game--featured .lp-game-icon { background: rgba(255,255,255,0.2); }
+    .lp-game--featured h3 { font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.05; margin-top: 18px; }
+    .lp-game--featured p { font-size: 1.05rem; color: rgba(255,255,255,0.88); max-width: 22em; }
+    .lp-game--featured .lp-game-play { color: #fff; }
+    .lp-game--featured .lp-game-play i { background: #fff; color: var(--indigo); }
+    .lp-featured-tag { position: absolute; top: 24px; right: 24px; z-index: 2; background: var(--sun); color: var(--ink); font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 0.8rem; padding: 6px 13px; border-radius: 999px; }
+    .lp-games-foot { margin-top: 44px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding-top: 28px; border-top: 1.5px solid rgba(255,255,255,0.12); }
+    .lp-games-foot p { margin: 0; color: rgba(255,255,255,0.62); font-weight: 700; font-size: 0.95rem; }
+
+    /* Letters */
+    .lp-letters { background: #fff; }
+    .lp-progress { max-width: 440px; margin: 34px 0 38px; }
+    .lp-progress-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 800; color: var(--ink-soft); margin-bottom: 8px; }
+    .lp-progress-bar { height: 12px; border-radius: 999px; background: #E9ECF8; overflow: hidden; }
+    .lp-progress-bar span { display: block; height: 100%; border-radius: 999px; background: var(--indigo); }
+    .lp-letters .phonics-grid { gap: 14px; margin-bottom: 14px; }
+    .lp-letters .phonics-grid li { background: #fff; border: 1.5px solid var(--line); border-radius: 22px; padding: 10px; box-shadow: none; transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
+    .lp-letters .phonics-grid li:hover { transform: translateY(-4px); border-color: var(--ink); box-shadow: 0 12px 24px rgba(22,23,58,0.1); }
+    .lp-letters .phonics-grid li:active { transform: scale(0.96); }
+    .lp-letters .phonics-grid li img { border-radius: 14px; }
+    .lp-letter-done { position: absolute; top: 4px; right: 4px; background: var(--mint); color: #fff; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+    .lp-reset { background: none; border: none; color: var(--ink-soft); font: inherit; font-weight: 800; font-size: 0.9rem; text-decoration: underline; cursor: pointer; padding: 6px 4px; }
+    .lp-reset:hover { color: var(--ink); }
+
+    /* Features */
+    .lp-features { background: var(--paper); }
+    .lp-features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
+    .lp-feature { background: #fff; border: 1.5px solid var(--line); border-radius: 24px; padding: 28px; }
+    .lp-feature-icon { width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; background: var(--tint, var(--paper)); margin-bottom: 18px; }
+    .lp-feature h3 { font-size: 1.3rem; margin: 0 0 8px; }
+    .lp-feature p { margin: 0; color: var(--ink-soft); font-weight: 600; line-height: 1.55; font-size: 0.98rem; }
+
+    /* Pricing */
+    .lp-plans { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; max-width: 840px; margin-top: 44px; }
+    .lp-plan { position: relative; background: #fff; border: 2px solid var(--ink); border-radius: 28px; padding: 34px; }
+    .lp-plan h3 { font-size: 1.35rem; margin: 0 0 6px; }
+    .lp-price { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 3.2rem; line-height: 1; margin: 14px 0 4px; letter-spacing: -0.03em; }
+    .lp-price span { font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800; color: var(--ink-soft); letter-spacing: 0; margin-left: 4px; }
+    .lp-billed { font-size: 0.88rem; color: var(--ink-soft); font-weight: 700; margin: 0 0 18px; }
+    .lp-plan ul { list-style: none; padding: 0; margin: 22px 0 28px; display: grid; gap: 12px; }
+    .lp-plan li { display: flex; align-items: flex-start; gap: 10px; font-weight: 700; font-size: 0.98rem; color: var(--ink); }
+    .lp-plan li i { font-style: normal; flex: none; width: 22px; height: 22px; border-radius: 50%; background: rgba(18,196,139,0.14); color: #0A8F66; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; margin-top: 1px; }
+    .lp-plan--best { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    .lp-plan--best h3, .lp-plan--best .lp-price, .lp-plan--best li { color: #fff; }
+    .lp-plan--best .lp-price span, .lp-plan--best .lp-billed { color: rgba(255,255,255,0.75); }
+    .lp-plan--best li i { background: rgba(255,255,255,0.2); color: #fff; }
+    .lp-plan--best .lp-btn--primary { background: var(--sun); color: var(--ink); box-shadow: 0 6px 0 var(--sun-deep); }
+    .lp-plan--best .lp-btn--primary:hover { box-shadow: 0 8px 0 var(--sun-deep); }
+    .lp-plan-tag { position: absolute; top: -15px; left: 30px; background: var(--sun); color: var(--ink); font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 0.82rem; padding: 6px 14px; border-radius: 999px; }
+    .lp-note { margin: 26px 0 0; color: var(--ink-soft); font-weight: 700; font-size: 0.95rem; }
+
+    /* Testimonials */
+    .lp-quotes { background: var(--paper); }
+    .lp-quote-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
+    .lp-quote { background: #fff; border-radius: 24px; padding: 28px; border: 1.5px solid var(--line); display: flex; flex-direction: column; }
+    .lp-stars { color: var(--sun-deep); letter-spacing: 2px; font-size: 1rem; margin-bottom: 14px; }
+    .lp-quote blockquote { margin: 0 0 22px; font-size: 1.08rem; line-height: 1.55; font-weight: 700; color: var(--ink); }
+    .lp-quote figcaption { margin-top: auto; font-weight: 800; font-size: 0.9rem; color: var(--ink-soft); }
+
+    /* Final CTA */
+    .lp-cta-wrap { padding: 88px 20px; background: #fff; }
+    .lp-cta { position: relative; overflow: hidden; max-width: 1120px; margin: 0 auto; background: var(--indigo); color: #fff; border-radius: 36px; padding: 72px 40px; text-align: center; }
+    .lp-cta::before { content: ''; position: absolute; width: 480px; height: 480px; right: -160px; top: -200px; border-radius: 50%; background: radial-gradient(circle, rgba(255,197,61,0.45) 0%, rgba(255,197,61,0) 65%); }
+    .lp-cta h2 { position: relative; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.05; margin: 0 0 16px; color: #fff; }
+    .lp-cta p { position: relative; margin: 0 auto 32px; max-width: 30em; font-size: 1.1rem; font-weight: 600; color: rgba(255,255,255,0.82); }
+    .lp-cta .lp-actions { position: relative; justify-content: center; }
+
+    /* Footer */
+    .lp-footer { background: var(--ink); color: rgba(255,255,255,0.7); padding: 40px 20px; }
+    .lp-footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; }
+    .lp-logo--light { color: #fff; }
+    .lp-logo--light img { border-color: #fff; }
+    .lp-logo--light .lp-logo-name small { color: rgba(255,255,255,0.6); }
+    .lp-foot-links { display: flex; flex-wrap: wrap; gap: 22px; }
+    .lp-foot-links a { color: rgba(255,255,255,0.75); text-decoration: none; font-weight: 800; font-size: 0.92rem; }
+    .lp-foot-links a:hover { color: #fff; }
+    .lp-footer p { margin: 0; font-size: 0.88rem; font-weight: 700; color: rgba(255,255,255,0.55); }
+
+    @media (max-width: 960px) {
+      .lp-hero-grid { grid-template-columns: 1fr; gap: 48px; }
+      .lp-art { max-width: 440px; }
+      .lp-games-grid { grid-template-columns: repeat(2, 1fr); }
+      .lp-game--featured { grid-column: span 2; grid-row: auto; padding: 28px; }
+      .lp-game--featured::before { font-size: 84px; right: 18px; top: 10px; }
+      .lp-features-grid { grid-template-columns: repeat(2, 1fr); }
+      .lp-quote-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .lp-section { padding: 64px 18px; }
+      .lp-hero { padding: 112px 18px 56px; }
+      .lp-links { display: none; }
+      .lp-collage { box-shadow: 8px 8px 0 var(--ink); padding: 12px; gap: 10px; border-radius: 26px; }
+      .lp-tile { border-radius: 16px; padding: 6px; }
+      .lp-games-grid { grid-template-columns: 1fr; }
+      .lp-game--featured { grid-column: auto; }
+      .lp-features-grid { grid-template-columns: 1fr; }
+      .lp-plans { grid-template-columns: 1fr; }
+      .lp-plan { padding: 28px 24px; }
+      .lp-cta { padding: 52px 24px; border-radius: 28px; }
+      .lp-cta-wrap { padding: 64px 18px; }
+      .lp-facts { gap: 18px 28px; }
+      .lp-games-foot { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lp-marquee .marquee-track { animation: none; }
+      .lp * { transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -4352,236 +4568,135 @@
 
       let globalIdx = 0;
 
+      const games = [
+        { id: 'asteroids', name: 'Phonics Asteroids', desc: 'Blast asteroids in space. Answer phonics questions to stay alive.', icon: '🚀', featured: true },
+        { id: 'safari', name: 'Sound Safari', desc: 'Match each animal to its beginning sound.', icon: '🦁', tint: 'rgba(18,196,139,0.18)', play: '#5BE3B4', playBg: 'rgba(18,196,139,0.22)' },
+        { id: 'builder', name: 'Word Builder', desc: 'Build simple words letter by letter.', icon: '🔤', tint: 'rgba(47,168,255,0.18)', play: '#7CC8FF', playBg: 'rgba(47,168,255,0.22)' },
+        { id: 'rhyme', name: 'Rhyme Time', desc: 'Find the words that rhyme.', icon: '🎵', tint: 'rgba(255,107,94,0.18)', play: '#FF9C93', playBg: 'rgba(255,107,94,0.22)' },
+        { id: 'crossword', name: 'Crossword', desc: 'Solve phonics crossword puzzles.', icon: '🧩', tint: 'rgba(255,197,61,0.18)', play: '#FFD778', playBg: 'rgba(255,197,61,0.22)' },
+        { id: 'soundshooter', name: 'Sound Shooter', desc: 'Listen to a sound and hit the matching letter.', icon: '🎯', tint: 'rgba(18,196,139,0.18)', play: '#5BE3B4', playBg: 'rgba(18,196,139,0.22)' },
+        { id: 'bubblepop', name: 'Bubble Pop', desc: 'Pop the bubble that holds the right letter.', icon: '🎈', tint: 'rgba(255,107,94,0.18)', play: '#FF9C93', playBg: 'rgba(255,107,94,0.22)' },
+        { id: 'abcdiscovery', name: 'ABC Discovery', desc: 'Explore each letter sound one at a time.', icon: '🅰️', tint: 'rgba(47,168,255,0.18)', play: '#7CC8FF', playBg: 'rgba(47,168,255,0.22)' },
+      ];
+
+      const features = [
+        { icon: '🧠', tint: '#FFE9E6', title: 'Picture memory tricks', desc: "Letters are drawn inside pictures. 'S' is a snake, 'B' is a bear. Kids remember what they see." },
+        { icon: '🎮', tint: '#E8E6FF', title: 'Real games', desc: 'Asteroids, breakout and more. Each game hides a phonics question inside the fun.' },
+        { icon: '🔊', tint: '#DDF7EE', title: 'Real phonics sounds', desc: 'We teach letter sounds, not just letter names. That is how reading works.' },
+        { icon: '📱', tint: '#E1F1FF', title: 'Play anywhere', desc: 'Phone, tablet or computer. No app to install and nothing to set up.' },
+        { icon: '📈', tint: '#FFF3D6', title: 'See the progress', desc: 'A simple checklist shows which letters your child has played and learned.' },
+        { icon: '💛', tint: '#FFE9E6', title: 'One low price', desc: '$9.98 a month for every letter, every game and every update.' },
+      ];
+
+      const quotes = [
+        { text: 'My 4-year-old went from zero letters to reading words in 3 weeks.', author: 'Jennifer M., Texas' },
+        { text: "As a K-1 teacher, SenseAble's visual memory tricks are genius.", author: 'Ms. Rodriguez, Florida' },
+        { text: 'My dyslexic son struggled for years. SenseAble finally clicked.', author: 'David K., California' },
+      ];
+
+      const logoFallback = (e) => { e.target.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%234636FF'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E"; };
+
       return (
-        <div className="bg-white text-gray-800 min-h-screen">
+        <div className="lp min-h-screen">
           {/* NAVBAR */}
-          <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 py-2 sm:py-3 ${navScrolled ? 'nav-scrolled' : 'bg-transparent'}`}>
-            <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between">
-              <a href="#" className="flex items-center gap-2 sm:gap-3 no-underline">
-                <div className="logo-circle">
-                  <img src="https://senseable.com/wp-content/uploads/2023/05/sense.jpg" alt="Logo"
-                    onError={(e) => { e.target.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23667eea'/%3E%3Cstop offset='100%25' stop-color='%23764ba2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='48' fill='url(%23g)'/%3E%3Ctext x='50' y='68' font-size='45' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E"; }} />
-                </div>
-                <div>
-                  <span className="logo-text text-xl sm:text-2xl font-bold rainbow-text">SenseAble</span>
-                  <span className="block text-[10px] sm:text-xs text-gray-400 sm:text-gray-500 -mt-1">Phonics Program</span>
-                </div>
+          <nav className={`lp-nav ${navScrolled ? 'is-scrolled' : ''}`}>
+            <div className="lp-nav-inner">
+              <a href="#" className="lp-logo" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+                <img src="https://senseable.com/wp-content/uploads/2023/05/sense.jpg" alt="SenseAble logo" onError={logoFallback} />
+                <span className="lp-logo-name">SenseAble<small>Phonics Program</small></span>
               </a>
-              <div className="nav-links hidden md:flex items-center gap-6">
-                <a href="#letters" className="font-semibold text-gray-700 hover:text-[#FF6B6B] transition">Letters</a>
-                <a href="#games" className="font-semibold text-gray-700 hover:text-[#1DD1A1] transition flex items-center gap-1">🎮 Games</a>
-                <a href="#features" className="font-semibold text-gray-700 hover:text-[#FF9F43] transition">Features</a>
-                <a href="#pricing" className="font-semibold text-gray-700 hover:text-[#A29BFE] transition">Pricing</a>
+              <div className="lp-links">
+                <a href="#games">Games</a>
+                <a href="#letters">Letters</a>
+                <a href="#features">Why it works</a>
+                <a href="#pricing">Plans</a>
               </div>
-              <a href="#pricing"
-                className="cta-btn bg-gradient-to-r from-[#FF6B6B] to-[#FF9F43] text-white px-4 sm:px-6 py-2 sm:py-3 rounded-full font-bold shadow-lg text-xs sm:text-sm flex items-center gap-1 sm:gap-2 whitespace-nowrap">
-                Start Free Trial ✨
-              </a>
+              <a href="#pricing" className="lp-btn lp-btn--primary lp-btn--sm">Start free trial</a>
             </div>
           </nav>
 
           {/* HERO */}
-          <section className="relative min-h-screen flex items-center justify-center overflow-hidden animated-gradient">
-            <div className="floating-shape bg-white w-36 sm:w-40 h-36 sm:h-40" style={{ top:'5%', left:'5%' }}></div>
-            <div className="floating-shape bg-yellow-300 w-28 sm:w-32 h-28 sm:h-32" style={{ top:'15%', right:'8%', animationDelay:'1s' }}></div>
-            <div className="floating-shape bg-pink-300 w-40 sm:w-48 h-40 sm:h-48" style={{ bottom:'15%', left:'10%', animationDelay:'2s' }}></div>
-            <div className="floating-shape bg-cyan-300 w-20 sm:w-24 h-20 sm:h-24" style={{ bottom:'25%', right:'15%', animationDelay:'3s' }}></div>
-            {stars2.map((s, i) => (
-              <span key={i} className="star-float" style={{ top: s.top+'%', left: s.left+'%', animationDelay: s.delay+'s', fontSize: (1.2+s.size*0.4)+'rem' }}>
-                {['⭐','🌟','✨','💫','🌟','⭐'][i % 6]}
-              </span>
-            ))}
-            <div className="relative z-10 text-center px-4 max-w-5xl mx-auto pt-20">
-              <div className="float-up-down inline-block mb-3 sm:mb-4">
-                <div className="text-6xl sm:text-8xl">🚀</div>
-              </div>
-              <div className="flex justify-center gap-1.5 sm:gap-3 mb-4 sm:mb-6 flex-wrap">
-                {'SENSEABLE'.split('').map((ch, i) => (
-                  <span key={i}
-                    className="bounce-in inline-block font-bold drop-shadow-lg"
-                    style={{
-                      fontSize: 'clamp(1.5rem, 5vw, 3.5rem)',
-                      animationDelay: `${i*0.08}s`,
-                      color: colors[i % colors.length],
-                      textShadow: '3px 5px 0 rgba(0,0,0,0.2)',
-                      fontFamily: "'Fredoka', sans-serif"
-                    }}>
-                    {ch}
-                  </span>
-                ))}
-              </div>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold text-white mb-4 sm:mb-6 leading-tight drop-shadow-lg font-fun">
-                The <span className="text-yellow-300">Fun</span> Way to<br/>
-                <span className="rainbow-text" style={{ filter: 'brightness(1.5)' }}>Learn to Read!</span>
-              </h1>
-              <p className="text-base sm:text-lg md:text-xl text-white/90 mb-6 sm:mb-8 max-w-2xl mx-auto px-2">
-                Join <strong>50,000+ kids</strong> mastering phonics through EPIC games, animated letters, and science-backed learning! 🎮
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center mb-6 sm:mb-8">
-                <a href="#games"
-                  className="cta-btn bg-white text-purple-700 px-8 sm:px-10 py-4 sm:py-5 rounded-full font-extrabold text-lg sm:text-xl shadow-2xl flex items-center gap-2 sm:gap-3">
-                  <span className="text-2xl sm:text-3xl">🎮</span> Play Epic Games
-                </a>
-                <a href="#pricing"
-                  className="cta-btn bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-8 sm:px-10 py-4 sm:py-5 rounded-full font-extrabold text-lg sm:text-xl shadow-2xl pulse-glow">
-                  Start Learning →
-                </a>
-              </div>
-              <div className="flex items-center justify-center gap-3 flex-wrap">
-                <div className="bg-white/20 backdrop-blur-sm rounded-full px-4 py-1.5 sm:px-5 sm:py-2 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5">
-                  <span className="text-yellow-300">★★★★★</span> 4.9/5
+          <header className="lp-hero">
+            <div className="lp-hero-grid">
+              <div>
+                <span className="lp-eyebrow"><i></i> Reading games for ages 3 to 7</span>
+                <h1>Learn to read by playing.</h1>
+                <p className="lead">SenseAble turns letter sounds into games kids ask to play again. Real phonics, picture letters and progress you can see.</p>
+                <div className="lp-actions">
+                  <a href="#games" className="lp-btn lp-btn--primary">Play a free game</a>
+                  <a href="#pricing" className="lp-btn lp-btn--ghost">See plans</a>
                 </div>
-                <div className="bg-white/20 backdrop-blur-sm rounded-full px-4 py-1.5 sm:px-5 sm:py-2 text-white font-semibold text-xs sm:text-sm">
-                  👨‍👩‍👧‍👦 50K+ Families
-                </div>
-                <div className="bg-yellow-400 text-gray-900 rounded-full px-4 py-1.5 sm:px-5 sm:py-2 font-bold text-xs sm:text-sm">
-                  💰 Only $9.98/mo
+                <dl className="lp-facts">
+                  <div><dt>50,000+</dt><dd>families read with us</dd></div>
+                  <div><dt>4.9 / 5</dt><dd>parent rating</dd></div>
+                  <div><dt>25+</dt><dd>games and activities</dd></div>
+                </dl>
+              </div>
+              <div className="lp-art" aria-hidden="true">
+                <div className="lp-collage">
+                  {['a', 's', 'm', 't', 'b', 'c'].map((l) => (
+                    <div className="lp-tile" key={l}>
+                      <img src={`https://senseable.com/wp-content/uploads/2023/10/${l}.png`} alt="" />
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
-            <div className="wave-divider">
-              <svg viewBox="0 0 1440 120" fill="none" preserveAspectRatio="none" style={{ width:'100%', height:'80px' }}>
-                <path d="M0,60 C240,120 480,0 720,60 C960,120 1200,0 1440,60 L1440,120 L0,120 Z" fill="white"/>
-              </svg>
-            </div>
-          </section>
+          </header>
 
-          {/* MARQUEE */}
-          <section className="py-4 sm:py-6 bg-white overflow-hidden">
-            <div className="marquee-track" aria-hidden="true">
+          {/* LETTER STRIP */}
+          <div className="lp-marquee" aria-hidden="true">
+            <div className="marquee-track">
               {[...marqueeLetters, ...marqueeLetters].map((l, i) => (
-                <img key={i} src={`https://senseable.com/wp-content/uploads/2023/10/${l}.png`} alt=""
-                  className="h-12 w-12 sm:h-16 sm:w-16 object-contain mx-1.5 sm:mx-2" />
+                <img key={i} src={`https://senseable.com/wp-content/uploads/2023/10/${l}.png`} alt="" loading="lazy" />
               ))}
             </div>
-          </section>
+          </div>
 
-          {/* GAMES SECTION */}
-          <section id="games" className="py-16 sm:py-24 px-4 relative overflow-hidden"
-            style={{ background: 'linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%)' }}>
-            <div className="absolute top-10 left-10 text-6xl opacity-20">🎮</div>
-            <div className="absolute bottom-10 right-10 text-6xl opacity-20">🚀</div>
-            <div className="max-w-6xl mx-auto relative z-10">
-              <div className="text-center mb-12 sm:mb-16 reveal">
-                <span className="inline-block bg-gradient-to-r from-pink-500 to-purple-500 text-white font-bold px-4 py-1.5 sm:px-5 sm:py-2 rounded-full text-xs sm:text-sm mb-3 sm:mb-4">
-                  🎮 EPIC PHONICS GAMES — FREE TO TRY!
-                </span>
-                <h2 className="text-3xl sm:text-4xl md:text-6xl font-bold mb-3 sm:mb-4 text-white drop-shadow-lg font-fun leading-tight">
-                  Games So Fun, They'll <span className="text-yellow-400">BEG</span> to Learn!
-                </h2>
-                <p className="text-white/70 text-base sm:text-xl max-w-2xl mx-auto">
-                  Real video games with phonics challenges built in. Answer correctly to survive!
-                </p>
+          {/* GAMES */}
+          <section id="games" className="lp-section lp-games">
+            <div className="lp-wrap">
+              <div className="reveal">
+                <h2 className="lp-h2">Games that teach while they play</h2>
+                <p className="lp-lead">Every game has a phonics question inside it. Answer right to keep going. Try them free right now.</p>
               </div>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                {/* Asteroids - featured */}
-                <div className="game-card bg-gradient-to-br from-indigo-900 to-purple-900 rounded-3xl p-5 sm:p-6 text-center reveal border-2 border-purple-500/30 lg:col-span-2 lg:row-span-2 relative"
-                  onClick={() => setActiveGame('asteroids')}>
-                  <div className="absolute top-3 right-3 bg-yellow-400 text-black px-3 py-1 rounded-full text-xs font-bold shadow-lg">⭐ FEATURED</div>
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-4xl sm:text-5xl mb-4 shadow-lg wiggle">
-                    🚀
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-bold mb-2 text-white font-fun">Phonics Asteroids</h3>
-                  <p className="text-purple-200 text-xs sm:text-sm mb-3 sm:mb-4">Blast asteroids in space! Answer phonics questions to survive!</p>
-                  <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-full font-bold text-sm">
-                    🎮 PLAY NOW
-                  </span>
-                </div>
-                {/* Safari */}
-                <div className="game-card bg-gradient-to-br from-green-800 to-emerald-900 rounded-3xl p-5 sm:p-6 text-center reveal"
-                  onClick={() => setActiveGame('safari')}>
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-3xl mb-3 sm:mb-4 shadow-lg wiggle">
-                    🦁
-                  </div>
-                  <h3 className="text-lg sm:text-xl font-bold mb-2 text-white font-fun">Sound Safari</h3>
-                  <p className="text-green-200 text-xs sm:text-sm mb-4">Match animals to beginning sounds!</p>
-                  <span className="inline-flex items-center gap-1.5 bg-green-500 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-bold">▶ Play</span>
-                </div>
-                {/* Builder */}
-                <div className="game-card bg-gradient-to-br from-blue-800 to-indigo-900 rounded-3xl p-5 sm:p-6 text-center reveal"
-                  onClick={() => setActiveGame('builder')}>
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center text-3xl mb-3 sm:mb-4 shadow-lg wiggle">
-                    🔤
-                  </div>
-                  <h3 className="text-lg sm:text-xl font-bold mb-2 text-white font-fun">Word Builder</h3>
-                  <p className="text-blue-200 text-xs sm:text-sm mb-4">Build CVC words letter by letter!</p>
-                  <span className="inline-flex items-center gap-1.5 bg-blue-500 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-bold">▶ Play</span>
-                </div>
-                {/* Rhyme */}
-                <div className="game-card bg-gradient-to-br from-orange-800 to-red-900 rounded-3xl p-5 sm:p-6 text-center reveal"
-                  onClick={() => setActiveGame('rhyme')}>
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center text-3xl mb-3 sm:mb-4 shadow-lg wiggle">
-                    🎵
-                  </div>
-                  <h3 className="text-lg sm:text-xl font-bold mb-2 text-white font-fun">Rhyme Time</h3>
-                  <p className="text-orange-200 text-xs sm:text-sm mb-4">Find the rhyming words!</p>
-                  <span className="inline-flex items-center gap-1.5 bg-orange-500 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-bold">▶ Play</span>
-                </div>
-                {/* Crossword */}
-                <div className="game-card bg-gradient-to-br from-teal-800 to-cyan-900 rounded-3xl p-5 sm:p-6 text-center reveal"
-                  onClick={() => setActiveGame('crossword')}>
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-3xl mb-3 sm:mb-4 shadow-lg pulse-glow">
-                    🧩
-                  </div>
-                  <h3 className="text-lg sm:text-xl font-bold mb-2 text-white font-fun">Crossword</h3>
-                  <p className="text-teal-200 text-xs sm:text-sm mb-4">Solve phonics crossword puzzles!</p>
-                  <span className="inline-flex items-center gap-1.5 bg-teal-500 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-bold">▶ Play</span>
-                </div>
-                {/* Sound Shooter */}
-                <div className="game-card bg-gradient-to-br from-green-800 to-emerald-900 rounded-3xl p-5 sm:p-6 text-center reveal"
-                  onClick={() => setActiveGame('soundshooter')}>
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-3xl mb-3 sm:mb-4 shadow-lg pulse-glow">🎯</div>
-                  <h3 className="text-lg sm:text-xl font-bold mb-2 text-white font-fun">Sound Shooter</h3>
-                  <p className="text-green-200 text-xs sm:text-sm mb-4">Listen and shoot the matching letter!</p>
-                  <span className="inline-flex items-center gap-1.5 bg-green-500 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-bold">▶ Play</span>
-                </div>
-                {/* Bubble Pop */}
-                <div className="game-card bg-gradient-to-br from-pink-800 to-purple-900 rounded-3xl p-5 sm:p-6 text-center reveal"
-                  onClick={() => setActiveGame('bubblepop')}>
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-gradient-to-br from-pink-400 to-purple-500 flex items-center justify-center text-3xl mb-3 sm:mb-4 shadow-lg pulse-glow">🎈</div>
-                  <h3 className="text-lg sm:text-xl font-bold mb-2 text-white font-fun">Bubble Pop</h3>
-                  <p className="text-pink-200 text-xs sm:text-sm mb-4">Pop the bubble with the matching letter!</p>
-                  <span className="inline-flex items-center gap-1.5 bg-pink-500 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-bold">▶ Play</span>
-                </div>
-                {/* ABC Discovery */}
-                <div className="game-card bg-gradient-to-br from-cyan-800 to-blue-900 rounded-3xl p-5 sm:p-6 text-center reveal"
-                  onClick={() => setActiveGame('abcdiscovery')}>
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-3xl mb-3 sm:mb-4 shadow-lg pulse-glow">🔤</div>
-                  <h3 className="text-lg sm:text-xl font-bold mb-2 text-white font-fun">ABC Discovery</h3>
-                  <p className="text-cyan-200 text-xs sm:text-sm mb-4">Explore letter sounds one by one!</p>
-                  <span className="inline-flex items-center gap-1.5 bg-cyan-500 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-bold">▶ Play</span>
-                </div>
+              <div className="lp-games-grid">
+                {games.map((g) => (
+                  <button key={g.id} type="button"
+                    className={`lp-game ${g.featured ? 'lp-game--featured' : ''}`}
+                    onClick={() => { sfxClick(); setActiveGame(g.id); }}
+                    aria-label={`Play ${g.name}`}>
+                    {g.featured && <span className="lp-featured-tag">Most played</span>}
+                    <span className="lp-game-icon" style={g.tint ? { '--tint': g.tint } : undefined}>{g.icon}</span>
+                    <h3>{g.name}</h3>
+                    <p>{g.desc}</p>
+                    <span className="lp-game-play" style={{ '--play': g.play || '#fff', '--play-bg': g.playBg || 'rgba(255,255,255,0.2)' }}>
+                      <i>▶</i> Play now
+                    </span>
+                  </button>
+                ))}
               </div>
-              <div className="text-center mt-10 sm:mt-12">
-                <p className="text-white/50 text-xs sm:text-sm mb-3 sm:mb-4">🔓 Full access includes 25+ games!</p>
-                <a href="#pricing"
-                  className="cta-btn inline-flex items-center gap-2 sm:gap-3 bg-gradient-to-r from-yellow-400 to-orange-500 text-black px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-base sm:text-lg shadow-xl">
-                  Get Full Access — $9.98/mo
-                </a>
+              <div className="lp-games-foot reveal">
+                <p>Free games are open to everyone. The plan unlocks all letters plus 25+ games.</p>
+                <a href="#pricing" className="lp-btn lp-btn--sun lp-btn--sm">See plans</a>
               </div>
             </div>
           </section>
 
-          {/* LETTERS SECTION */}
-          <section id="letters" className="py-16 sm:py-24 px-4 bg-gradient-to-b from-white via-purple-50/50 to-white">
-            <div className="max-w-6xl mx-auto">
-              <div className="text-center mb-10 sm:mb-14 reveal">
-                <span className="inline-block bg-purple-100 text-purple-700 font-bold px-4 py-1.5 sm:px-5 sm:py-2 rounded-full text-xs sm:text-sm mb-3 sm:mb-4">
-                  🔊 INTERACTIVE ALPHABET
-                </span>
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4 rainbow-text font-fun">Tap Any Letter to Play!</h2>
-                <p className="text-gray-500 text-sm sm:text-lg max-w-xl mx-auto">
-                  Each letter opens a fun Breakout game — learn phonics by playing!
-                </p>
+          {/* LETTERS */}
+          <section id="letters" className="lp-section lp-letters">
+            <div className="lp-wrap">
+              <div className="reveal">
+                <h2 className="lp-h2">Tap a letter. Play its game.</h2>
+                <p className="lp-lead">Each picture letter opens a fun Breakout game that teaches its sound. Start with A and work through the alphabet.</p>
               </div>
-              <div className="max-w-md mx-auto mb-8 sm:mb-10 reveal">
-                <div className="flex justify-between text-xs sm:text-sm font-semibold text-gray-500 mb-1.5">
-                  <span>🎯 Progress</span>
-                  <span>{explored.size} / {totalCards}</span>
+              <div className="lp-progress reveal">
+                <div className="lp-progress-label">
+                  <span>Letters played</span>
+                  <span>{explored.size} of {totalCards}</span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-3 sm:h-4 overflow-hidden shadow-inner">
-                  <div className="progress-fill h-full rounded-full bg-gradient-to-r from-[#FF6B6B] via-[#FECA57] to-[#1DD1A1]"
-                    style={{ width: progressPct + '%' }}></div>
+                <div className="lp-progress-bar">
+                  <span style={{ width: progressPct + '%' }}></span>
                 </div>
               </div>
               <div className="max-w-[1100px] mx-auto">
@@ -4594,12 +4709,8 @@
                       return (
                         <li key={letter} className="cursor-pointer relative">
                           <div onClick={() => handleLetterClick(letter, idx)}>
-                            <img src={imgSrc} alt={letter} loading="lazy" />
-                            {explored.has(idx) && (
-                              <div className="absolute top-0.5 right-0.5 bg-green-500 text-white rounded-full w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center text-[10px] sm:text-xs font-bold shadow-lg">
-                                ✓
-                              </div>
-                            )}
+                            <img src={imgSrc} alt={`Letter ${letter}`} loading="lazy" />
+                            {explored.has(idx) && <div className="lp-letter-done">✓</div>}
                           </div>
                         </li>
                       );
@@ -4613,55 +4724,34 @@
                       <li key={i} className="cursor-pointer relative">
                         <div onClick={() => handleSpecialClick(item, i)}>
                           <img src={item.img} alt={item.label || item.letter || ''} loading="lazy" />
-                          {explored.has(idx) && (
-                            <div className="absolute top-0.5 right-0.5 bg-green-500 text-white rounded-full w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center text-[10px] sm:text-xs font-bold shadow-lg">
-                              ✓
-                            </div>
-                          )}
+                          {explored.has(idx) && <div className="lp-letter-done">✓</div>}
                         </div>
                       </li>
                     );
                   })}
                 </ul>
               </div>
-              <div className="text-center mt-6 sm:mt-8">
+              <div className="text-center mt-8">
                 {explored.size > 0 && (
-                  <button onClick={resetProgress}
-                    className="text-xs sm:text-sm text-gray-400 hover:text-gray-600 transition font-semibold underline cursor-pointer">
-                    ↻ Reset Progress
-                  </button>
+                  <button type="button" onClick={resetProgress} className="lp-reset">Reset progress</button>
                 )}
               </div>
             </div>
           </section>
 
           {/* FEATURES */}
-          <section id="features" className="py-16 sm:py-24 px-4"
-            style={{ background: 'linear-gradient(180deg, #FFF5F5 0%, #FFFAF0 50%, #F0FFF4 100%)' }}>
-            <div className="max-w-6xl mx-auto">
-              <div className="text-center mb-12 sm:mb-16 reveal">
-                <span className="inline-block bg-orange-100 text-orange-600 font-bold px-4 py-1.5 sm:px-5 sm:py-2 rounded-full text-xs sm:text-sm mb-3 sm:mb-4">
-                  ✨ WHY WE'RE #1
-                </span>
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4 text-gray-800 font-fun">
-                  Science + <span className="text-[#FF6B6B]">Fun</span> = Reading Success
-                </h2>
+          <section id="features" className="lp-section lp-features">
+            <div className="lp-wrap">
+              <div className="reveal">
+                <h2 className="lp-h2">Why it works</h2>
+                <p className="lp-lead">Reading science, wrapped in a game your child wants to open again.</p>
               </div>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
-                {[
-                  { icon: '🧠', title: 'Visual Memory Tricks', desc: "Letters embedded in pictures. 'S' is a snake, 'B' is a bear!", from: 'from-red-400', to: 'to-pink-500' },
-                  { icon: '🎮', title: 'Real Video Games', desc: 'Asteroids, breakout, adventures — with phonics challenges!', from: 'from-orange-400', to: 'to-yellow-500' },
-                  { icon: '🔊', title: 'Real Phonics Sounds', desc: 'We teach letter SOUNDS — how reading actually works!', from: 'from-green-400', to: 'to-emerald-500' },
-                  { icon: '📱', title: 'Play Anywhere', desc: 'Phone, tablet, computer — learning never stops!', from: 'from-blue-400', to: 'to-indigo-500' },
-                  { icon: '📊', title: 'Track Progress', desc: "See exactly which letters they've mastered!", from: 'from-purple-400', to: 'to-violet-500' },
-                  { icon: '💰', title: 'Only $9.98/mo', desc: "Less than a pizza. Your child's future is priceless!", from: 'from-pink-400', to: 'to-rose-500' },
-                ].map((f, i) => (
-                  <div key={i} className="feature-card bg-white rounded-3xl p-6 sm:p-8 shadow-lg reveal">
-                    <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br ${f.from} ${f.to} flex items-center justify-center text-2xl sm:text-3xl mb-4 sm:mb-5 shadow-md`}>
-                      {f.icon}
-                    </div>
-                    <h3 className="text-lg sm:text-xl font-bold mb-2 sm:mb-3 font-fun">{f.title}</h3>
-                    <p className="text-gray-500 text-sm sm:text-base">{f.desc}</p>
+              <div className="lp-features-grid">
+                {features.map((f, i) => (
+                  <div key={i} className="lp-feature reveal">
+                    <div className="lp-feature-icon" style={{ '--tint': f.tint }}>{f.icon}</div>
+                    <h3>{f.title}</h3>
+                    <p>{f.desc}</p>
                   </div>
                 ))}
               </div>
@@ -4669,130 +4759,85 @@
           </section>
 
           {/* PRICING */}
-          <section id="pricing" className="py-16 sm:py-24 px-4 relative overflow-hidden"
-            style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 40%, #f093fb 100%)' }}>
-            <div className="max-w-5xl mx-auto relative z-10">
-              <div className="text-center mb-10 sm:mb-12 reveal">
-                <span className="inline-block bg-yellow-400 text-gray-900 font-bold px-4 py-1.5 sm:px-5 sm:py-2 rounded-full text-xs sm:text-sm mb-3 sm:mb-4">
-                  ⏰ LIMITED TIME
-                </span>
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4 text-white drop-shadow-lg font-fun">
-                  Start Their Reading Journey!
-                </h2>
+          <section id="pricing" className="lp-section lp-pricing">
+            <div className="lp-wrap">
+              <div className="reveal">
+                <h2 className="lp-h2">One simple price</h2>
+                <p className="lp-lead">Every letter, every game and every update. Cancel any time.</p>
               </div>
-              <div className="grid md:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto">
-                <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl reveal">
-                  <h3 className="text-xl sm:text-2xl font-bold mb-2 font-fun">Monthly</h3>
-                  <div className="mb-4 sm:mb-6">
-                    <span className="text-4xl sm:text-5xl font-bold">$9.98</span>
-                    <span className="text-gray-500">/mo</span>
-                  </div>
-                  <ul className="space-y-2.5 sm:space-y-3 mb-6 sm:mb-8 text-left text-sm sm:text-base">
-                    <li className="flex items-center gap-2 sm:gap-3"><span className="text-green-500 text-lg">✓</span> All letters & games</li>
-                    <li className="flex items-center gap-2 sm:gap-3"><span className="text-green-500 text-lg">✓</span> Progress tracking</li>
-                    <li className="flex items-center gap-2 sm:gap-3"><span className="text-green-500 text-lg">✓</span> All devices</li>
-                    <li className="flex items-center gap-2 sm:gap-3"><span className="text-green-500 text-lg">✓</span> Cancel anytime</li>
+              <div className="lp-plans">
+                <div className="lp-plan reveal">
+                  <h3>Monthly</h3>
+                  <p className="lp-billed">Billed each month</p>
+                  <p className="lp-price">$9.98<span>/month</span></p>
+                  <ul>
+                    <li><i>✓</i> All 26 letters and 25+ games</li>
+                    <li><i>✓</i> Progress tracking</li>
+                    <li><i>✓</i> Phone, tablet and computer</li>
+                    <li><i>✓</i> Cancel any time</li>
                   </ul>
-                  <a href="https://senseable.com/product/monthly-subscription/" target="_blank"
-                    className="block w-full bg-gray-800 text-white py-3 sm:py-4 rounded-full font-bold text-center text-sm sm:text-base hover:bg-gray-700 transition">
-                    Get Started
-                  </a>
+                  <a href="https://senseable.com/product/monthly-subscription/" target="_blank" rel="noopener" className="lp-btn lp-btn--ghost lp-btn--block">Choose monthly</a>
                 </div>
-                <div className="price-card featured bg-white rounded-3xl p-6 sm:p-8 shadow-2xl reveal border-4 border-yellow-400 relative">
-                  <div className="absolute -top-3 sm:-top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-4 sm:px-6 py-0.5 sm:py-1 rounded-full font-bold text-xs sm:text-sm whitespace-nowrap">
-                    SAVE 40%
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-bold mb-2 font-fun">Annual</h3>
-                  <div className="mb-1">
-                    <span className="text-4xl sm:text-5xl font-bold">$5.99</span>
-                    <span className="text-gray-500">/mo</span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-gray-400 mb-4 sm:mb-6">Billed $71.88/year</p>
-                  <ul className="space-y-2.5 sm:space-y-3 mb-6 sm:mb-8 text-left text-sm sm:text-base">
-                    <li className="flex items-center gap-2 sm:gap-3"><span className="text-green-500 text-lg">✓</span> Everything in Monthly</li>
-                    <li className="flex items-center gap-2 sm:gap-3"><span className="text-yellow-500 text-lg">⭐</span> Priority support</li>
-                    <li className="flex items-center gap-2 sm:gap-3"><span className="text-yellow-500 text-lg">⭐</span> Printable worksheets</li>
-                    <li className="flex items-center gap-2 sm:gap-3"><span className="text-yellow-500 text-lg">⭐</span> Family sharing (3 kids)</li>
+                <div className="lp-plan lp-plan--best reveal">
+                  <span className="lp-plan-tag">Best value · save 40%</span>
+                  <h3>Annual</h3>
+                  <p className="lp-billed">Billed $71.88 once a year</p>
+                  <p className="lp-price">$5.99<span>/month</span></p>
+                  <ul>
+                    <li><i>✓</i> Everything in Monthly</li>
+                    <li><i>★</i> Printable worksheets</li>
+                    <li><i>★</i> Family sharing for 3 kids</li>
+                    <li><i>★</i> Priority support</li>
                   </ul>
-                  <a href="https://senseable.com/shop/" target="_blank"
-                    className="block w-full bg-gradient-to-r from-[#FF6B6B] to-[#FF9F43] text-white py-3 sm:py-4 rounded-full font-bold text-center pulse-glow text-sm sm:text-base">
-                    🚀 Best Value
-                  </a>
+                  <a href="https://senseable.com/shop/" target="_blank" rel="noopener" className="lp-btn lp-btn--primary lp-btn--block">Choose annual</a>
                 </div>
               </div>
-              <div className="text-center mt-8 sm:mt-10 reveal">
-                <div className="inline-flex items-center gap-2 sm:gap-4 bg-white/10 backdrop-blur rounded-full px-5 sm:px-6 py-2 sm:py-3 text-white font-semibold text-xs sm:text-sm">
-                  🔒 30-Day Money-Back Guarantee
-                </div>
-              </div>
+              <p className="lp-note">30-day money-back guarantee on every plan.</p>
             </div>
           </section>
 
           {/* TESTIMONIALS */}
-          <section className="py-16 sm:py-24 px-4 bg-white">
-            <div className="max-w-6xl mx-auto">
-              <div className="text-center mb-10 sm:mb-14 reveal">
-                <span className="inline-block bg-pink-100 text-pink-600 font-bold px-4 py-1.5 sm:px-5 sm:py-2 rounded-full text-xs sm:text-sm mb-3 sm:mb-4">
-                  ❤️ REAL RESULTS
-                </span>
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4 font-fun">Parents Love Us!</h2>
-              </div>
-              <div className="grid sm:grid-cols-3 gap-4 sm:gap-6">
-                {[
-                  { quote: "My 4-year-old went from zero letters to reading words in 3 weeks!", author: '— Jennifer M., Texas', bg: 'from-pink-50' },
-                  { quote: "As a K-1 teacher, SenseAble's visual memory tricks are GENIUS.", author: '— Ms. Rodriguez, Florida', bg: 'from-blue-50' },
-                  { quote: "My dyslexic son struggled for years. SenseAble finally clicked!", author: '— David K., California', bg: 'from-green-50' },
-                ].map((t, i) => (
-                  <div key={i} className={`bg-gradient-to-br ${t.bg} to-white rounded-2xl p-5 sm:p-7 shadow-lg reveal`}>
-                    <div className="text-yellow-400 text-lg sm:text-xl mb-2 sm:mb-3">★★★★★</div>
-                    <p className="text-gray-600 mb-3 sm:mb-5 italic text-sm sm:text-base">"{t.quote}"</p>
-                    <p className="font-bold text-sm sm:text-base">{t.author}</p>
-                  </div>
+          <section className="lp-section lp-quotes">
+            <div className="lp-wrap">
+              <h2 className="lp-h2 reveal">Parents see the change</h2>
+              <div className="lp-quote-grid">
+                {quotes.map((q, i) => (
+                  <figure key={i} className="lp-quote reveal">
+                    <div className="lp-stars" aria-label="5 out of 5 stars">★★★★★</div>
+                    <blockquote>{q.text}</blockquote>
+                    <figcaption>{q.author}</figcaption>
+                  </figure>
                 ))}
               </div>
             </div>
           </section>
 
           {/* FINAL CTA */}
-          <section className="py-20 sm:py-24 px-4 text-center animated-gradient">
-            <div className="max-w-3xl mx-auto reveal">
-              <div className="text-5xl sm:text-7xl mb-4 sm:mb-6">🎉</div>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 sm:mb-6 drop-shadow-lg font-fun leading-tight">
-                Start Their Reading Journey NOW!
-              </h2>
-              <p className="text-white/85 text-lg sm:text-xl mb-8 sm:mb-10">
-                Try epic games free, then unlock everything for $9.98/mo!
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
-                <a href="#games"
-                  className="cta-btn bg-white text-purple-700 px-8 sm:px-10 py-4 sm:py-5 rounded-full font-extrabold text-lg sm:text-xl shadow-2xl">
-                  🎮 Play Free Games
-                </a>
-                <a href="#pricing"
-                  className="cta-btn bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-8 sm:px-10 py-4 sm:py-5 rounded-full font-extrabold text-lg sm:text-xl shadow-2xl">
-                  🚀 Get Full Access
-                </a>
+          <section className="lp-cta-wrap">
+            <div className="lp-cta reveal">
+              <h2>Start with one letter today.</h2>
+              <p>Play the free games now. Unlock the full program for $9.98 a month.</p>
+              <div className="lp-actions">
+                <a href="#games" className="lp-btn lp-btn--sun">Play a free game</a>
+                <a href="#pricing" className="lp-btn lp-btn--light">See plans</a>
               </div>
             </div>
           </section>
 
           {/* FOOTER */}
-          <footer className="bg-gray-900 text-gray-400 py-8 sm:py-12 px-4">
-            <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
-              <div className="flex items-center gap-2 sm:gap-3">
-                <div className="logo-circle logo-circle-small">
-                  <img src="https://senseable.com/wp-content/uploads/2023/05/sense.jpg" alt="Logo"
-                    onError={(e) => { e.target.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23667eea'/%3E%3Ctext x='50' y='68' font-size='45' text-anchor='middle' fill='white'%3ES%3C/text%3E%3C/svg%3E"; }} />
-                </div>
-                <span className="logo-text text-lg sm:text-xl font-bold rainbow-text">SenseAble</span>
+          <footer className="lp-footer">
+            <div className="lp-wrap lp-footer-inner">
+              <a href="#" className="lp-logo lp-logo--light" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+                <img src="https://senseable.com/wp-content/uploads/2023/05/sense.jpg" alt="SenseAble logo" onError={logoFallback} />
+                <span className="lp-logo-name">SenseAble<small>Phonics Program</small></span>
+              </a>
+              <div className="lp-foot-links">
+                <a href="#games">Games</a>
+                <a href="#letters">Letters</a>
+                <a href="#pricing">Plans</a>
+                <a href="/letter-a-game">Letter A game</a>
               </div>
-              <div className="flex gap-4 sm:gap-6 text-xs sm:text-sm">
-                <a href="#games" className="hover:text-white transition">Games</a>
-                <a href="#letters" className="hover:text-white transition">Letters</a>
-                <a href="#pricing" className="hover:text-white transition">Pricing</a>
-                <a href="https://senseable.com" target="_blank" className="hover:text-white transition">Website</a>
-              </div>
-              <p className="text-xs sm:text-sm">© 2026 SenseAble Phonics</p>
+              <p>© 2026 SenseAble Phonics</p>
             </div>
           </footer>
 
