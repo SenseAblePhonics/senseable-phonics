@@ -158,6 +158,8 @@ function viewOverview() {
   const pct = Math.round((letters.length / 26) * 100);
   const lessonPct = Math.round((doneLessons / total) * 100);
   const nextLesson = state.lessons.find((l) => !(state.progress.lessons || []).includes(l.id));
+  const nextLessonNum = nextLesson ? state.lessons.indexOf(nextLesson) + 1 : 0;
+  const nextL = LETTERS.find((x) => !letters.includes(x.l)) || null;
 
   const greet = h('div', { class: 'mb-card' },
     h('div', { class: 'mb-greet' },
@@ -170,6 +172,49 @@ function viewOverview() {
             ? 'Wow! All 26 letters played. Try the lessons below to keep going.'
             : `You have played ${letters.length} of 26 letters. Keep going — you are doing great!`)
       )
+    )
+  );
+
+  const nextStep = h('div', { class: 'mb-card mb-next', style: `--lc:${nextL ? nextL.color : '#1FC77F'}` },
+    h('div', { class: 'mb-next-main' },
+      h('div', { class: 'mb-next-badge', 'aria-hidden': 'true' },
+        h('b', null, nextL ? nextL.l : '★'),
+        h('span', null, nextL ? nextL.cue : '🏆')
+      ),
+      h('div', { class: 'mb-next-copy' },
+        h('span', { class: 'mb-next-kicker' }, nextL ? 'Your next step' : 'All 26 letters done!'),
+        h('h2', null, nextL ? `Play letter ${nextL.l} — ${nextL.word} ${nextL.cue}` : 'Wow! You played every letter.'),
+        h('p', { class: 'mb-sub' }, nextL
+          ? `Tap Play, hear /${nextL.sound}/, and say “${nextL.l} is for ${nextL.word}.”`
+          : 'Now move on to the next lesson, or replay any letter for fun.'),
+        h('a', { class: 'btn btn--coral btn--lg mb-next-play', href: nextL ? `/?game=breaker&letter=${nextL.l}#arcade` : '/#letters' },
+          nextL ? `▶ Play letter ${nextL.l}` : '▶ Open Letter Lab')
+      )
+    ),
+    nextLesson
+      ? h('div', { class: 'mb-next-lesson' },
+          h('span', { class: 'mb-next-tag' }, `Lesson ${nextLessonNum} of ${total}`),
+          h('h3', null, nextLesson.title),
+          nextLesson.section ? h('p', { class: 'mb-next-sec' }, nextLesson.section) : null,
+          h('div', { class: 'mb-next-lesson-actions' },
+            h('button', { class: 'btn btn--teal btn--sm', type: 'button', onclick: () => openNextLesson(nextLesson.id) }, 'Open lesson'),
+            h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => markLesson(nextLesson.id, true) }, 'Mark done')
+          )
+        )
+      : h('div', { class: 'mb-next-lesson is-done' },
+          h('span', { class: 'mb-next-tag' }, 'All lessons done'),
+          h('h3', null, `You finished all ${total} lessons! 🏆`),
+          h('p', { class: 'mb-next-sec' }, 'Replay any game, or print the alphabet chart and read a story together.'),
+          h('div', { class: 'mb-next-lesson-actions' },
+            h('a', { class: 'btn btn--white btn--sm', href: '/assets/img/senseable-alphabet-chart.jpg', target: '_blank', rel: 'noopener' }, 'Print the alphabet chart')
+          )
+        ),
+    h('p', { class: 'mb-next-parent' },
+      h('b', null, 'For grown-ups: '),
+      nextL
+        ? `Next is letter ${nextL.l} (/${nextL.sound}/, like ${nextL.word})${nextLesson ? `, then lesson ${nextLessonNum}, “${nextLesson.title}”` : ''}. `
+        : `All 26 letters are played${nextLesson ? `; next is lesson ${nextLessonNum}, “${nextLesson.title}”` : ' and all lessons are done'}. `,
+      `So far: ${letters.length} of 26 letters and ${doneLessons} of ${total} lessons.`
     )
   );
 
@@ -192,21 +237,6 @@ function viewOverview() {
       h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('lessons') }, nextLesson ? 'See lessons' : 'Review lessons')
     )
   );
-
-  const nextCard = nextLesson
-    ? h('div', { class: 'mb-card' },
-        h('h2', null, 'Up next'),
-        h('p', { class: 'mb-sub' }, nextLesson.section ? `Section: ${nextLesson.section}` : 'From the SenseAble program'),
-        h('div', { class: 'mb-lesson' },
-          h('span', { class: 'mb-lesson-num' }, String(nextLesson.sort || state.lessons.indexOf(nextLesson) + 1)),
-          h('span', null, nextLesson.title)
-        ),
-        h('div', { class: 'mb-actions' },
-          h('button', { class: 'btn btn--teal btn--sm', type: 'button', onclick: () => markLesson(nextLesson.id, true) }, 'Mark as done'),
-          h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('lessons') }, 'All lessons')
-        )
-      )
-    : null;
 
   const tip = h('div', { class: 'mb-card mb-tip' },
     h('h2', null, 'Grown-up tip'),
@@ -234,7 +264,15 @@ function viewOverview() {
     )
   );
 
-  mbMain.replaceChildren(greet, stats, letterCard, tip, nextCard, quick);
+  mbMain.replaceChildren(greet, nextStep, stats, letterCard, tip, quick);
+}
+
+function openNextLesson(id) {
+  setView('lessons');
+  const input = document.getElementById(`ls-${id}`);
+  const row = input && input.closest('.mb-lesson');
+  if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  if (input) input.focus({ preventScroll: true });
 }
 
 function viewLessons() {
@@ -256,6 +294,7 @@ function viewLessons() {
 
   const items = [];
   let lastSection = null;
+  const nextId = (state.lessons.find((l) => !done.has(l.id)) || {}).id;
   state.lessons.forEach((lesson, i) => {
     const sec = lesson.section || 'More lessons';
     if (sec !== lastSection) {
@@ -265,7 +304,7 @@ function viewLessons() {
     const checked = done.has(lesson.id);
     const cbId = `ls-${lesson.id}`;
     items.push(
-      h('label', { class: 'mb-lesson' + (checked ? ' is-done' : ''), for: cbId },
+      h('label', { class: 'mb-lesson' + (checked ? ' is-done' : '') + (lesson.id === nextId ? ' is-next' : ''), for: cbId },
         h('input', { type: 'checkbox', id: cbId, checked, onchange: (e) => markLesson(lesson.id, e.target.checked) }),
         h('span', { class: 'mb-lesson-num' }, String(i + 1)),
         h('span', null, lesson.title)

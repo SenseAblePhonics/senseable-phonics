@@ -477,6 +477,32 @@ p { margin: 0; }
 .mb-ok { background: #DFF8EC; color: #0E7A4C; border-radius: 14px; padding: 12px 14px; font-weight: 800; font-size: .92rem; margin-bottom: 14px; display: none; }
 .mb-ok.show { display: block; }
 
+/* Next step card (overview) */
+.mb-next { position: relative; overflow: hidden; background: linear-gradient(135deg, #FFF7EE 0%, #FFFFFF 55%, #F2FBFF 100%); border: 3px solid var(--lc, var(--coral)); display: grid; gap: 16px; }
+.mb-next-main { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.mb-next-badge { flex: none; width: 112px; height: 112px; border-radius: 28px; background: var(--lc, var(--coral)); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 12px 24px rgba(31, 42, 87, .18); transform: rotate(-3deg); }
+.mb-next-badge b { font-family: var(--font-display); font-weight: 800; font-size: 3.2rem; line-height: .95; text-shadow: 0 2px 0 rgba(0, 0, 0, .14); }
+.mb-next-badge span { font-size: 1.7rem; line-height: 1.05; }
+.mb-next-copy { flex: 1 1 260px; min-width: 0; }
+.mb-next-kicker { display: inline-block; font-family: var(--font-display); font-weight: 800; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; color: #C2411F; background: #FFE9E2; border-radius: 999px; padding: 5px 12px; margin-bottom: 8px; }
+.mb-next h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); line-height: 1.06; margin-bottom: 6px; }
+.mb-next .mb-sub { margin-bottom: 14px; }
+.mb-next-play { font-size: 1.2rem; padding: 16px 30px; }
+.mb-next-lesson { background: #fff; border-radius: 22px; padding: 18px 20px; box-shadow: 0 8px 20px rgba(31, 42, 87, .08); display: grid; gap: 4px; }
+.mb-next-tag { font-family: var(--font-display); font-weight: 700; font-size: .82rem; color: var(--sky-deep); text-transform: uppercase; letter-spacing: .05em; }
+.mb-next-lesson h3 { font-size: 1.22rem; line-height: 1.2; }
+.mb-next-sec { font-weight: 700; font-size: .88rem; color: var(--ink-soft); }
+.mb-next-lesson-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.mb-next-parent { background: rgba(255, 255, 255, .78); border-radius: 16px; padding: 12px 16px; font-weight: 700; font-size: .9rem; color: var(--ink-2); line-height: 1.5; }
+.mb-lesson.is-next { background: #FFF3EC; box-shadow: inset 0 0 0 2px var(--coral); }
+@media (max-width: 640px) {
+  .mb-next-badge { width: 84px; height: 84px; border-radius: 22px; }
+  .mb-next-badge b { font-size: 2.4rem; }
+  .mb-next-badge span { font-size: 1.3rem; }
+  .mb-next-main { gap: 14px; }
+  .mb-next-play { width: 100%; text-align: center; }
+}
+
 /* Signed-out auth */
 .auth { display: grid; grid-template-columns: 1fr 1fr; max-width: 980px; margin: 0 auto; background: #fff; border-radius: 34px; overflow: hidden; box-shadow: 0 30px 70px rgba(31, 42, 87, .16); }
 .auth-art { position: relative; background: linear-gradient(160deg, #CFE9FF 0%, #EAF5FF 60%, #FFF3D6 100%); padding: 34px; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; min-height: 480px; }

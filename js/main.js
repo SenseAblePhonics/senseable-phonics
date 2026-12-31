@@ -134,12 +134,18 @@ $('#gameGrid')?.addEventListener('click', (e) => {
   openGame(card.dataset.game);
 });
 
-// Deep link from the member area: /?game=breaker#arcade opens that game.
+// Deep link from the member area: /?game=breaker&letter=M#arcade opens that game with that letter.
 (function openFromQuery() {
-  const qGame = new URLSearchParams(location.search).get('game');
+  const q = new URLSearchParams(location.search);
+  const qGame = q.get('game');
+  const qLetter = (q.get('letter') || '').toUpperCase();
   if (!qGame || !LOADERS[qGame]) return;
+  const letterItem = LETTERS.find((x) => x.l === qLetter) || null;
   history.replaceState(null, '', location.pathname + location.hash);
-  setTimeout(() => openGame(qGame), 60);
+  setTimeout(() => {
+    if (letterItem) markExplored(letterItem.l);
+    openGame(qGame, letterItem ? { letter: letterItem } : {});
+  }, 60);
 })();
 
 // ---------- Letter lab ----------
