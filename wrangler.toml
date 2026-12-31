@@ -1,0 +1,8 @@
+name = "senseable-phonics"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "senseable-members"
+database_id = "14307a3e-060c-40cb-9c85-a360a6e6264e"

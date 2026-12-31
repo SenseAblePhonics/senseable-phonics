@@ -1,0 +1,408 @@
+// SenseAble Phonics — member area controller.
+// Talks to /api/me, /api/login, /api/signup, /api/logout, /api/progress, /api/lessons.
+import { $, $$, h, LETTERS } from './kit.js';
+
+const LETTERS_KEY = 'sa_letters_v1';
+const GAMES = [
+  { id: 'asteroids', title: 'Star Letters', emoji: '🚀', type: '3D', skill: 'Letter sounds' },
+  { id: 'builders', title: 'Block Builders', emoji: '🧱', type: '3D', skill: 'Blending' },
+  { id: 'bubbles', title: 'Bubble Pop', emoji: '🫧', type: '2D', skill: 'Letter sounds' },
+  { id: 'blend', title: 'Blend It', emoji: '🧩', type: '2D', skill: 'Blending' },
+  { id: 'trace', title: 'Trace & Race', emoji: '✍️', type: '2D', skill: 'Handwriting' },
+  { id: 'rhyme', title: 'Rhyme Time', emoji: '🎵', type: '2D', skill: 'Rhyme' },
+  { id: 'safari', title: 'Sound Safari', emoji: '🦁', type: '2D', skill: 'First sounds' },
+  { id: 'breaker', title: 'Letter Breaker', emoji: '⛏️', type: '2D', skill: 'Letters' },
+  { id: 'sightwords', title: 'Sight Word Flyer', emoji: '🪁', type: '2D', skill: 'Sight words' },
+];
+
+const state = {
+  user: null,
+  progress: { letters: [], lessons: [], games: {} },
+  lessons: [],
+  view: 'overview',
+  saving: false,
+};
+
+// ---------- small helpers ----------
+const bootView = $('#bootView');
+const authView = $('#authView');
+const appView = $('#appView');
+const authError = $('#authError');
+const authOk = $('#authOk');
+const mbMain = $('#mbMain');
+
+function readLocalLetters() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LETTERS_KEY) || '[]');
+    return Array.isArray(raw) ? raw.filter((x) => typeof x === 'string') : [];
+  } catch (e) { return []; }
+}
+function writeLocalLetters(list) {
+  try { localStorage.setItem(LETTERS_KEY, JSON.stringify(list)); } catch (e) {}
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch('/api/' + path, {
+    method: opts.method || 'GET',
+    headers: opts.body ? { 'Content-Type': 'application/json' } : undefined,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+    credentials: 'same-origin',
+    cache: 'no-store',
+  });
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  return { ok: res.ok, status: res.status, data: data || {} };
+}
+
+function showAuth(tab) {
+  bootView.hidden = true;
+  appView.hidden = true;
+  authView.hidden = false;
+  authError.classList.remove('show');
+  authOk.classList.remove('show');
+  setTab(tab === 'signup' ? 'signup' : 'signin');
+}
+
+function setTab(tab) {
+  const signup = tab === 'signup';
+  $('#tabSignin').setAttribute('aria-selected', String(!signup));
+  $('#tabSignup').setAttribute('aria-selected', String(signup));
+  $('#signinForm').hidden = signup;
+  $('#signupForm').hidden = !signup;
+  authError.classList.remove('show');
+  authOk.classList.remove('show');
+}
+
+function showError(msg) {
+  authError.textContent = msg;
+  authError.classList.add('show');
+  authOk.classList.remove('show');
+}
+
+function planLabel(user) {
+  if (user.planStatus === 'active') return user.plan === 'annual' ? 'Annual plan · active' : 'Monthly plan · active';
+  if (user.planStatus === 'past') return 'Past member';
+  if (user.planStatus === 'cancelled') return 'Plan cancelled';
+  return 'Free account';
+}
+function planClass(user) {
+  return user.planStatus === 'active' ? 'mb-plan-pill is-active' : 'mb-plan-pill';
+}
+
+// ---------- data sync ----------
+async function saveProgress(patch) {
+  const next = {
+    letters: patch.letters ?? state.progress.letters,
+    lessons: patch.lessons ?? state.progress.lessons,
+    games: patch.games ?? state.progress.games,
+  };
+  state.progress = next;
+  const res = await api('progress', { method: 'PUT', body: { progress: next } });
+  if (res.ok && res.data.progress) state.progress = res.data.progress;
+  return res.ok;
+}
+
+// Merge this device's Letter Lab progress into the account, so play on
+// the home page before signing in is never lost.
+async function syncLocalLetters() {
+  const local = readLocalLetters();
+  const merged = [...new Set([...(state.progress.letters || []), ...local])].filter((l) => /^[A-Z]$/.test(l));
+  writeLocalLetters(merged);
+  if (merged.length !== (state.progress.letters || []).length) await saveProgress({ letters: merged });
+  else state.progress.letters = merged;
+}
+
+async function loadLessons() {
+  if (state.lessons.length) return;
+  const res = await api('lessons');
+  state.lessons = Array.isArray(res.data.lessons) ? res.data.lessons : [];
+}
+
+async function enterApp() {
+  try {
+    await syncLocalLetters();
+    await loadLessons();
+  } catch (e) { /* dashboard still renders with whatever we have */ }
+  bootView.hidden = true;
+  authView.hidden = true;
+  appView.hidden = false;
+  $('#whoName').textContent = state.user.name || 'Member';
+  $('#whoEmail').textContent = state.user.email || '';
+  const pill = $('#whoPlan');
+  pill.textContent = planLabel(state.user);
+  pill.className = planClass(state.user);
+  const wanted = (location.hash || '').replace('#', '');
+  setView(['overview', 'lessons', 'games', 'account'].includes(wanted) ? wanted : 'overview');
+}
+
+async function refreshFromServer() {
+  const res = await api('me');
+  if (res.ok && res.data.user) {
+    state.user = res.data.user;
+    state.progress = { letters: [], lessons: [], games: {}, ...(res.data.progress || {}) };
+    await enterApp();
+  } else {
+    showAuth(location.hash === '#signup' ? 'signup' : 'signin');
+  }
+}
+
+// ---------- views ----------
+function goHome(hash) {
+  location.href = '/#' + hash;
+}
+
+function viewOverview() {
+  const letters = state.progress.letters || [];
+  const doneLessons = (state.progress.lessons || []).length;
+  const total = state.lessons.length || 59;
+  const pct = Math.round((letters.length / 26) * 100);
+  const lessonPct = Math.round((doneLessons / total) * 100);
+  const nextLesson = state.lessons.find((l) => !(state.progress.lessons || []).includes(l.id));
+
+  const greet = h('div', { class: 'mb-card' },
+    h('div', { class: 'mb-greet' },
+      h('img', { src: 'assets/img/owl-mascot.jpg', alt: '' }),
+      h('div', null,
+        h('h1', null, `Hi, ${state.user.name || 'friend'}! ⭐`),
+        h('p', null, letters.length === 0
+          ? 'Let’s play the first letter today. Tap a letter in the Letter Lab or open a game.'
+          : letters.length >= 26
+            ? 'Wow! All 26 letters played. Try the lessons below to keep going.'
+            : `You have played ${letters.length} of 26 letters. Keep going — you are doing great!`)
+      )
+    )
+  );
+
+  const stats = h('div', { class: 'mb-stats' },
+    h('div', { class: 'mb-stat', style: '--tint:#EAF5FF' }, h('b', null, `${letters.length}/26`), h('span', null, 'letters played')),
+    h('div', { class: 'mb-stat', style: '--tint:#DFF8EC' }, h('b', null, `${doneLessons}`), h('span', null, `of ${total} lessons done`)),
+    h('div', { class: 'mb-stat', style: '--tint:#FFF3D6' }, h('b', null, '9'), h('span', null, 'games to play')),
+    h('div', { class: 'mb-stat', style: '--tint:#ECE7FF' }, h('b', null, planLabel(state.user).split(' · ')[0].replace(' plan', '')), h('span', null, 'your plan'))
+  );
+
+  const letterCard = h('div', { class: 'mb-card' },
+    h('h2', null, 'Letter Lab progress'),
+    h('p', { class: 'mb-sub' }, 'Every letter you play on the home page is saved here.'),
+    h('div', { class: 'mb-bar-label' }, h('span', null, 'Letters played'), h('span', null, `${letters.length} of 26`)),
+    h('div', { class: 'mb-bar' }, h('span', { style: `width:${pct}%` })),
+    h('div', { class: 'mb-bar-label', style: 'margin-top:18px' }, h('span', null, 'Lessons done'), h('span', null, `${doneLessons} of ${total}`)),
+    h('div', { class: 'mb-bar' }, h('span', { style: `width:${lessonPct}%` })),
+    h('div', { class: 'mb-actions' },
+      h('button', { class: 'btn btn--coral btn--sm', type: 'button', onclick: () => goHome('letters') }, 'Open Letter Lab'),
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('lessons') }, nextLesson ? 'See lessons' : 'Review lessons')
+    )
+  );
+
+  const nextCard = nextLesson
+    ? h('div', { class: 'mb-card' },
+        h('h2', null, 'Up next'),
+        h('p', { class: 'mb-sub' }, nextLesson.section ? `Section: ${nextLesson.section}` : 'From the SenseAble program'),
+        h('div', { class: 'mb-lesson' },
+          h('span', { class: 'mb-lesson-num' }, String(nextLesson.sort || state.lessons.indexOf(nextLesson) + 1)),
+          h('span', null, nextLesson.title)
+        ),
+        h('div', { class: 'mb-actions' },
+          h('button', { class: 'btn btn--teal btn--sm', type: 'button', onclick: () => markLesson(nextLesson.id, true) }, 'Mark as done'),
+          h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('lessons') }, 'All lessons')
+        )
+      )
+    : null;
+
+  const quick = h('div', { class: 'mb-card' },
+    h('h2', null, 'Jump back in'),
+    h('p', { class: 'mb-sub' }, 'Pick a game and keep the streak going.'),
+    h('div', { class: 'mb-quick' },
+      ...GAMES.slice(0, 6).map((g) =>
+        h('a', { href: `/?game=${g.id}#arcade` },
+          h('em', { 'aria-hidden': 'true' }, g.emoji),
+          h('span', null, g.title),
+          h('small', null, `${g.type} · ${g.skill}`)
+        )
+      )
+    ),
+    h('div', { class: 'mb-actions' },
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('games') }, 'All 9 games')
+    )
+  );
+
+  mbMain.replaceChildren(greet, stats, letterCard, nextCard, quick);
+}
+
+function viewLessons() {
+  const done = new Set(state.progress.lessons || []);
+  const total = state.lessons.length;
+  const doneCount = state.lessons.filter((l) => done.has(l.id)).length;
+
+  const head = h('div', { class: 'mb-card' },
+    h('h2', null, 'Program lessons'),
+    h('p', { class: 'mb-sub' }, `${doneCount} of ${total} lessons done. Tick a lesson when you finish it — it saves to your account.`),
+    h('div', { class: 'mb-bar' }, h('span', { style: `width:${total ? Math.round((doneCount / total) * 100) : 0}%` }))
+  );
+
+  if (!total) {
+    mbMain.replaceChildren(head, h('div', { class: 'mb-card' }, h('p', { class: 'mb-sub' }, 'Lessons are loading…')));
+    loadLessons().then(() => { if (state.view === 'lessons') viewLessons(); });
+    return;
+  }
+
+  const items = [];
+  let lastSection = null;
+  state.lessons.forEach((lesson, i) => {
+    const sec = lesson.section || 'More lessons';
+    if (sec !== lastSection) {
+      items.push(h('h3', { class: 'mb-section-title' }, sec));
+      lastSection = sec;
+    }
+    const checked = done.has(lesson.id);
+    const cbId = `ls-${lesson.id}`;
+    items.push(
+      h('label', { class: 'mb-lesson' + (checked ? ' is-done' : ''), for: cbId },
+        h('input', { type: 'checkbox', id: cbId, checked, onchange: (e) => markLesson(lesson.id, e.target.checked) }),
+        h('span', { class: 'mb-lesson-num' }, String(i + 1)),
+        h('span', null, lesson.title)
+      )
+    );
+  });
+
+  mbMain.replaceChildren(head, h('div', { class: 'mb-card' }, ...items));
+}
+
+function viewGames() {
+  const head = h('div', { class: 'mb-card' },
+    h('h2', null, 'All 9 games'),
+    h('p', { class: 'mb-sub' }, 'Every game opens in the arcade on the home page. No download needed.')
+  );
+  const grid = h('div', { class: 'mb-card' },
+    h('div', { class: 'mb-quick' },
+      ...GAMES.map((g) =>
+        h('a', { href: `/?game=${g.id}#arcade` },
+          h('em', { 'aria-hidden': 'true' }, g.emoji),
+          h('span', null, g.title),
+          h('small', null, `${g.type} · ${g.skill}`)
+        )
+      )
+    )
+  );
+  mbMain.replaceChildren(head, grid);
+}
+
+function viewAccount() {
+  const u = state.user;
+  const joined = u.joined ? new Date(u.joined) : null;
+  const joinedText = joined && !isNaN(joined) ? joined.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '—';
+  const planText = u.planStatus === 'active'
+    ? `${u.plan === 'annual' ? 'Annual' : 'Monthly'} plan — active`
+    : u.planStatus === 'past'
+      ? 'Free account (past member)'
+      : u.planStatus === 'cancelled' ? 'Plan cancelled' : 'Free account';
+
+  const card = h('div', { class: 'mb-card' },
+    h('h2', null, 'Account'),
+    h('p', { class: 'mb-sub' }, 'Your details on SenseAble Phonics.'),
+    h('dl', { class: 'mb-kv' },
+      h('dt', null, 'Name'), h('dd', null, u.name || '—'),
+      h('dt', null, 'Email'), h('dd', null, u.email || '—'),
+      h('dt', null, 'Plan'), h('dd', null, planText),
+      h('dt', null, 'Member since'), h('dd', null, joinedText)
+    ),
+    h('div', { class: 'mb-actions' },
+      h('a', { class: 'btn btn--white btn--sm', href: '/#plans' }, 'See plans'),
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', id: 'signOutBtn2' }, 'Sign out')
+    )
+  );
+
+  const notes = h('div', { class: 'mb-card' },
+    h('h2', null, 'Plans and billing'),
+    h('p', { class: 'mb-sub' }, 'How to change or cancel your plan.'),
+    h('p', { class: 'mb-note' },
+      'To change or cancel your plan, or to update your payment details, contact us through the form on ‘senseable.com’ and we will take care of it.',
+      ' ',
+      h('a', { href: 'https://senseable.com/', target: '_blank', rel: 'noopener', style: 'color:var(--sky-deep)' }, 'Open senseable.com')
+    )
+  );
+
+  mbMain.replaceChildren(card, notes);
+  $('#signOutBtn2')?.addEventListener('click', signOut);
+}
+
+function setView(view) {
+  state.view = view;
+  $$('.mb-nav button').forEach((b) => {
+    if (b.dataset.view === view) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view);
+  const render = { overview: viewOverview, lessons: viewLessons, games: viewGames, account: viewAccount }[view] || viewOverview;
+  render();
+}
+
+async function markLesson(id, on) {
+  const set = new Set(state.progress.lessons || []);
+  if (on) set.add(id); else set.delete(id);
+  const lessons = [...set];
+  await saveProgress({ lessons });
+  if (state.view === 'lessons') viewLessons();
+  else if (state.view === 'overview') viewOverview();
+}
+
+async function signOut() {
+  try { await api('logout', { method: 'POST' }); } catch (e) {}
+  state.user = null;
+  state.progress = { letters: [], lessons: [], games: {} };
+  history.replaceState(null, '', '/member');
+  showAuth('signin');
+  authOk.textContent = 'You are signed out. See you soon!';
+  authOk.classList.add('show');
+}
+
+// ---------- auth form handlers ----------
+$('#tabSignin').addEventListener('click', () => setTab('signin'));
+$('#tabSignup').addEventListener('click', () => setTab('signup'));
+
+$('#signinForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#siSubmit');
+  const email = $('#siId').value.trim();
+  const password = $('#siPass').value;
+  if (!email || !password) return showError('Enter your email (or old username) and your password.');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  const res = await api('login', { method: 'POST', body: { email, password } });
+  btn.disabled = false; btn.textContent = 'Sign in';
+  if (!res.ok) return showError(res.data.error || 'Sign in failed. Please try again.');
+  state.user = res.data.user;
+  $('#siPass').value = '';
+  const me = await api('me');
+  state.progress = { letters: [], lessons: [], games: {}, ...(me.data.progress || {}) };
+  await enterApp();
+});
+
+$('#signupForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#suSubmit');
+  const name = $('#suName').value.trim();
+  const email = $('#suEmail').value.trim();
+  const password = $('#suPass').value;
+  if (!name) return showError('Please enter your name.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError('Please enter a valid email address.');
+  if (password.length < 8) return showError('Your password needs at least 8 characters.');
+  btn.disabled = true; btn.textContent = 'Creating your account…';
+  const res = await api('signup', { method: 'POST', body: { name, email, password } });
+  btn.disabled = false; btn.textContent = 'Create free account';
+  if (!res.ok) return showError(res.data.error || 'Could not create the account. Please try again.');
+  state.user = res.data.user;
+  state.progress = { letters: [], lessons: [], games: {} };
+  $('#suPass').value = '';
+  await enterApp();
+});
+
+$('#signOutBtn').addEventListener('click', signOut);
+$$('.mb-nav button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+window.addEventListener('hashchange', () => {
+  if (!appView.hidden) {
+    const v = location.hash.replace('#', '');
+    if (['overview', 'lessons', 'games', 'account'].includes(v) && v !== state.view) setView(v);
+  }
+});
+
+// ---------- boot ----------
+refreshFromServer();

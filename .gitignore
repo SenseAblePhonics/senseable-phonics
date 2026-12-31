@@ -1,2 +1,5 @@
 .freebuff/
 .DS_Store
+db/private/
+dist/
+.wrangler/

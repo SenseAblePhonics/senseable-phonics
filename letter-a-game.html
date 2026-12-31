@@ -5,47 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Letter A game — SenseAble Phonics</title>
   <meta name="description" content="Play the Letter A game: trace-free phonics breakout that teaches the letter A and its sound. Part of the SenseAble Phonics reading games." />
-  <meta name="theme-color" content="#1C0F3A" />
+  <meta name="theme-color" content="#EAF5FF" />
+  <link rel="icon" href="assets/img/owl-mascot.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/site.css" />
   <style>
-    .la { position: relative; min-height: 100vh; background: var(--ink); color: var(--cream); padding: 118px 0 70px; overflow: hidden; }
+    .la { position: relative; min-height: 100vh; background: linear-gradient(180deg, #DDF1FF 0%, #EAF5FF 55%, #FFFFFF 100%); color: var(--ink); padding: 118px 0 70px; overflow: hidden; }
     .la::before { content: ''; position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(42% 55% at 86% 20%, rgba(255, 91, 46, .38) 0%, rgba(255, 91, 46, 0) 70%),
-                  radial-gradient(40% 50% at 6% 88%, rgba(0, 191, 166, .3) 0%, rgba(0, 191, 166, 0) 70%); }
+      background: radial-gradient(38% 50% at 88% 16%, rgba(255, 197, 61, .34) 0%, rgba(255, 197, 61, 0) 70%),
+                  radial-gradient(36% 46% at 4% 88%, rgba(255, 107, 74, .16) 0%, rgba(255, 107, 74, 0) 70%); }
     .la-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr .95fr; gap: 44px; align-items: center; }
-    .la h1 { font-size: clamp(2.6rem, 5.4vw, 4.6rem); line-height: .98; letter-spacing: -0.035em; color: var(--cream); margin: 20px 0 18px; }
-    .la h1 mark { background: var(--sun); color: var(--ink); border: 2.5px solid var(--ink); border-radius: .18em; padding: .02em .16em .05em; box-shadow: 4px 4px 0 rgba(0,0,0,.45); display: inline-block; transform: rotate(-2deg); }
-    .la .lead { color: rgba(255,240,239,.82); font-size: clamp(1.05rem, 1.3vw, 1.2rem); line-height: 1.6; max-width: 30em; font-weight: 600; }
+    .la h1 { font-size: clamp(2.6rem, 5.4vw, 4.6rem); line-height: 1; margin: 20px 0 18px; }
+    .la h1 mark { background: linear-gradient(180deg, transparent 58%, rgba(255, 197, 61, .95) 58%); color: inherit; padding: 0 .04em; }
+    .la .lead { color: var(--ink-soft); font-size: clamp(1.05rem, 1.3vw, 1.2rem); line-height: 1.6; max-width: 30em; font-weight: 600; }
     .la-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
-    .la .btn--ink { background: var(--ink); color: var(--cream); box-shadow: 5px 5px 0 rgba(0, 0, 0, .5); }
-    .la-card { position: relative; background: var(--cream); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 34px; box-shadow: 14px 14px 0 rgba(0,0,0,.4); padding: 30px; text-align: center; transform: rotate(1.5deg); }
+    .la-card { position: relative; background: #fff; color: var(--ink); border-radius: 34px; box-shadow: 0 30px 60px rgba(31, 42, 87, .2); padding: 30px; text-align: center; transform: rotate(1.5deg); }
     .la-char { font-family: var(--font-display); font-weight: 800; font-size: clamp(7rem, 18vw, 12rem); line-height: .85; color: var(--tangerine); letter-spacing: -0.05em; }
     .la-cue { font-size: clamp(3.4rem, 8vw, 5rem); line-height: 1.1; }
     .la-word { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; margin-top: 4px; }
-    .la-sound { display: inline-block; margin-top: 12px; background: var(--teal); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 6px 16px; font-family: var(--font-display); font-weight: 700; }
+    .la-sound { display: inline-block; margin-top: 12px; background: var(--teal); color: #fff; border-radius: 999px; padding: 7px 18px; font-family: var(--font-display); font-weight: 700; }
     .la-steps { position: relative; z-index: 1; margin-top: 54px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .la-step { background: rgba(255,248,239,.07); border: 1.5px solid rgba(255,248,239,.2); border-radius: 20px; padding: 20px; }
-    .la-step b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; margin-bottom: 6px; }
-    .la-step span { color: rgba(255,248,239,.72); font-weight: 600; font-size: .96rem; }
-    @media (max-width: 860px) { .la-grid { grid-template-columns: 1fr; gap: 36px; } .la-card { max-width: 380px; } .la-steps { grid-template-columns: 1fr; } }
+    .la-step { background: #fff; border-radius: 22px; padding: 22px; box-shadow: 0 12px 26px rgba(31, 42, 87, .08); }
+    .la-step b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; margin-bottom: 6px; }
+    .la-step span { color: var(--ink-soft); font-weight: 600; font-size: .96rem; }
+    @media (max-width: 860px) { .la-grid { grid-template-columns: 1fr; gap: 36px; } .la-card { max-width: 380px; transform: none; } .la-steps { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <header class="site-head is-scrolled" id="siteHead">
     <div class="wrap head-inner">
       <a href="/" class="brand" aria-label="SenseAble home">
-        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-mark" aria-hidden="true"><img src="assets/img/owl-mascot.jpg" alt="" /></span>
         <span class="brand-name">SenseAble<small>Phonics Program</small></span>
       </a>
       <nav class="head-nav" aria-label="Main">
         <a href="/#arcade">Games</a>
         <a href="/#letters">Letters</a>
         <a href="/#plans">Plans</a>
+        <a href="/member">Member area</a>
       </nav>
-      <a href="/#plans" class="btn btn--sun btn--sm">Start free trial</a>
+      <div class="head-actions"><a href="/member" class="signin-link">Sign in</a><a href="/member#signup" class="btn btn--coral btn--sm">Start free</a></div>
     </div>
   </header>
 
@@ -58,7 +59,7 @@
           <p class="lead">Play Letter Breaker with the letter A. Smash every glowing A brick, keep the ball alive and hear the sound each time you break one.</p>
           <div class="la-actions">
             <button class="btn btn--tangerine" id="playA" type="button">Play the letter A game</button>
-            <a class="btn btn--ghost-light" href="/#letters">See all 26 letters</a>
+            <a class="btn btn--white" href="/#letters">See all 26 letters</a>
           </div>
         </div>
         <div class="la-card" aria-hidden="true">
@@ -80,13 +81,14 @@
   <footer class="site-foot">
     <div class="wrap foot-inner">
       <a href="/" class="brand" aria-label="SenseAble home">
-        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-mark" aria-hidden="true"><img src="assets/img/owl-mascot.jpg" alt="" /></span>
         <span class="brand-name">SenseAble<small>Phonics Program</small></span>
       </a>
       <nav class="foot-links" aria-label="Footer">
         <a href="/#arcade">Games</a>
         <a href="/#letters">Letters</a>
         <a href="/#plans">Plans</a>
+        <a href="/member">Member area</a>
       </nav>
       <p class="foot-small">© 2026 SenseAble Phonics</p>
     </div>

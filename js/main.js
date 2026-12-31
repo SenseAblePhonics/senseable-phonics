@@ -49,22 +49,6 @@ const unlock = () => {
 };
 window.addEventListener('pointerdown', unlock, { once: true, passive: true });
 
-// ---------- 3D hero ----------
-(function initHero() {
-  const canvas = $('#hero3d');
-  const host = $('#heroStage');
-  if (!canvas || !host) return;
-  import('./hero3d.js')
-    .then((m) => {
-      const stop = m.startHero(canvas);
-      if (!stop) host.classList.add('no-3d');
-      window.addEventListener('pagehide', () => { try { stop && stop(); } catch (e) {} }, { once: true });
-    })
-    .catch(() => {
-      host.classList.add('no-3d');
-    });
-})();
-
 // ---------- Filters ----------
 const filterBar = $('#gameFilters');
 if (filterBar) {
@@ -150,6 +134,14 @@ $('#gameGrid')?.addEventListener('click', (e) => {
   openGame(card.dataset.game);
 });
 
+// Deep link from the member area: /?game=breaker#arcade opens that game.
+(function openFromQuery() {
+  const qGame = new URLSearchParams(location.search).get('game');
+  if (!qGame || !LOADERS[qGame]) return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  setTimeout(() => openGame(qGame), 60);
+})();
+
 // ---------- Letter lab ----------
 const STORE_KEY = 'sa_letters_v1';
 const explored = new Set(Array.isArray(store.get(STORE_KEY, [])) ? store.get(STORE_KEY, []) : []);
@@ -173,6 +165,7 @@ function markExplored(letter) {
   if (explored.has(letter)) return;
   explored.add(letter);
   store.set(STORE_KEY, [...explored]);
+  syncLettersSoon();
   const tile = letterGrid?.querySelector(`[data-letter="${letter}"]`);
   if (tile && !tile.classList.contains('is-done')) {
     tile.classList.add('is-done');
@@ -218,6 +211,48 @@ if (labReset) {
 }
 
 renderLetters();
+
+// ---------- Member sync (best-effort, only when signed in) ----------
+let syncTimer = null;
+async function syncLetters() {
+  try {
+    const me = await fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' });
+    if (!me.ok) return;
+    const data = await me.json();
+    const prog = data.progress || {};
+    const remote = Array.isArray(prog.letters) ? prog.letters : [];
+    const merged = [...new Set([...remote, ...explored])].filter((l) => LETTERS.some((x) => x.l === l));
+    if (merged.length === remote.length) return;
+    await fetch('/api/progress', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ progress: { letters: [], lessons: [], games: {}, ...prog, letters: merged } }),
+    });
+  } catch (e) { /* offline or signed out: local progress still works */ }
+}
+function syncLettersSoon() {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(syncLetters, 600);
+}
+
+(async function pullFromAccount() {
+  try {
+    const res = await fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const remote = Array.isArray(data.progress && data.progress.letters) ? data.progress.letters : [];
+    let changed = false;
+    remote.forEach((l) => {
+      if (LETTERS.some((x) => x.l === l) && !explored.has(l)) { explored.add(l); changed = true; }
+    });
+    if (changed) {
+      store.set(STORE_KEY, [...explored]);
+      renderLetters();
+    }
+    syncLetters();
+  } catch (e) { /* signed out */ }
+})();
 
 // Expose for quick testing in the console.
 window.__senseable = { openGame, closeGame };

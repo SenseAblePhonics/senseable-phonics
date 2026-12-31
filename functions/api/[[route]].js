@@ -1,0 +1,262 @@
+// SenseAble Phonics member API — Cloudflare Pages Functions (route: /api/*).
+// Data lives in D1 (env.DB). See db/schema.sql and functions/_lib/*.
+import { json, err, getCookie, sessionCookie, clearSessionCookie, SESSION_COOKIE, SESSION_DAYS, randomToken, sha256Hex } from '../_lib/http.js';
+import { hashPassword, verifyPassword } from '../_lib/auth.js';
+import { phpassVerify } from '../_lib/phpass.js';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMPTY_PROGRESS = { letters: [], lessons: [], games: {} };
+const MSG_BAD_LOGIN = 'That email or password is not right.';
+const MSG_NEEDS_RESET = 'This account needs a new password. Contact support and we will set you up.';
+
+function publicUser(m, legacyOverride) {
+  return {
+    id: m.id,
+    wpId: m.wp_id ?? null,
+    name: m.name || '',
+    email: m.email,
+    role: m.role,
+    plan: m.plan,
+    planStatus: m.plan_status,
+    planStartedAt: m.plan_started_at || null,
+    joined: m.created_at,
+    legacy: legacyOverride !== undefined ? legacyOverride : m.hash_scheme === 'phpass',
+  };
+}
+
+async function readJson(request) {
+  try {
+    const data = await request.json();
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function createSession(env, memberId) {
+  const token = randomToken();
+  const tokenHash = await sha256Hex(token);
+  const now = new Date();
+  const expires = new Date(now.getTime() + SESSION_DAYS * 86400000);
+  await env.DB.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now.toISOString()).run();
+  await env.DB.prepare('INSERT INTO sessions (token_hash, member_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
+    .bind(tokenHash, memberId, now.toISOString(), expires.toISOString()).run();
+  return token;
+}
+
+// Returns the signed-in member row, or null.
+async function getSessionMember(context) {
+  const { request, env } = context;
+  const token = getCookie(request, SESSION_COOKIE);
+  if (!token) return null;
+  const tokenHash = await sha256Hex(token);
+  const row = await env.DB.prepare(
+    'SELECT s.token_hash AS _token_hash, s.expires_at AS _expires_at, m.* FROM sessions s JOIN members m ON m.id = s.member_id WHERE s.token_hash = ?'
+  ).bind(tokenHash).first();
+  if (!row) return null;
+  if (!(row._expires_at > new Date().toISOString())) {
+    await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(tokenHash).run();
+    return null;
+  }
+  return row;
+}
+
+function parseProgress(raw) {
+  let p = null;
+  try { p = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { p = null; }
+  return sanitizeProgress(p);
+}
+
+function sanitizeProgress(input) {
+  const p = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
+  const letters = Array.isArray(p.letters)
+    ? [...new Set(p.letters.filter((x) => typeof x === 'string' && /^[A-Z]$/.test(x)))].slice(0, 26)
+    : [];
+  const lessons = Array.isArray(p.lessons)
+    ? [...new Set(p.lessons.filter((x) => Number.isInteger(x) && x > 0 && x < 100000))].slice(0, 200)
+    : [];
+  const games = {};
+  if (p.games && typeof p.games === 'object' && !Array.isArray(p.games)) {
+    for (const [k, v] of Object.entries(p.games).slice(0, 40)) {
+      if (typeof k !== 'string' || k.length === 0 || k.length > 40) continue;
+      if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
+      const clean = {};
+      for (const [kk, vv] of Object.entries(v).slice(0, 20)) {
+        if (kk.length === 0 || kk.length > 40) continue;
+        if (typeof vv === 'number' && Number.isFinite(vv)) clean[kk] = vv;
+        else if (typeof vv === 'string' && vv.length <= 120) clean[kk] = vv;
+      }
+      games[k] = clean;
+    }
+  }
+  const out = { letters, lessons, games };
+  // Never let a single row grow past ~8 KB.
+  while (JSON.stringify(out).length > 8000) {
+    const gk = Object.keys(out.games);
+    if (gk.length) { delete out.games[gk[gk.length - 1]]; continue; }
+    if (out.lessons.length) { out.lessons = out.lessons.slice(0, -1); continue; }
+    if (out.letters.length) { out.letters = out.letters.slice(0, -1); continue; }
+    break;
+  }
+  return out;
+}
+
+// ---------- Handlers ----------
+
+async function signup(context) {
+  const { request, env } = context;
+  const body = await readJson(request);
+  if (!body) return err(400, 'Bad request body.');
+  const name = String(body.name ?? '').trim();
+  const email = String(body.email ?? '').trim().toLowerCase();
+  const password = typeof body.password === 'string' ? body.password : '';
+  if (name.length < 1 || name.length > 60) return err(400, 'Please enter your name (up to 60 characters).');
+  if (email.length > 254 || !EMAIL_RE.test(email)) return err(400, 'Please enter a valid email address.');
+  if (password.length < 8) return err(400, 'Your password needs at least 8 characters.');
+  if (password.length > 200) return err(400, 'That password is too long.');
+
+  const existing = await env.DB.prepare('SELECT id FROM members WHERE email = ? COLLATE NOCASE').bind(email).first();
+  if (existing) return err(409, 'An account already exists for this email. Sign in instead.');
+
+  const hash = await hashPassword(password);
+  const now = new Date().toISOString();
+  const info = await env.DB.prepare(
+    `INSERT INTO members (email, name, pass_hash, hash_scheme, role, plan, plan_status, progress, created_at)
+     VALUES (?, ?, ?, 'pbkdf2', 'member', 'free', 'free', ?, ?)`
+  ).bind(email, name, hash, JSON.stringify(EMPTY_PROGRESS), now).run();
+  const id = info.meta && info.meta.last_row_id;
+  const row = await env.DB.prepare('SELECT * FROM members WHERE id = ?').bind(id).first();
+  const token = await createSession(env, row.id);
+  return json({ user: publicUser(row) }, 200, { 'Set-Cookie': sessionCookie(token) });
+}
+
+async function login(context) {
+  const { request, env } = context;
+  const body = await readJson(request);
+  if (!body) return err(400, 'Bad request body.');
+  const identifier = String(body.email ?? '').trim();
+  const password = typeof body.password === 'string' ? body.password : '';
+  if (!identifier || !password) return err(400, 'Enter your email and password.');
+
+  const row = await env.DB.prepare(
+    'SELECT * FROM members WHERE email = ? COLLATE NOCASE OR legacy_login = ? COLLATE NOCASE LIMIT 1'
+  ).bind(identifier, identifier).first();
+  if (!row) return err(401, MSG_BAD_LOGIN);
+
+  const scheme = row.hash_scheme;
+  let ok = false;
+  if (scheme === 'phpass') {
+    ok = phpassVerify(password, row.pass_hash || '');
+  } else if (scheme === 'pbkdf2') {
+    ok = await verifyPassword(password, row.pass_hash || '');
+  } else {
+    return err(401, MSG_NEEDS_RESET);
+  }
+  if (!ok) return err(401, MSG_BAD_LOGIN);
+
+  // Freeze the "legacy" flag before the hash upgrade below.
+  const user = publicUser(row, scheme === 'phpass');
+  const now = new Date().toISOString();
+
+  if (scheme === 'phpass') {
+    // Old WordPress password was right: store a modern hash from now on.
+    const newHash = await hashPassword(password);
+    await env.DB.prepare("UPDATE members SET pass_hash = ?, hash_scheme = 'pbkdf2', last_login_at = ? WHERE id = ?")
+      .bind(newHash, now, row.id).run();
+  } else {
+    await env.DB.prepare('UPDATE members SET last_login_at = ? WHERE id = ?').bind(now, row.id).run();
+  }
+
+  const token = await createSession(env, row.id);
+  return json({ user }, 200, { 'Set-Cookie': sessionCookie(token) });
+}
+
+async function logout(context) {
+  const { request, env } = context;
+  const token = getCookie(request, SESSION_COOKIE);
+  if (token) {
+    const tokenHash = await sha256Hex(token);
+    await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(tokenHash).run();
+  }
+  return json({ ok: true }, 200, { 'Set-Cookie': clearSessionCookie() });
+}
+
+async function me(context) {
+  const row = await getSessionMember(context);
+  if (!row) return err(401, 'Please sign in.');
+  return json({ user: publicUser(row), progress: parseProgress(row.progress) });
+}
+
+async function getProgress(context) {
+  const row = await getSessionMember(context);
+  if (!row) return err(401, 'Please sign in.');
+  return json({ progress: parseProgress(row.progress) });
+}
+
+async function putProgress(context) {
+  const { request, env } = context;
+  const row = await getSessionMember(context);
+  if (!row) return err(401, 'Please sign in.');
+  const body = await readJson(request);
+  if (!body) return err(400, 'Bad request body.');
+  const progress = sanitizeProgress(body.progress);
+  await env.DB.prepare('UPDATE members SET progress = ? WHERE id = ?').bind(JSON.stringify(progress), row.id).run();
+  return json({ ok: true, progress });
+}
+
+async function lessons(context) {
+  const { env } = context;
+  const res = await env.DB.prepare('SELECT id, wp_id, title, sort, section FROM lessons ORDER BY sort ASC, id ASC').all();
+  const list = (res.results || []).map((r) => ({
+    id: r.id, wpId: r.wp_id, title: r.title, sort: r.sort, section: r.section || null,
+  }));
+  return json({ lessons: list });
+}
+
+async function members(context) {
+  const { env } = context;
+  const row = await getSessionMember(context);
+  if (!row) return err(401, 'Please sign in.');
+  if (row.role !== 'admin') return err(403, 'Admins only.');
+  const countRow = await env.DB.prepare('SELECT COUNT(*) AS n FROM members').first();
+  const res = await env.DB.prepare(
+    'SELECT id, wp_id, name, email, role, plan, plan_status, created_at, last_login_at FROM members ORDER BY id ASC'
+  ).all();
+  const list = (res.results || []).map((r) => ({
+    id: r.id, wpId: r.wp_id, name: r.name || '', email: r.email, role: r.role,
+    plan: r.plan, planStatus: r.plan_status, createdAt: r.created_at, lastLoginAt: r.last_login_at || null,
+  }));
+  return json({ count: countRow ? countRow.n : list.length, members: list });
+}
+
+// ---------- Router ----------
+const ROUTES = {
+  'GET health': () => json({ ok: true }),
+  'POST signup': signup,
+  'POST login': login,
+  'POST logout': logout,
+  'GET me': me,
+  'GET progress': getProgress,
+  'PUT progress': putProgress,
+  'GET lessons': lessons,
+  'GET members': members,
+};
+
+export async function onRequest(context) {
+  const { request, env } = context;
+  const url = new URL(request.url);
+  const action = url.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '').toLowerCase();
+  const method = (request.method || 'GET').toUpperCase();
+  const handler = ROUTES[`${method} ${action}`];
+  if (!handler) {
+    if (Object.keys(ROUTES).some((k) => k.endsWith(' ' + action))) return err(405, 'Method not allowed.');
+    return err(404, 'Not found.');
+  }
+  if (!env.DB) return err(500, 'Member database is not available.');
+  try {
+    return await handler(context);
+  } catch (e) {
+    console.error('member api error:', action, e && e.stack ? e.stack : e);
+    return err(500, 'Something went wrong. Please try again.');
+  }
+}

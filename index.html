@@ -3,12 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SenseAble Phonics — Reading games that feel like recess</title>
-  <meta name="description" content="9 play-first reading games for ages 3 to 7. Letter sounds, blending, rhyme, sight words and handwriting, built on reading science. 3D and 2D games you can play free." />
-  <meta name="theme-color" content="#1C0F3A" />
+  <title>SenseAble Phonics — Reading games that feel like play</title>
+  <meta name="description" content="Play-first reading games for ages 3 to 7. Letter sounds, blending, rhyme, sight words and handwriting, built on reading science. 9 free 3D and 2D games plus a member area that saves progress." />
+  <meta name="theme-color" content="#EAF5FF" />
+  <meta property="og:title" content="SenseAble Phonics — Reading games that feel like play" />
+  <meta property="og:description" content="9 play-first reading games for ages 3 to 7, built on reading science. Free to play, with a member area for progress and lessons." />
+  <meta property="og:image" content="https://senseable-phonics.pages.dev/assets/img/hero-kids.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="assets/img/owl-mascot.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/site.css" />
   <script type="importmap">
   {
@@ -25,90 +30,62 @@
   <header class="site-head" id="siteHead">
     <div class="wrap head-inner">
       <a href="#top" class="brand" aria-label="SenseAble — back to top">
-        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-mark" aria-hidden="true"><img src="assets/img/owl-mascot.jpg" alt="" /></span>
         <span class="brand-name">SenseAble<small>Phonics Program</small></span>
       </a>
       <nav class="head-nav" aria-label="Main">
-        <a href="#science">Why it works</a>
         <a href="#arcade">Games</a>
+        <a href="#science">Why it works</a>
+        <a href="#member">Member area</a>
         <a href="#letters">Letters</a>
         <a href="#plans">Plans</a>
       </nav>
-      <a href="#plans" class="btn btn--sun btn--sm">Start free trial</a>
+      <div class="head-actions">
+        <a href="/member" class="signin-link">Sign in</a>
+        <a href="/member#signup" class="btn btn--coral btn--sm">Start free</a>
+      </div>
     </div>
   </header>
 
   <main>
     <!-- HERO -->
     <section class="hero" id="top">
+      <span class="cloud cloud--a" aria-hidden="true"></span>
+      <span class="cloud cloud--b" aria-hidden="true"></span>
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <span class="sticker">🎈 Reading games for ages 3–7</span>
-          <h1>Reading games that feel like <mark>recess</mark>.</h1>
-          <p class="lead">Nine play-first games that teach real phonics: letter sounds, blending, rhyme, sight words and handwriting. Play in 3D or 2D, right in the browser, free to try.</p>
+          <span class="hero-pill"><i aria-hidden="true"></i> Reading games for ages 3–7</span>
+          <h1>Reading clicks when it feels like <mark>play</mark>.</h1>
+          <p class="lead">Nine joyful games teach real phonics: letter sounds, blending, rhyme, sight words and handwriting. Play free in the browser. Sign in and the member area keeps every letter and lesson in one happy place.</p>
           <div class="hero-actions">
-            <a class="btn btn--tangerine" href="#arcade">Play free games</a>
-            <a class="btn btn--ghost-light" href="#plans">See plans</a>
+            <a class="btn btn--coral" href="#arcade">Play free games</a>
+            <a class="btn btn--white" href="/member">Open the member area</a>
           </div>
           <div class="hero-facts">
-            <div><b>9 games</b><span>3D worlds and 2D classics</span></div>
+            <div><b>9 games</b><span>3D worlds and 2D favorites</span></div>
             <div><b>26 letters</b><span>sounds, tracing and games</span></div>
-            <div><b>5 pillars</b><span>built on reading science</span></div>
+            <div><b>59 lessons</b><span>inside the member area</span></div>
           </div>
         </div>
-        <div class="hero-stage" id="heroStage">
-          <canvas id="hero3d" aria-label="3D letter blocks floating around a glowing ring"></canvas>
-          <span class="hero-stage-tag">Move your cursor to tilt the letters</span>
+        <div class="hero-art">
+          <div class="hero-photo">
+            <img src="assets/img/hero-kids.jpg" width="1392" height="752" alt="Two happy kids stack letter blocks A B C with a wise owl teacher reading a book, in a bright clay-toy playroom under a rainbow" fetchpriority="high" />
+          </div>
+          <span class="hero-chip hero-chip--two"><span class="hero-chip-emoji" aria-hidden="true">🎮</span> <span><b>9</b> free games</span></span>
+          <span class="hero-chip hero-chip--one"><span class="hero-chip-emoji" aria-hidden="true">📚</span> Built on <b>reading science</b></span>
         </div>
       </div>
     </section>
 
-    <!-- TICKER -->
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track">
-        <span>Letter sounds</span><span>Blending</span><span>Rhyme</span><span>Sight words</span><span>Tracing</span><span>3D games</span><span>2D arcade</span>
-        <span>Letter sounds</span><span>Blending</span><span>Rhyme</span><span>Sight words</span><span>Tracing</span><span>3D games</span><span>2D arcade</span>
+    <!-- TRUST -->
+    <div class="trust">
+      <div class="wrap trust-row">
+        <span class="trust-item"><i style="--tint:#DFF8EC" aria-hidden="true">🛡️</i> No ads. No chat. Kid-safe.</span>
+        <span class="trust-item"><i style="--tint:#EAF5FF" aria-hidden="true">💻</i> Works on any device</span>
+        <span class="trust-item"><i style="--tint:#FFF3D6" aria-hidden="true">⏱️</i> Play in 2 minutes</span>
+        <span class="trust-item"><i style="--tint:#FFE8F2" aria-hidden="true">💛</i> 30-day money-back promise</span>
       </div>
     </div>
-
-    <!-- SCIENCE -->
-    <section class="section science" id="science">
-      <div class="wrap">
-        <div class="sec-head">
-          <span class="kicker">Reading science, not guesswork</span>
-          <h2>Built on the five pillars of reading</h2>
-          <p class="sec-lead">Reading research names five skills every reader needs. Each SenseAble game trains one or more of them. No fluff, no cartoons that teach nothing.</p>
-        </div>
-        <div class="pillars">
-          <article class="pillar">
-            <div class="pillar-icon" style="--tint:#FFD9CD">🗣️</div>
-            <h3>Phonemic awareness</h3>
-            <p>Hear the sounds inside words: first sound, last sound, and how sounds join.</p>
-          </article>
-          <article class="pillar">
-            <div class="pillar-icon" style="--tint:#CFF6EF">🔤</div>
-            <h3>Phonics</h3>
-            <p>Link every letter to its sound, with the sound spoken the moment it appears.</p>
-          </article>
-          <article class="pillar">
-            <div class="pillar-icon" style="--tint:#FFEDB8">⚡</div>
-            <h3>Fluency</h3>
-            <p>Timed, fast games make letters and simple words easier to read on sight.</p>
-          </article>
-          <article class="pillar">
-            <div class="pillar-icon" style="--tint:#E2D6FF">🖼️</div>
-            <h3>Vocabulary</h3>
-            <p>Every word comes with a picture and its sound, so kids learn what it means.</p>
-          </article>
-          <article class="pillar">
-            <div class="pillar-icon" style="--tint:#FFD6E7">🧩</div>
-            <h3>Comprehension</h3>
-            <p>Words grow into sentences and stories, so reading makes real sense.</p>
-          </article>
-        </div>
-        <p class="science-note">📚 <span><b>Where this comes from:</b> the five pillars framework comes from the National Reading Panel (2000) and reading research supported by the NICHD. Games that ask kids to hear, see and use sounds fit that evidence.</span></p>
-      </div>
-    </section>
 
     <!-- ARCADE -->
     <section class="section arcade" id="arcade">
@@ -129,7 +106,7 @@
         <div class="game-grid" id="gameGrid">
           <button class="game-card game-card--wide gc-asteroids" type="button" data-game="asteroids" data-type="3D">
             <span class="game-card-top"><span class="game-tag">3D</span><span class="game-skill">Letter sounds · Speed</span></span>
-            <span class="game-art" aria-hidden="true">🚀<em>3D</em></span>
+            <span class="game-art" aria-hidden="true">🚀</span>
             <span class="gc-title">Star Letters</span>
             <span class="gc-desc">Blast the asteroid that shows the letter for the sound. Space, lasers, exploding rocks and no two rounds alike.</span>
             <span class="game-play">Play now</span>
@@ -137,7 +114,7 @@
 
           <button class="game-card gc-builders" type="button" data-game="builders" data-type="3D">
             <span class="game-card-top"><span class="game-tag">3D</span><span class="game-skill">Blending · Spelling</span></span>
-            <span class="game-art" aria-hidden="true">🧱<em>3D</em></span>
+            <span class="game-art" aria-hidden="true">🧱</span>
             <span class="gc-title">Block Builders</span>
             <span class="gc-desc">Spin 3D letter blocks and stack them to build the word you see and hear.</span>
             <span class="game-play">Play now</span>
@@ -185,7 +162,7 @@
 
           <button class="game-card gc-breaker" type="button" data-game="breaker" data-type="2D">
             <span class="game-card-top"><span class="game-tag">2D</span><span class="game-skill">Letters · Reflexes</span></span>
-            <span class="game-art" aria-hidden="true">🧱</span>
+            <span class="game-art" aria-hidden="true">⛏️</span>
             <span class="gc-title">Letter Breaker</span>
             <span class="gc-desc">Breakout, phonics style. Smash letter bricks, keep the ball alive and hear every sound you break.</span>
             <span class="game-play">Play now</span>
@@ -202,12 +179,86 @@
       </div>
     </section>
 
+    <!-- SCIENCE -->
+    <section class="section science" id="science">
+      <div class="wrap science-grid">
+        <div class="science-art">
+          <img src="assets/img/family-tablet.jpg" width="1248" height="832" loading="lazy" alt="A parent and child laugh together at a tablet while a friendly clay owl holds up a letter block with the word SENSEABLE floating above" />
+          <span class="science-badge">Every game trains a real reading skill</span>
+        </div>
+        <div>
+          <span class="kicker kicker--teal">Reading science, not guesswork</span>
+          <h2>Built on the five pillars of reading</h2>
+          <p class="sec-lead">Reading research names five skills every reader needs. Each SenseAble game trains one or more of them. No fluff, no cartoons that teach nothing.</p>
+          <ul class="pillars">
+            <li class="pillar">
+              <div class="pillar-icon" style="--tint:#FFE2D8" aria-hidden="true">🗣️</div>
+              <div><h3>Phonemic awareness</h3><p>Hear the sounds inside words: first sound, last sound, and how sounds join.</p></div>
+            </li>
+            <li class="pillar">
+              <div class="pillar-icon" style="--tint:#DFF8EC" aria-hidden="true">🔤</div>
+              <div><h3>Phonics</h3><p>Link every letter to its sound, with the sound spoken the moment it appears.</p></div>
+            </li>
+            <li class="pillar">
+              <div class="pillar-icon" style="--tint:#FFF3D6" aria-hidden="true">⚡</div>
+              <div><h3>Fluency</h3><p>Timed, fast games make letters and simple words easier to read on sight.</p></div>
+            </li>
+            <li class="pillar">
+              <div class="pillar-icon" style="--tint:#ECE7FF" aria-hidden="true">🖼️</div>
+              <div><h3>Vocabulary</h3><p>Every word comes with a picture and its sound, so kids learn what it means.</p></div>
+            </li>
+            <li class="pillar">
+              <div class="pillar-icon" style="--tint:#FFE8F2" aria-hidden="true">🧩</div>
+              <div><h3>Comprehension</h3><p>Words grow into sentences and stories, so reading makes real sense.</p></div>
+            </li>
+          </ul>
+          <p class="science-note">📚 <b>Where this comes from:</b> the five pillars framework comes from the National Reading Panel (2000) and reading research supported by the NICHD. Games that ask kids to hear, see and use sounds fit that evidence.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMBER AREA -->
+    <section class="section member-teaser" id="member">
+      <div class="wrap member-grid">
+        <div>
+          <span class="kicker kicker--coral">The member area</span>
+          <h2>A happy home for your child's progress</h2>
+          <p class="sec-lead">Create a free account or sign in with your old SenseAble details. Everything your child has played follows them, on any device.</p>
+          <ul class="member-list">
+            <li><i aria-hidden="true">✓</i><span><b>Letters played, saved.</b> The Letter Lab progress syncs to your account.</span></li>
+            <li><i aria-hidden="true">✓</i><span><b>All 59 program lessons.</b> Tick them off as you go, from "Letter U" to blends and reviews.</span></li>
+            <li><i aria-hidden="true">✓</i><span><b>Every game in one place.</b> Jump back into any of the 9 games from your dashboard.</span></li>
+            <li><i aria-hidden="true">✓</i><span><b>Your old account still works.</b> Existing SenseAble members can sign in with their old email or username.</span></li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn--coral" href="/member#signup">Create a free account</a>
+            <a class="btn btn--white" href="/member">Sign in</a>
+          </div>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <span class="mock-tag">Member area preview</span>
+          <div class="mock-top">
+            <img class="mock-owl" src="assets/img/owl-mascot.jpg" alt="" />
+            <div class="mock-hello">Hi, Maya! ⭐<small>Ready for letter sounds today?</small></div>
+          </div>
+          <div class="mock-stats">
+            <div class="mock-stat" style="--tint:#EAF5FF"><b>12</b><span>letters played</span></div>
+            <div class="mock-stat" style="--tint:#DFF8EC"><b>8</b><span>lessons done</span></div>
+            <div class="mock-stat" style="--tint:#FFF3D6"><b>🚀</b><span>Star Letters</span></div>
+          </div>
+          <div class="mock-row"><em aria-hidden="true">🔤</em> Letter A · apple <span class="mock-bar"><span style="width:100%"></span></span></div>
+          <div class="mock-row"><em aria-hidden="true">🅱️</em> Letter B · ball <span class="mock-bar"><span style="width:100%"></span></span></div>
+          <div class="mock-row"><em aria-hidden="true">🐱</em> Letter C · cat <span class="mock-bar"><span style="width:62%"></span></span></div>
+        </div>
+      </div>
+    </section>
+
     <!-- LETTER LAB -->
     <section class="section letterlab" id="letters">
       <div class="wrap">
         <div class="lab-top">
           <div class="sec-head">
-            <span class="kicker kicker--tangerine">Letter lab</span>
+            <span class="kicker kicker--grape">Letter lab</span>
             <h2>Tap a letter. Play its game.</h2>
             <p class="sec-lead">Every letter opens Letter Breaker with that letter as the star. Play a letter to mark it done and grow your progress bar.</p>
           </div>
@@ -218,7 +269,7 @@
         </div>
         <div class="letter-grid" id="letterGrid"></div>
         <div class="lab-foot">
-          <p>Every letter has a sound and a picture clue. Tap one to start.</p>
+          <p>Every letter has a sound and a picture clue. Tap one to start. <a href="/member" style="color:var(--sky-deep)">Sign in</a> to save your progress.</p>
           <button class="lab-reset" type="button" id="labReset" hidden>Reset progress</button>
         </div>
       </div>
@@ -230,7 +281,7 @@
         <div class="sec-head">
           <span class="kicker kicker--grape">Plans</span>
           <h2>One simple price.</h2>
-          <p class="sec-lead">Every letter, every game and every update. Cancel any time.</p>
+          <p class="sec-lead">Every letter, every game, every lesson and every update. Cancel any time.</p>
         </div>
         <div class="plans">
           <div class="plan">
@@ -239,7 +290,8 @@
             <p class="plan-price">$9.98<span>/month</span></p>
             <ul class="plan-list">
               <li>All 26 letters and 9 games</li>
-              <li>Progress tracking</li>
+              <li>Member area with progress tracking</li>
+              <li>All 59 program lessons</li>
               <li>Phone, tablet and computer</li>
               <li>Cancel any time</li>
             </ul>
@@ -259,7 +311,7 @@
             <a class="btn btn--sun btn--block" href="https://senseable.com/shop/" target="_blank" rel="noopener">Choose annual</a>
           </div>
         </div>
-        <p class="pricing-note">30-day money-back guarantee on every plan.</p>
+        <p class="pricing-note">Already a member with SenseAble? <a href="/member" style="color:var(--sky-deep)">Sign in with your old details</a> — your plan is already on your account. 30-day money-back guarantee on every plan.</p>
       </div>
     </section>
 
@@ -271,17 +323,17 @@
           <h2>Parents see the change</h2>
         </div>
         <div class="quote-grid">
-          <figure class="quote">
+          <figure class="quote" style="--tint:#FFF3D6">
             <div class="quote-stars" aria-label="5 out of 5 stars">★★★★★</div>
             <blockquote>My 4-year-old went from zero letters to reading words in 3 weeks!</blockquote>
             <figcaption>Jennifer M., Texas</figcaption>
           </figure>
-          <figure class="quote">
+          <figure class="quote" style="--tint:#EAF5FF">
             <div class="quote-stars" aria-label="5 out of 5 stars">★★★★★</div>
             <blockquote>As a K-1 teacher, SenseAble's visual memory tricks are genius.</blockquote>
             <figcaption>Ms. Rodriguez, Florida</figcaption>
           </figure>
-          <figure class="quote">
+          <figure class="quote" style="--tint:#DFF8EC">
             <div class="quote-stars" aria-label="5 out of 5 stars">★★★★★</div>
             <blockquote>My dyslexic son struggled for years. SenseAble finally clicked!</blockquote>
             <figcaption>David K., California</figcaption>
@@ -292,12 +344,17 @@
 
     <!-- CTA -->
     <section class="cta-band">
-      <div class="wrap">
-        <h2>Start with one letter today.</h2>
-        <p>Play the free games now. Unlock the full program for $9.98 a month.</p>
-        <div class="hero-actions">
-          <a class="btn btn--ink" href="#arcade">Play free games</a>
-          <a class="btn btn--white" href="#plans">See plans</a>
+      <div class="wrap cta-inner">
+        <div>
+          <h2>Start with one letter today.</h2>
+          <p>Play the free games now. Create a member account to save progress, and unlock the full program for $9.98 a month.</p>
+          <div class="hero-actions">
+            <a class="btn btn--ink" href="#arcade">Play free games</a>
+            <a class="btn btn--white" href="/member#signup">Create free account</a>
+          </div>
+        </div>
+        <div class="cta-owl" aria-hidden="true">
+          <img src="assets/img/owl-mascot.jpg" width="1024" height="1024" loading="lazy" alt="" />
         </div>
       </div>
     </section>
@@ -306,13 +363,15 @@
   <footer class="site-foot">
     <div class="wrap foot-inner">
       <a href="#top" class="brand" aria-label="SenseAble — back to top">
-        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-mark" aria-hidden="true"><img src="assets/img/owl-mascot.jpg" alt="" /></span>
         <span class="brand-name">SenseAble<small>Phonics Program</small></span>
       </a>
       <nav class="foot-links" aria-label="Footer">
         <a href="#arcade">Games</a>
+        <a href="#science">Why it works</a>
         <a href="#letters">Letters</a>
         <a href="#plans">Plans</a>
+        <a href="/member">Member area</a>
         <a href="/letter-a-game">Letter A game</a>
       </nav>
       <p class="foot-small">© 2026 SenseAble Phonics</p>
