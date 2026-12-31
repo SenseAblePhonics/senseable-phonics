@@ -1,6 +1,8 @@
 // SenseAble Phonics — member area controller.
 // Talks to /api/me, /api/login, /api/signup, /api/logout, /api/progress, /api/lessons.
 import { $, $$, h, LETTERS, confetti } from './kit.js';
+import { LEARN_SECTIONS, sectionForLesson } from './learn-data.js';
+import { speak, sfx, stopSpeech, unlockAudio } from './audio.js';
 
 const LETTERS_KEY = 'sa_letters_v1';
 const GAMES = [
@@ -25,7 +27,7 @@ const LETTER_GROUPS = [
   { id: 'pt', name: 'Queen Badge', emoji: '👑', letters: ['P', 'Q', 'R', 'S', 'T'], color: '#FFF3D6', ink: '#9A6B00' },
   { id: 'uz', name: 'Zebra Badge', emoji: '🦓', letters: ['U', 'V', 'W', 'X', 'Y', 'Z'], color: '#DFF8EC', ink: '#0E7A4C' },
 ];
-const VIEWS = ['overview', 'rewards', 'lessons', 'games', 'account'];
+const VIEWS = ['overview', 'rewards', 'learn', 'lessons', 'games', 'account'];
 
 const state = {
   user: null,
@@ -33,6 +35,7 @@ const state = {
   lessons: [],
   view: 'overview',
   saving: false,
+  quiz: null,
 };
 
 // ---------- small helpers ----------
@@ -166,6 +169,11 @@ async function enterApp() {
 }
 
 async function refreshFromServer() {
+  const chk = await api('check');
+  if (!chk.ok || !chk.data.signedIn) {
+    showAuth(location.hash === '#signup' ? 'signup' : 'signin');
+    return;
+  }
   const res = await api('me');
   if (res.ok && res.data.user) {
     state.user = res.data.user;
@@ -443,6 +451,226 @@ function openNextLesson(id) {
   if (input) input.focus({ preventScroll: true });
 }
 
+// ---------- Learn: sections, games and fun checks ----------
+function quizBest(id) {
+  const g = (state.progress.games || {})['quiz-' + id];
+  return g ? { best: Number(g.best) || 0, stars: Number(g.stars) || 0 } : { best: 0, stars: 0 };
+}
+function starsFor(score, total) {
+  const r = total ? score / total : 0;
+  return r >= 1 ? 3 : r >= 0.75 ? 2 : r >= 0.5 ? 1 : 0;
+}
+async function saveQuiz(id, score, total) {
+  const stars = starsFor(score, total);
+  const prev = quizBest(id);
+  if (prev.stars >= stars && prev.best >= score) return;
+  const games = { ...state.progress.games, ['quiz-' + id]: { best: Math.max(score, prev.best), stars: Math.max(stars, prev.stars) } };
+  await saveProgress({ games });
+}
+function starRow(n, max = 3) {
+  return h('span', { class: 'mb-stars', 'aria-label': `${n} of ${max} stars` },
+    ...Array.from({ length: max }, (_, i) => h('i', { 'aria-hidden': 'true', class: i < n ? 'is-on' : '' }, i < n ? '⭐' : '☆'))
+  );
+}
+
+// Build a quiz with the answer choices in a new random order each time.
+function makeQuiz(section) {
+  const qs = section.quiz.map((q) => {
+    const idx = q.options.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [idx[i], idx[j]] = [idx[j], idx[i]];
+    }
+    return { prompt: q.prompt, say: q.say, options: idx.map((i) => q.options[i]), answer: idx.indexOf(q.answer) };
+  });
+  return { secId: section.id, index: 0, score: 0, picked: null, done: false, qs, total: qs.length };
+}
+
+function quizNode(section) {
+  const q = state.quiz;
+  const qs = q.qs;
+  const soundBtn = h('button', {
+    class: 'mb-quiz-hear', type: 'button',
+    onclick: () => { const cur = qs[q.index]; speak(cur.say || cur.prompt); },
+  }, '🔊 Hear it again');
+
+  if (q.done) {
+    const stars = starsFor(q.score, qs.length);
+    return h('div', { class: 'mb-quiz is-done', style: `--tint:${section.tint};--ink-c:${section.ink}` },
+      h('span', { class: 'kicker kicker--sun' }, `${section.emoji} ${section.title}`),
+      h('div', { class: 'mb-quiz-starline', 'aria-hidden': 'true' }, ...Array.from({ length: 3 }, (_, i) => h('span', { class: i < stars ? 'is-on' : '' }, i < stars ? '⭐' : '☆'))),
+      h('h2', null, stars >= 3 ? 'Perfect! You are a star! 🌟' : stars >= 2 ? 'Great work! ⭐' : stars >= 1 ? 'Nice try! Keep going! 💪' : 'Good try! Play again! 💛'),
+      h('p', { class: 'mb-quiz-result' }, `You got ${q.score} of ${qs.length} right and earned ${stars} of 3 stars.`),
+      h('div', { class: 'mb-actions' },
+        h('button', { class: 'btn btn--coral btn--sm', type: 'button', onclick: () => { state.quiz = makeQuiz(section); sfx('click'); speak('Let us play again!'); viewLearn(); } }, '🔁 Play again'),
+        h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => { state.quiz = null; stopSpeech(); viewLearn(); } }, 'Back to my path')
+      ),
+      h('p', { class: 'auth-help' }, 'Tip: a grown-up can read the question with you, and you can press “Hear it again” as often as you like.')
+    );
+  }
+
+  const cur = qs[q.index];
+  const picked = q.picked;
+  return h('div', { class: 'mb-quiz', style: `--tint:${section.tint};--ink-c:${section.ink}` },
+    h('div', { class: 'mb-quiz-top' },
+      h('span', { class: 'mb-quiz-tag' }, `${section.emoji} ${section.title}`),
+      h('span', { class: 'mb-quiz-count' }, `Question ${q.index + 1} of ${qs.length}`)
+    ),
+    h('div', { class: 'mb-quiz-progress', 'aria-hidden': 'true' }, h('span', { style: `width:${Math.round((q.index / qs.length) * 100)}%` })),
+    h('h2', null, cur.prompt),
+    soundBtn,
+    h('div', { class: 'mb-quiz-opts' },
+      ...cur.options.map((opt, i) => {
+        let cls = 'mb-quiz-opt';
+        let tag = null;
+        if (picked !== null) {
+          if (i === cur.answer) { cls += ' is-right'; tag = '✓'; }
+          else if (i === picked) { cls += ' is-wrong'; tag = '✗'; }
+        }
+        return h('button', {
+          class: cls, type: 'button', disabled: picked !== null,
+          onclick: () => {
+            if (q.picked !== null) return;
+            unlockAudio();
+            q.picked = i;
+            const ok = i === cur.answer;
+            if (ok) { q.score += 1; sfx('correct'); speak(q.score === qs.length ? 'Wow! All correct!' : 'Yes! Great job!'); }
+            else { sfx('wrong'); speak('Almost! Try the next one.'); }
+            viewLearn();
+          },
+        }, tag ? h('span', { class: 'mb-quiz-mark', 'aria-hidden': 'true' }, tag) : null, opt);
+      })
+    ),
+    picked !== null
+      ? h('div', { class: 'mb-quiz-feedback', role: 'status' },
+          h('p', null, picked === cur.answer ? '🎉 Yes! That is right!' : `💛 Almost! The answer is: ${cur.options[cur.answer]}`),
+          h('button', {
+            class: 'btn btn--coral btn--sm', type: 'button',
+            onclick: () => {
+              if (q.index + 1 >= qs.length) {
+                q.done = true;
+                const stars = starsFor(q.score, qs.length);
+                sfx('win');
+                if (stars >= 2) confetti(document.body, 70);
+                speak(stars >= 3 ? 'Perfect! You are a star!' : stars >= 2 ? 'Great work!' : 'Nice try! Keep going!');
+                saveQuiz(section.id, q.score, qs.length).catch(() => {});
+              } else {
+                q.index += 1; q.picked = null; sfx('click');
+                const nxt = qs[q.index]; speak(nxt.say || nxt.prompt);
+              }
+              viewLearn();
+            },
+          }, q.index + 1 >= qs.length ? 'See my stars ⭐' : 'Next question ▶')
+        )
+      : null,
+    h('button', { class: 'mb-quiz-quit', type: 'button', onclick: () => { state.quiz = null; stopSpeech(); viewLearn(); } }, 'Stop the check')
+  );
+}
+
+function viewLearn() {
+  const done = new Set(state.progress.lessons || []);
+  const bySection = {};
+  LEARN_SECTIONS.forEach((s) => { bySection[s.id] = []; });
+  state.lessons.forEach((l) => {
+    const id = sectionForLesson(l);
+    if (bySection[id]) bySection[id].push(l);
+  });
+  const totalStars = LEARN_SECTIONS.reduce((n, s) => n + quizBest(s.id).stars, 0);
+  const totalStarsMax = LEARN_SECTIONS.length * 3;
+
+  const head = h('div', { class: 'mb-card mb-learn-head' },
+    h('h2', null, 'Your learning path 🌈'),
+    h('p', { class: 'mb-sub' }, 'Learn one section at a time. Read the clue, play the games, then take the fun check. Earn up to 3 stars on every check!'),
+    h('div', { class: 'mb-learn-steps' },
+      h('span', null, '1️⃣ Learn the clue'),
+      h('span', null, '2️⃣ Play the games'),
+      h('span', null, '3️⃣ Take the check'),
+    ),
+    h('div', { class: 'mb-bar-label' }, h('span', null, 'Check stars'), h('span', null, `${totalStars} of ${totalStarsMax} ⭐`)),
+    h('div', { class: 'mb-bar' }, h('span', { style: `width:${Math.round((totalStars / totalStarsMax) * 100)}%` }))
+  );
+
+  const nodes = [head];
+  if (state.quiz) {
+    const sec = LEARN_SECTIONS.find((s) => s.id === state.quiz.secId);
+    if (sec) nodes.push(quizNode(sec));
+  }
+
+  LEARN_SECTIONS.forEach((s) => {
+    const lessons = bySection[s.id] || [];
+    const lessonsDone = lessons.filter((l) => done.has(l.id)).length;
+    const best = quizBest(s.id);
+    const gameLinks = s.games.map((gid) => {
+      const g = GAMES.find((x) => x.id === gid);
+      if (!g) return null;
+      return h('a', { href: `/?game=${g.id}#arcade` },
+        h('em', { 'aria-hidden': 'true' }, g.emoji),
+        h('span', null, g.title),
+        h('small', null, g.skill)
+      );
+    }).filter(Boolean);
+
+    const card = h('section', { class: 'mb-card mb-learn-sec', style: `--tint:${s.tint};--ink-c:${s.ink}`, 'aria-labelledby': `learn-${s.id}` },
+      h('div', { class: 'mb-learn-sec-head' },
+        h('span', { class: 'mb-learn-emoji', 'aria-hidden': 'true' }, s.emoji),
+        h('div', { class: 'mb-learn-sec-title' },
+          h('h2', { id: `learn-${s.id}` }, s.title),
+          h('p', { class: 'mb-sub' }, s.blurb)
+        ),
+        h('div', { class: 'mb-learn-best' },
+          starRow(best.stars),
+          h('small', null, best.best ? `best: ${best.best} of ${s.quiz.length}` : 'no check yet')
+        )
+      ),
+      h('div', { class: 'mb-learn-chips' }, ...s.focus.map((f) => h('span', null, f))),
+      h('h3', { class: 'mb-learn-sub' }, '🎮 Play the games'),
+      h('div', { class: 'mb-quick mb-quick--learn' }, ...gameLinks),
+      lessons.length
+        ? [
+            h('h3', { class: 'mb-learn-sub' }, `📚 Program lessons (${lessonsDone} of ${lessons.length} done)`),
+            h('div', { class: 'mb-lessons' },
+              ...lessons.map((lesson) => {
+                const checked = done.has(lesson.id);
+                const cbId = `learn-ls-${lesson.id}`;
+                return h('label', { class: 'mb-lesson' + (checked ? ' is-done' : ''), for: cbId },
+                  h('input', { type: 'checkbox', id: cbId, checked, onchange: (e) => markLesson(lesson.id, e.target.checked) }),
+                  h('span', { class: 'mb-lesson-num' }, String(state.lessons.indexOf(lesson) + 1)),
+                  h('span', null, lesson.title)
+                );
+              })
+            ),
+          ]
+        : null,
+      h('div', { class: 'mb-actions' },
+        h('button', {
+          class: 'btn btn--coral btn--sm', type: 'button',
+          onclick: () => {
+            state.quiz = makeQuiz(s);
+            unlockAudio(); sfx('click'); speak(s.quiz[0].say || s.quiz[0].prompt);
+            viewLearn();
+            document.querySelector('.mb-quiz')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          },
+        }, best.stars ? '⭐ Play the fun check again' : '✅ Take the fun check'),
+        h('span', { class: 'mb-learn-quiz-meta' }, `${s.quiz.length} fun questions · pictures · ${best.stars ? `${best.stars} of 3 stars` : 'win 3 stars'}`)
+      )
+    );
+    nodes.push(card);
+  });
+
+  const foot = h('div', { class: 'mb-card mb-tip' },
+    h('h2', null, 'For grown-ups'),
+    h('p', null, 'Each section matches the SenseAble program. Use the same clue words the games use: “A is an apple. B is a bat. P is a penguin.” Five happy minutes a day is plenty. Stop while it still feels like play.'),
+    h('div', { class: 'mb-actions' },
+      h('a', { class: 'btn btn--white btn--sm', href: '/#parents' }, 'Parent guide'),
+      h('a', { class: 'btn btn--white btn--sm', href: '/assets/img/senseable-alphabet-chart.jpg', target: '_blank', rel: 'noopener' }, 'Print the alphabet chart'),
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('lessons') }, 'Check off all 59 lessons')
+    )
+  );
+  nodes.push(foot);
+
+  mbMain.replaceChildren(...nodes);
+}
+
 function viewLessons() {
   const done = new Set(state.progress.lessons || []);
   const total = state.lessons.length;
@@ -550,7 +778,8 @@ function setView(view) {
     else b.removeAttribute('aria-current');
   });
   if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view);
-  const render = { overview: viewOverview, rewards: viewRewards, lessons: viewLessons, games: viewGames, account: viewAccount }[view] || viewOverview;
+  if (view !== 'learn' && state.quiz && !state.quiz.done) { state.quiz = null; stopSpeech(); }
+  const render = { overview: viewOverview, rewards: viewRewards, learn: viewLearn, lessons: viewLessons, games: viewGames, account: viewAccount }[view] || viewOverview;
   render();
 }
 
@@ -560,6 +789,7 @@ async function markLesson(id, on) {
   const lessons = [...set];
   await saveProgress({ lessons });
   if (state.view === 'lessons') viewLessons();
+  else if (state.view === 'learn') viewLearn();
   else if (state.view === 'overview') viewOverview();
 }
 
