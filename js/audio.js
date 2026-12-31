@@ -1,6 +1,6 @@
 // Procedural sound effects and speech.
-// No audio files are used, so there is no audio copyright.
-// Speech uses the voice that is built into the browser.
+// Sound effects are made in code with Web Audio.
+// Speech uses the Google UK English Female voice through /api/tts.
 
 let ctx = null;
 
@@ -79,9 +79,46 @@ export function sfx(name) {
   try { fn(); } catch (e) {}
 }
 
+// ---- Speech: the Google UK English Female voice ---------------------------
+// Every line is spoken with the en-GB Google voice. The audio comes from our
+// own /api/tts route (cached at the edge), so the voice is the same on every
+// browser and phone. If that route is not reachable, we fall back to the
+// browser's own UK female voice.
+let speakToken = 0;
+const ttsCache = new Map();
+let ttsSource = null;
+
+function stopTts() {
+  if (ttsSource) {
+    try { ttsSource.onended = null; ttsSource.stop(); } catch (e) {}
+    try { ttsSource.disconnect(); } catch (e) {}
+    ttsSource = null;
+  }
+}
+
+function loadTts(text) {
+  if (ttsCache.has(text)) return ttsCache.get(text);
+  const job = (async () => {
+    try {
+      const a = getCtx();
+      if (!a) return null;
+      const res = await fetch('/api/tts?text=' + encodeURIComponent(text));
+      if (!res.ok) return null;
+      const buf = await res.arrayBuffer();
+      return await new Promise((resolve) => {
+        try { a.decodeAudioData(buf, resolve, () => resolve(null)); } catch (e) { resolve(null); }
+      });
+    } catch (e) {
+      return null;
+    }
+  })();
+  ttsCache.set(text, job);
+  if (ttsCache.size > 80) ttsCache.delete(ttsCache.keys().next().value);
+  return job;
+}
+
+// Fallback only: the browser's own speech with a UK female voice.
 let voice = null;
-// The Google UK English Female voice is the voice for every game.
-// If a device does not have it, use another UK female voice, never a male one.
 const UK_FEMALE = [
   /Google UK English Female/i,
   /Microsoft (Libby|Sonia|Hazel|Maisie|Susan)/i,
@@ -93,13 +130,11 @@ const UK_FEMALE = [
   /English \(United Kingdom\)/i,
 ];
 const MALE_VOICE = /^(Daniel|Eddy|Reed|Rocko|Grandpa|Oliver|Arthur|Thomas|Ryan|Google UK English Male|Microsoft (Ryan|George|Thomas))/i;
-
 function pickVoice() {
   if (!('speechSynthesis' in window)) return null;
   try {
     const all = window.speechSynthesis.getVoices() || [];
     if (!all.length) return null;
-    // Google UK English Female first, wherever it sits in the list.
     const google = all.find(v => /Google UK English Female/i.test(v.name || ''));
     if (google) { voice = google; return voice; }
     const uk = all.filter(v => /^en[-_]GB/i.test(v.lang || ''));
@@ -115,41 +150,49 @@ function pickVoice() {
     return null;
   }
 }
-
-let speakToken = 0;
+function browserSpeak(text, rate, pitch) {
+  if (!('speechSynthesis' in window)) return;
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    const v = pickVoice();
+    u.lang = v && /^en/i.test(v.lang || '') ? v.lang : 'en-GB';
+    u.rate = rate;
+    u.pitch = pitch;
+    u.volume = 1;
+    if (v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
 
 export function speak(text, opts = {}) {
   const { rate = 0.92, pitch = 1.1 } = opts;
-  if (!('speechSynthesis' in window)) return;
-  try {
-    const token = ++speakToken;
-    window.speechSynthesis.cancel();
-    const deliver = () => {
-      if (token !== speakToken) return;
-      const v = voice || pickVoice();
-      const u = new SpeechSynthesisUtterance(String(text));
-      u.lang = v && /^en/i.test(v.lang || '') ? v.lang : 'en-GB';
-      if (!v) u.lang = 'en-GB';
-      u.rate = rate;
-      u.pitch = pitch;
-      u.volume = 1;
-      if (v) u.voice = v;
-      window.speechSynthesis.speak(u);
-    };
-    // Voices can load a moment after the page starts. Wait for them once.
-    if ((window.speechSynthesis.getVoices() || []).length) {
-      deliver();
-    } else {
-      let done = false;
-      const go = () => { if (done) return; done = true; deliver(); };
-      try { window.speechSynthesis.addEventListener('voiceschanged', go, { once: true }); } catch (e) {}
-      setTimeout(go, 700);
+  const line = String(text).replace(/\s+/g, ' ').trim();
+  if (!line) return;
+  const token = ++speakToken;
+  stopTts();
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  loadTts(line).then((buffer) => {
+    if (token !== speakToken) return;
+    const a = getCtx();
+    if (buffer && a) {
+      try {
+        const src = a.createBufferSource();
+        src.buffer = buffer;
+        src.playbackRate.value = Math.max(0.72, Math.min(1.2, rate));
+        src.connect(a.destination);
+        src.onended = () => { if (ttsSource === src) ttsSource = null; };
+        ttsSource = src;
+        src.start();
+        return;
+      } catch (e) {}
     }
-  } catch (e) {}
+    browserSpeak(line, rate, pitch);
+  });
 }
 
 export function stopSpeech() {
   speakToken++;
+  stopTts();
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
 }
 
