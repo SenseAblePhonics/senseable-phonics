@@ -5,6 +5,7 @@ import { sfx, stopSpeech, unlockAudio } from './audio.js';
 
 const LOADERS = {
   asteroids: () => import('./games/asteroids.js'),
+  pals: () => import('./games/pals.js'),
   builders: () => import('./games/builders.js'),
   bubbles: () => import('./games/bubbles.js'),
   blend: () => import('./games/blend.js'),
@@ -17,6 +18,7 @@ const LOADERS = {
 
 const TITLES = {
   asteroids: 'Star Letters',
+  pals: 'Sound Pals',
   builders: 'Block Builders',
   bubbles: 'Bubble Pop',
   blend: 'Blend It',
@@ -189,12 +191,12 @@ function renderLetters() {
       class: 'letter-tile' + (done ? ' is-done' : ''),
       type: 'button',
       dataset: { letter: item.l },
-      'aria-label': `Letter ${item.l}. ${item.word}. ${item.cue ? 'Picture clue: ' + item.cue + '. ' : ''}Opens Letter Breaker.`,
+      'aria-label': `Letter ${item.l}. ${item.word}. ${item.cue ? 'Picture clue: ' + item.cue + '. ' : ''}Opens Sound Pals.`,
       style: { '--lc': item.color },
       onclick: () => {
         sfx('click');
         markExplored(item.l);
-        openGame('breaker', { letter: item });
+        openGame('pals', { letter: item });
       },
     },
       h('span', { class: 'lt-char' }, item.l),

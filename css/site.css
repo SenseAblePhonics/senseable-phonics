@@ -172,7 +172,9 @@ p { margin: 0; }
 .science-note b { color: var(--ink); }
 
 /* ---------- Arcade ---------- */
-.arcade { background: var(--sky-soft); }
+.arcade {
+  background: var(--sky-soft) radial-gradient(rgba(61, 182, 242, .13) 1.6px, transparent 1.8px) 0 0 / 26px 26px;
+}
 .arcade-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 38px; }
 .arcade-top .sec-head { margin-bottom: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -189,6 +191,9 @@ p { margin: 0; }
 }
 .game-card:hover { transform: translateY(-5px) rotate(-.5deg); box-shadow: 0 22px 40px rgba(31, 42, 87, .2); }
 .game-card:active { transform: translateY(-1px) scale(.99); }
+.game-card::after { content: ''; position: absolute; right: -28px; top: -28px; width: 112px; height: 112px; border-radius: 50%; background: rgba(255, 255, 255, .2); pointer-events: none; }
+.game-card:hover .game-art, .game-card:focus-visible .game-art { animation: artWiggle .55s ease; transform-origin: 30% 70%; }
+@keyframes artWiggle { 0% { transform: rotate(0); } 25% { transform: rotate(-9deg) scale(1.08); } 60% { transform: rotate(7deg) scale(1.04); } 100% { transform: rotate(0); } }
 .game-card--wide { grid-column: span 2; }
 .game-card[hidden] { display: none; }
 .game-card-top { display: flex; align-items: center; gap: 8px; margin-bottom: auto; }
@@ -212,6 +217,7 @@ p { margin: 0; }
 .gc-safari { --c: #B4E85A; --ct: #23330A; }
 .gc-breaker { --c: #1F2A57; --ct: #FFF9F0; }
 .gc-sightwords { --c: #F65C8E; --ct: #fff; }
+.gc-pals { --c: linear-gradient(135deg, #FFE08A 0%, #FFB3D1 48%, #B9E4FF 100%); --ct: var(--ink); }
 .gc-breaker .game-tag { background: rgba(255, 249, 240, .92); color: var(--ink); }
 .gc-asteroids .game-tag, .gc-blend .game-tag, .gc-sightwords .game-tag { background: rgba(255, 255, 255, .22); color: #fff; }
 .gc-asteroids .game-play, .gc-blend .game-play, .gc-sightwords .game-play { color: var(--ink); }
@@ -254,6 +260,8 @@ p { margin: 0; }
   transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
 }
 .letter-tile:hover { transform: translateY(-4px) rotate(-1.5deg); background: #fff; box-shadow: 0 14px 26px rgba(31, 42, 87, .14); }
+.letter-tile:hover .lt-cue { animation: cueBounce .5s ease; }
+@keyframes cueBounce { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-5px) scale(1.25); } 70% { transform: translateY(0) scale(1.08); } }
 .letter-tile:active { transform: translateY(-1px) scale(.98); }
 .letter-tile .lt-char { font-family: var(--font-display); font-weight: 800; font-size: 2.7rem; line-height: 1; color: var(--lc, var(--ink)); }
 .letter-tile:nth-child(8n+1) .lt-char { color: var(--tangerine); }
@@ -323,7 +331,7 @@ p { margin: 0; }
 .foot-small { font-size: .88rem; font-weight: 700; color: rgba(255, 255, 255, .55); }
 
 /* =========================================================
-   Game modal + shared game UI (used by all 9 games)
+   Game modal + shared game UI (used by all 10 games)
    ========================================================= */
 .game-modal { position: fixed; inset: 0; z-index: 300; background: rgba(10, 15, 40, .8); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 14px; }
 .game-modal[hidden] { display: none; }

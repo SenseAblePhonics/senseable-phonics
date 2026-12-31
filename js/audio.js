@@ -80,12 +80,27 @@ export function sfx(name) {
 }
 
 let voice = null;
+const UK_VOICES = [
+  /Google UK English Female/i,
+  /Microsoft (Libby|Sonia|Hazel|Maisie)/i,
+  /^Serena/i,
+  /^Kate/i,
+  /^Stephanie/i,
+  /English \(United Kingdom\)/i,
+];
 function pickVoice() {
   if (!('speechSynthesis' in window)) return null;
   try {
-    const list = window.speechSynthesis.getVoices().filter(v => (v.lang || '').toLowerCase().startsWith('en'));
-    if (!list.length) return null;
-    voice = list.find(v => /Samantha|Google US English|Microsoft (Aria|Zira|Jenny)|Karen|Serena/i.test(v.name)) || list[0];
+    const all = window.speechSynthesis.getVoices() || [];
+    // Prefer a British (UK) English voice. Fall back to any English voice.
+    const uk = all.filter(v => /^en[-_]GB/i.test(v.lang || ''));
+    const pool = uk.length ? uk : all.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
+    if (!pool.length) return null;
+    for (const re of UK_VOICES) {
+      const found = pool.find(v => re.test(v.name || ''));
+      if (found) { voice = found; return voice; }
+    }
+    voice = pool[0];
     return voice;
   } catch (e) {
     return null;
@@ -98,11 +113,12 @@ export function speak(text, opts = {}) {
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(String(text));
-    u.lang = 'en-US';
+    const v = voice || pickVoice();
+    u.lang = v && /^en/i.test(v.lang || '') ? v.lang : 'en-GB';
+    if (!v) u.lang = 'en-GB';
     u.rate = rate;
     u.pitch = pitch;
     u.volume = 1;
-    const v = voice || pickVoice();
     if (v) u.voice = v;
     window.speechSynthesis.speak(u);
   } catch (e) {}
