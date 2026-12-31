@@ -119,13 +119,13 @@ const CSS = `
 .pals-find { display:inline-flex; flex-direction:column; line-height:1.1; }
 .pals-find small { font-family:var(--font-body); font-weight:800; font-size:.72rem; color:var(--ink-soft); }
 .pals-word { font-family:var(--font-display); font-weight:800; }
-.pals-hear { background:var(--sky); }
+.pals-hear { background:var(--sky); min-height:44px; justify-content:center; }
 .pals-stats { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
 .pals-msg { top: 44%; }
 @media (max-width: 640px) {
   .pals-prompt { padding:7px 11px; gap:7px; font-size:.92rem; }
   .pals-cue { font-size:1.5em; }
-  .pals-hear { padding:7px 11px; font-size:.78rem; }
+  .pals-hear { padding:7px 12px; font-size:.8rem; }
 }
 `;
 

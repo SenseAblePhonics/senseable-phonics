@@ -288,7 +288,7 @@ function viewOverview() {
   const stats = h('div', { class: 'mb-stats' },
     h('div', { class: 'mb-stat', style: '--tint:#EAF5FF' }, h('b', null, `${letters.length}/26`), h('span', null, 'letters played')),
     h('div', { class: 'mb-stat', style: '--tint:#DFF8EC' }, h('b', null, `${doneLessons}`), h('span', null, `of ${total} lessons done`)),
-    h('div', { class: 'mb-stat', style: '--tint:#FFF3D6' }, h('b', null, '9'), h('span', null, 'games to play')),
+    h('div', { class: 'mb-stat', style: '--tint:#FFF3D6' }, h('b', null, '10'), h('span', null, 'games to play')),
     h('div', { class: 'mb-stat', style: '--tint:#ECE7FF' }, h('b', null, planLabel(state.user).split(' · ')[0].replace(' plan', '')), h('span', null, 'your plan'))
   );
 

@@ -80,51 +80,76 @@ export function sfx(name) {
 }
 
 let voice = null;
-const UK_VOICES = [
+// The Google UK English Female voice is the voice for every game.
+// If a device does not have it, use another UK female voice, never a male one.
+const UK_FEMALE = [
   /Google UK English Female/i,
-  /Microsoft (Libby|Sonia|Hazel|Maisie)/i,
+  /Microsoft (Libby|Sonia|Hazel|Maisie|Susan)/i,
   /^Serena/i,
   /^Kate/i,
   /^Stephanie/i,
+  /^Martha/i,
+  /^(Flo|Sandy|Shelley|Grandma) \(English \(United Kingdom\)\)/i,
   /English \(United Kingdom\)/i,
 ];
+const MALE_VOICE = /^(Daniel|Eddy|Reed|Rocko|Grandpa|Oliver|Arthur|Thomas|Ryan|Google UK English Male|Microsoft (Ryan|George|Thomas))/i;
+
 function pickVoice() {
   if (!('speechSynthesis' in window)) return null;
   try {
     const all = window.speechSynthesis.getVoices() || [];
-    // Prefer a British (UK) English voice. Fall back to any English voice.
+    if (!all.length) return null;
+    // Google UK English Female first, wherever it sits in the list.
+    const google = all.find(v => /Google UK English Female/i.test(v.name || ''));
+    if (google) { voice = google; return voice; }
     const uk = all.filter(v => /^en[-_]GB/i.test(v.lang || ''));
     const pool = uk.length ? uk : all.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
-    if (!pool.length) return null;
-    for (const re of UK_VOICES) {
-      const found = pool.find(v => re.test(v.name || ''));
+    const female = pool.filter(v => !MALE_VOICE.test(v.name || ''));
+    for (const re of UK_FEMALE) {
+      const found = female.find(v => re.test(v.name || ''));
       if (found) { voice = found; return voice; }
     }
-    voice = pool[0];
+    voice = female[0] || pool[0] || null;
     return voice;
   } catch (e) {
     return null;
   }
 }
 
+let speakToken = 0;
+
 export function speak(text, opts = {}) {
   const { rate = 0.92, pitch = 1.1 } = opts;
   if (!('speechSynthesis' in window)) return;
   try {
+    const token = ++speakToken;
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(text));
-    const v = voice || pickVoice();
-    u.lang = v && /^en/i.test(v.lang || '') ? v.lang : 'en-GB';
-    if (!v) u.lang = 'en-GB';
-    u.rate = rate;
-    u.pitch = pitch;
-    u.volume = 1;
-    if (v) u.voice = v;
-    window.speechSynthesis.speak(u);
+    const deliver = () => {
+      if (token !== speakToken) return;
+      const v = voice || pickVoice();
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = v && /^en/i.test(v.lang || '') ? v.lang : 'en-GB';
+      if (!v) u.lang = 'en-GB';
+      u.rate = rate;
+      u.pitch = pitch;
+      u.volume = 1;
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    };
+    // Voices can load a moment after the page starts. Wait for them once.
+    if ((window.speechSynthesis.getVoices() || []).length) {
+      deliver();
+    } else {
+      let done = false;
+      const go = () => { if (done) return; done = true; deliver(); };
+      try { window.speechSynthesis.addEventListener('voiceschanged', go, { once: true }); } catch (e) {}
+      setTimeout(go, 700);
+    }
   } catch (e) {}
 }
 
 export function stopSpeech() {
+  speakToken++;
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
 }
 
