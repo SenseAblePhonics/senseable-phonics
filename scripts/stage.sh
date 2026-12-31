@@ -4,6 +4,7 @@ set -e
 cd "$(dirname "$0")/.."
 rm -rf dist
 mkdir -p dist
-cp -R *.html css js assets robots.txt sitemap.xml _redirects _headers dist/
-# Minified CSS for faster loading (source stays readable).
+cp -R *.html assets robots.txt sitemap.xml _redirects _headers dist/
+# Minified CSS and JS for the smallest, fastest files (source stays readable).
 NPM_CONFIG_CACHE="${NPM_CONFIG_CACHE:-/tmp/npmcache-buffy}" npx --yes esbuild@0.24.0 css/site.css --minify --outfile=dist/css/site.css --log-level=error
+NPM_CONFIG_CACHE="${NPM_CONFIG_CACHE:-/tmp/npmcache-buffy}" npx --yes esbuild@0.24.0 js/*.js js/games/*.js --minify --outdir=dist/js --log-level=error

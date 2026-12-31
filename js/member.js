@@ -284,7 +284,7 @@ function viewOverview() {
           h('h3', null, `You finished all ${total} lessons! 🏆`),
           h('p', { class: 'mb-next-sec' }, 'Replay any game, or print the alphabet chart and read a story together.'),
           h('div', { class: 'mb-next-lesson-actions' },
-            h('a', { class: 'btn btn--white btn--sm', href: '/assets/img/senseable-alphabet-chart.jpg', target: '_blank', rel: 'noopener' }, 'Print the alphabet chart')
+            h('a', { class: 'btn btn--white btn--sm', href: '/assets/img/senseable-alphabet-chart-1072.webp', target: '_blank', rel: 'noopener' }, 'Print the alphabet chart')
           )
         ),
     h('p', { class: 'mb-next-parent' },
@@ -321,7 +321,7 @@ function viewOverview() {
     h('p', null, 'Try 5 happy minutes: tap a letter in the Letter Lab or open one game. Say the picture clue together — A is an apple, B is a bat, P is a penguin. Stop while it still feels like play.'),
     h('div', { class: 'mb-actions' },
       h('a', { class: 'btn btn--white btn--sm', href: '/#parents' }, 'Open the parent guide'),
-      h('a', { class: 'btn btn--white btn--sm', href: '/assets/img/senseable-alphabet-chart.jpg', target: '_blank', rel: 'noopener' }, 'Print the alphabet chart')
+      h('a', { class: 'btn btn--white btn--sm', href: '/assets/img/senseable-alphabet-chart-1072.webp', target: '_blank', rel: 'noopener' }, 'Print the alphabet chart')
     )
   );
 
@@ -688,7 +688,7 @@ function viewLearn() {
     h('p', null, 'Each section matches the SenseAble program. Use the same clue words the games use: “A is an apple. B is a bat. P is a penguin.” Five happy minutes a day is plenty. Stop while it still feels like play.'),
     h('div', { class: 'mb-actions' },
       h('a', { class: 'btn btn--white btn--sm', href: '/#parents' }, 'Parent guide'),
-      h('a', { class: 'btn btn--white btn--sm', href: '/assets/img/senseable-alphabet-chart.jpg', target: '_blank', rel: 'noopener' }, 'Print the alphabet chart'),
+      h('a', { class: 'btn btn--white btn--sm', href: '/assets/img/senseable-alphabet-chart-1072.webp', target: '_blank', rel: 'noopener' }, 'Print the alphabet chart'),
       h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('lessons') }, 'Check off all 59 lessons')
     )
   );
