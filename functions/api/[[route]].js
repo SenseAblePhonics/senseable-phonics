@@ -3,6 +3,7 @@
 import { json, err, getCookie, sessionCookie, clearSessionCookie, SESSION_COOKIE, SESSION_DAYS, randomToken, sha256Hex } from '../_lib/http.js';
 import { hashPassword, verifyPassword } from '../_lib/auth.js';
 import { phpassVerify } from '../_lib/phpass.js';
+import { billingConfig, stripePost, verifyStripeSignature } from '../_lib/billing.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMPTY_PROGRESS = { letters: [], lessons: [], games: {} };
@@ -229,6 +230,117 @@ async function members(context) {
   return json({ count: countRow ? countRow.n : list.length, members: list });
 }
 
+// ---------- Billing + waitlist ----------
+
+const WAITLIST_PLANS = new Set(['monthly', 'annual', 'either']);
+
+async function billing(context) {
+  const cfg = billingConfig(context.env);
+  return json({ payments: cfg.enabled, waitlist: true });
+}
+
+async function waitlist(context) {
+  const { request, env } = context;
+  const body = await readJson(request);
+  if (!body) return err(400, 'Bad request body.');
+  const name = String(body.name ?? '').trim();
+  const email = String(body.email ?? '').trim().toLowerCase();
+  const plan = WAITLIST_PLANS.has(body.plan) ? body.plan : 'either';
+  if (name.length > 60) return err(400, 'Please keep your name under 60 characters.');
+  if (email.length > 254 || !EMAIL_RE.test(email)) return err(400, 'Please enter a valid email address.');
+  const now = new Date().toISOString();
+  await env.DB.prepare(
+    `INSERT INTO waitlist (name, email, plan, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(email) DO UPDATE SET name = excluded.name, plan = excluded.plan, updated_at = excluded.updated_at`
+  ).bind(name, email, plan, now, now).run();
+  return json({ ok: true });
+}
+
+async function checkout(context) {
+  const { request, env } = context;
+  const cfg = billingConfig(env);
+  if (!cfg.enabled) return err(503, 'Paid plans are not open yet. Please join the waitlist.');
+  const row = await getSessionMember(context);
+  if (!row) return err(401, 'Please sign in first.');
+  const body = await readJson(request);
+  const plan = body && (body.plan === 'annual' || body.plan === 'monthly') ? body.plan : null;
+  if (!plan) return err(400, 'Please pick a plan.');
+  const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
+  try {
+    const session = await stripePost(cfg.secret, 'checkout/sessions', {
+      mode: 'subscription',
+      'line_items[0][price]': cfg.prices[plan],
+      'line_items[0][quantity]': '1',
+      customer_email: row.email,
+      client_reference_id: String(row.id),
+      'metadata[member_id]': String(row.id),
+      'metadata[plan]': plan,
+      'subscription_data[metadata][member_id]': String(row.id),
+      'subscription_data[metadata][plan]': plan,
+      allow_promotion_codes: 'true',
+      success_url: `${site}/member?billing=success`,
+      cancel_url: `${site}/join?plan=${plan}&billing=cancel`,
+    });
+    if (!session || !session.url) return err(502, 'The payment page did not open. Please try again.');
+    return json({ url: session.url });
+  } catch (e) {
+    console.error('checkout error:', e && e.message ? e.message : e);
+    return err(502, 'The payment page is not ready right now. Please try again in a minute.');
+  }
+}
+
+async function stripeWebhook(context) {
+  const { request, env } = context;
+  const cfg = billingConfig(env);
+  if (!cfg.enabled || !cfg.webhookSecret) return err(503, 'Billing is not set up.');
+  const raw = await request.text();
+  const ok = await verifyStripeSignature(raw, request.headers.get('Stripe-Signature') || '', cfg.webhookSecret);
+  if (!ok) return err(400, 'Bad signature.');
+  let event;
+  try { event = JSON.parse(raw); } catch (e) { return err(400, 'Bad body.'); }
+  const type = String((event && event.type) || '');
+  const obj = (event && event.data && event.data.object) || {};
+  const meta = obj.metadata || {};
+  const now = new Date().toISOString();
+  try {
+    if (type === 'checkout.session.completed' && obj.mode === 'subscription') {
+      const memberId = Number(obj.client_reference_id || meta.member_id || 0);
+      const plan = meta.plan === 'annual' ? 'annual' : 'monthly';
+      if (memberId) {
+        await env.DB.prepare(
+          `UPDATE members SET plan = ?, plan_status = 'active', plan_started_at = ?,
+             stripe_customer_id = COALESCE(?, stripe_customer_id),
+             stripe_subscription_id = COALESCE(?, stripe_subscription_id) WHERE id = ?`
+        ).bind(plan, now, obj.customer || null, obj.subscription || null, memberId).run();
+      }
+    } else if (type.startsWith('customer.subscription.')) {
+      const subId = obj.id || null;
+      const memberId = Number(meta.member_id || 0);
+      const status = String(obj.status || '');
+      let planStatus = null;
+      if (type === 'customer.subscription.deleted' || status === 'canceled') planStatus = 'cancelled';
+      else if (status === 'active' || status === 'trialing') planStatus = 'active';
+      else if (status === 'past_due' || status === 'unpaid' || status === 'paused' || status === 'incomplete_expired') planStatus = 'past';
+      if (planStatus && subId) {
+        const plan = meta.plan === 'annual' ? 'annual' : meta.plan === 'monthly' ? 'monthly' : null;
+        const setPlan = plan && planStatus === 'active' ? ', plan = ?' : '';
+        const sql = `UPDATE members SET plan_status = ?${setPlan} WHERE stripe_subscription_id = ?`;
+        const binds = plan && planStatus === 'active' ? [planStatus, plan, subId] : [planStatus, subId];
+        const info = await env.DB.prepare(sql).bind(...binds).run();
+        if ((!info.meta || !info.meta.changes) && memberId) {
+          const sql2 = `UPDATE members SET plan_status = ?${setPlan}, stripe_subscription_id = ? WHERE id = ?`;
+          const binds2 = plan && planStatus === 'active' ? [planStatus, plan, subId, memberId] : [planStatus, subId, memberId];
+          await env.DB.prepare(sql2).bind(...binds2).run();
+        }
+      }
+    }
+  } catch (e) {
+    console.error('stripe webhook error:', type, e && e.message ? e.message : e);
+    return err(500, 'Webhook update failed.');
+  }
+  return json({ received: true });
+}
+
 // ---------- Router ----------
 const ROUTES = {
   'GET health': () => json({ ok: true }),
@@ -240,6 +352,10 @@ const ROUTES = {
   'PUT progress': putProgress,
   'GET lessons': lessons,
   'GET members': members,
+  'GET billing': billing,
+  'POST waitlist': waitlist,
+  'POST checkout': checkout,
+  'POST stripe-webhook': stripeWebhook,
 };
 
 export async function onRequest(context) {

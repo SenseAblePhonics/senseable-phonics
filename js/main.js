@@ -292,5 +292,21 @@ function syncLettersSoon() {
   } catch (e) { /* signed out */ }
 })();
 
+// ---------- Plan buttons note (payments on vs. waitlist) ----------
+(async function planNote() {
+  const el = $('#planWait');
+  if (!el) return;
+  try {
+    const res = await fetch('/api/billing', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.payments) {
+      el.textContent = 'Secure card payment by Stripe. Cancel any time. 30-day money-back promise.';
+      el.style.background = '#DFF8EC';
+      el.style.color = '#0E7A4C';
+    }
+  } catch (e) { /* keep the waitlist note */ }
+})();
+
 // Expose for quick testing in the console.
 window.__senseable = { openGame, closeGame };

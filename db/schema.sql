@@ -16,7 +16,18 @@ CREATE TABLE IF NOT EXISTS members (
   wp_total_spent REAL NOT NULL DEFAULT 0,       -- what they paid on the old site
   progress TEXT NOT NULL DEFAULT '{}',          -- JSON: {letters:[], lessons:[], games:{}}
   created_at TEXT NOT NULL,
-  last_login_at TEXT
+  last_login_at TEXT,
+  stripe_customer_id TEXT,
+  stripe_subscription_id TEXT
+);
+
+CREATE TABLE IF NOT EXISTS waitlist (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT,
+  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  plan TEXT NOT NULL DEFAULT 'either',          -- 'monthly' | 'annual' | 'either'
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -36,3 +47,4 @@ CREATE TABLE IF NOT EXISTS lessons (
 
 CREATE INDEX IF NOT EXISTS idx_sessions_member ON sessions(member_id);
 CREATE INDEX IF NOT EXISTS idx_members_legacy_login ON members(legacy_login COLLATE NOCASE);
+CREATE INDEX IF NOT EXISTS idx_members_stripe_sub ON members(stripe_subscription_id);

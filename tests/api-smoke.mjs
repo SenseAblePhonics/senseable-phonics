@@ -76,5 +76,23 @@ check('me 200 after login + progress kept', meAgain.status === 200 && meAgain.da
 // logout again to leave a clean session table
 await call('POST', '/api/logout');
 
+// Billing + waitlist (payments stay off in local dev unless Stripe env vars are set)
+const billingInfo = await call('GET', '/api/billing');
+check('billing 200 + payments flag', billingInfo.status === 200 && typeof billingInfo.data.payments === 'boolean' && billingInfo.data.waitlist === true, billingInfo);
+
+const wlEmail = `wl-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+const wl1 = await call('POST', '/api/waitlist', { name: 'Wait List', email: wlEmail, plan: 'annual' });
+check('waitlist 200', wl1.status === 200 && wl1.data.ok === true, wl1);
+const wl2 = await call('POST', '/api/waitlist', { name: 'Wait List', email: wlEmail.toUpperCase(), plan: 'monthly' });
+check('waitlist same email again 200', wl2.status === 200 && wl2.data.ok === true, wl2);
+const wlBad = await call('POST', '/api/waitlist', { name: 'Bad', email: 'not-an-email', plan: 'monthly' });
+check('waitlist bad email 400', wlBad.status === 400, wlBad);
+
+const coNoAuth = await call('POST', '/api/checkout', { plan: 'monthly' });
+check('checkout without sign-in 401 or 503', coNoAuth.status === 401 || coNoAuth.status === 503, coNoAuth);
+
+const badHook = await fetch(BASE + '/api/stripe-webhook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"type":"x"}' });
+check('webhook without signature 400 or 503', badHook.status === 400 || badHook.status === 503, badHook.status);
+
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll checks passed.');
 process.exit(failures ? 1 : 0);

@@ -496,6 +496,21 @@ p { margin: 0; }
 .auth-help a { color: var(--sky-deep); }
 .auth-note { background: #FFF7E6; border-radius: 14px; padding: 11px 14px; font-weight: 700; font-size: .86rem; color: var(--ink-2); margin-bottom: 16px; line-height: 1.45; }
 
+/* ---------- Plan signup / waitlist ---------- */
+.pricing-wait { margin-top: 20px; max-width: 720px; text-align: center; font-weight: 800; color: var(--ink-2); background: #FFF7E6; border-radius: 16px; padding: 12px 16px; line-height: 1.5; }
+.join-card { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 34px; box-shadow: 0 30px 70px rgba(31, 42, 87, .16); padding: 34px; }
+.join-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 22px; }
+.join-plan { position: relative; display: block; cursor: pointer; border: 3px solid #DDE7F5; border-radius: 22px; padding: 16px 18px; background: #F9FBFF; transition: border-color .15s, background .15s, box-shadow .15s; }
+.join-plan input { position: absolute; opacity: 0; pointer-events: none; }
+.join-plan b { font-family: var(--font-display); font-size: 1.2rem; display: block; }
+.join-plan span { font-weight: 700; font-size: .9rem; color: var(--ink-soft); }
+.join-plan:has(input:checked) { border-color: var(--coral); background: #FFF3EC; box-shadow: 0 8px 20px rgba(255, 107, 74, .18); }
+.join-plan:has(input:focus-visible) { outline: 3px solid var(--sky); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .join-plans { grid-template-columns: 1fr; }
+  .join-card { padding: 24px 20px; border-radius: 26px; }
+}
+
 /* ---------- Content pages (our story, FAQs, legal, contact) ---------- */
 .page-head { position: relative; overflow: hidden; padding: 128px 0 44px; background: linear-gradient(180deg, #DDF1FF 0%, #EAF5FF 68%, #FFFFFF 100%); }
 .page-head::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(34% 44% at 90% 8%, rgba(255, 197, 61, .3) 0%, rgba(255, 197, 61, 0) 70%), radial-gradient(30% 40% at 2% 90%, rgba(255, 126, 182, .18) 0%, rgba(255, 126, 182, 0) 70%); }

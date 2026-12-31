@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Choose a plan — SenseAble Phonics</title>
+  <meta name="description" content="Choose the SenseAble Phonics monthly or annual plan and join the waitlist for new paid signups." />
+  <meta name="theme-color" content="#EAF5FF" />
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href="https://senseable.com/join" />
+  <link rel="icon" href="assets/img/owl-mascot.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/site.css" />
+</head>
+<body>
+  <header class="site-head is-scrolled">
+    <div class="wrap head-inner">
+      <a href="/" class="brand" aria-label="SenseAble home">
+        <span class="brand-mark" aria-hidden="true"><img src="assets/img/owl-mascot.jpg" alt="" /></span>
+        <span class="brand-name">SenseAble<small>Phonics Program</small></span>
+      </a>
+      <nav class="head-nav" aria-label="Main">
+        <a href="/#arcade">Games</a>
+        <a href="/#letters">Letters</a>
+        <a href="/#plans">Plans</a>
+      </nav>
+      <div class="head-actions">
+        <a href="/member" class="signin-link">Sign in</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mb-page">
+    <div class="wrap">
+      <div class="sec-head" style="margin-bottom:26px">
+        <span class="kicker kicker--grape">Plans</span>
+        <h1 style="font-size:clamp(2rem,4vw,2.8rem)">Pick a plan, <span>then join the fun.</span></h1>
+        <p class="sec-lead" id="joinLead">Pick the plan you want. Join the waitlist and we will email you as soon as paid signups open.</p>
+      </div>
+
+      <section class="join-card" aria-label="Choose a plan">
+        <div class="join-plans" role="radiogroup" aria-label="Plan">
+          <label class="join-plan">
+            <input type="radio" name="plan" value="monthly" id="planMonthly" checked />
+            <b>Monthly</b>
+            <span>$9.98 a month · billed each month</span>
+          </label>
+          <label class="join-plan">
+            <input type="radio" name="plan" value="annual" id="planAnnual" />
+            <b>Annual · save 40%</b>
+            <span>$71.88 a year · $5.99 a month</span>
+          </label>
+        </div>
+
+        <div class="mb-error" id="joinError" role="alert"></div>
+        <div class="mb-ok" id="joinOk" role="status"></div>
+
+        <!-- Signed in with payments on: pay now -->
+        <div id="signedIn" hidden>
+          <p class="auth-help" id="signedInText" style="margin-top:0"></p>
+          <button class="btn btn--coral btn--block" type="button" id="payBtn">Continue to secure payment</button>
+          <p class="auth-help">You will pay on Stripe's secure page. Cancel any time. 30-day money-back promise.</p>
+        </div>
+
+        <!-- Form: waitlist, or create account + pay -->
+        <form id="joinForm" novalidate>
+          <div class="field">
+            <label for="jName">Your name</label>
+            <input id="jName" name="name" type="text" autocomplete="name" maxlength="60" required />
+          </div>
+          <div class="field">
+            <label for="jEmail">Email</label>
+            <input id="jEmail" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required />
+          </div>
+          <div id="passWrap" hidden>
+            <div class="field">
+              <label for="jPass">Make a password</label>
+              <input id="jPass" name="password" type="password" autocomplete="new-password" minlength="8" />
+              <span class="hint" id="passHint">At least 8 characters. You use it to sign in to your member area later.</span>
+            </div>
+          </div>
+          <button class="btn btn--coral btn--block" type="submit" id="joinSubmit">Join the waitlist</button>
+          <p class="auth-help" id="joinHelp">No payment now. We only use your email to tell you when paid plans open. You can <a href="/member#signup">make a free account</a> today and play every game.</p>
+        </form>
+
+        <!-- Done -->
+        <div id="doneBox" hidden>
+          <p class="auth-help" id="doneText" style="margin-top:0;font-size:1rem"></p>
+          <div class="mb-actions">
+            <a class="btn btn--ink" href="/">Back to home</a>
+            <a class="btn btn--white" href="/member#signup">Make a free account</a>
+          </div>
+        </div>
+      </section>
+
+      <p class="auth-help" style="text-align:center;max-width:40em;margin:22px auto 0">
+        Old SenseAble member? Your plan is already on your account. <a href="/member">Sign in</a>.
+        Questions? <a href="/contact">Contact us</a>.
+      </p>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap foot-inner">
+      <a href="/" class="brand" aria-label="SenseAble home">
+        <span class="brand-mark" aria-hidden="true"><img src="assets/img/owl-mascot.jpg" alt="" /></span>
+        <span class="brand-name">SenseAble<small>Phonics Program</small></span>
+      </a>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="/#arcade">Games</a>
+        <a href="/#plans">Plans</a>
+        <a href="/our-story">Our Story</a>
+        <a href="/dyslexia">Dyslexia</a>
+        <a href="/faqs">FAQs</a>
+        <a href="/testimonials">Reviews</a>
+        <a href="/contact">Contact</a>
+      </nav>
+      <p class="foot-small">© 2026 SenseAble, L.L.C. · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/join.js"></script>
+</body>
+</html>
