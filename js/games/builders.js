@@ -367,7 +367,8 @@ export default {
       mesh.position.set(ring.userData.sx, ring.userData.sy, 0.32);
       mesh.rotation.set(0, 0, 0);
       sfx('star');
-      speak(LETTER_BY_CHAR[u.letter] ? LETTER_BY_CHAR[u.letter].sound : u.letter, { rate: 0.85 });
+      const lb = LETTER_BY_CHAR[u.letter];
+      speak(lb ? (lb.say || lb.sound) : u.letter, { rate: 0.85 });
       slots[nextIndex].textContent = u.letter;
       slots[nextIndex].classList.add('filled');
       nextIndex++;

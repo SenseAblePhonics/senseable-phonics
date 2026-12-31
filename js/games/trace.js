@@ -385,7 +385,7 @@ export default {
     function announce() {
       if (!item || !started) return;
       announcedIdx = idx;
-      speak(`Trace the letter ${item.l}. ${item.l} says ${item.sound}, like ${item.word}.`, { rate: 0.86 });
+      speak(`Trace the letter ${item.l}. ${item.l} says ${item.say || item.sound}, like ${item.word}.`, { rate: 0.86 });
     }
 
     function showMsg(text, kind) {
@@ -428,7 +428,7 @@ export default {
       sfx('correct');
       later(() => sfx('star'), 220);
       showMsg('Perfect ' + item.l + '!', 'good');
-      speak(`${item.l}. ${item.l.toLowerCase()} says ${item.sound}. ${item.word}.`, { rate: 0.84 });
+      speak(`${item.l}. ${item.l} says ${item.say || item.sound}. ${item.word}.`, { rate: 0.84 });
       confetti(stage, 55);
       spawnBurst();
       later(nextLetter, 1700);

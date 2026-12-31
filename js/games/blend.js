@@ -4,11 +4,11 @@ import { sfx, speak, stopSpeech } from '../audio.js';
 
 // Sound hints for speechSynthesis (letter names are skipped; these read as sounds).
 const SAY = {
-  a: 'ah', e: 'eh', i: 'ih', o: 'ah', u: 'uh',
+  a: 'aah', e: 'ehh', i: 'ihh', o: 'awe', u: 'uh',
   b: 'buh', c: 'kuh', d: 'duh', f: 'fff', g: 'guh', h: 'huh', j: 'juh', k: 'kuh',
-  l: 'lll', m: 'mmm', n: 'nnn', p: 'puh', q: 'kwuh', r: 'rrr', s: 'sss', t: 'tuh',
-  v: 'vvv', w: 'wuh', x: 'ks', y: 'yuh', z: 'zzz',
-  sh: 'shh', ch: 'ch', ck: 'kuh', oo: 'oo', ee: 'ee', ar: 'ar', er: 'er',
+  l: 'luh', m: 'mmm', n: 'nuh', p: 'puh', q: 'kwah', r: 'rah', s: 'sss', t: 'tuh',
+  v: 'vvv', w: 'wah', x: 'ks', y: 'yah', z: 'zuh',
+  sh: 'shh', ch: 'chuh', ck: 'kuh', oo: 'oo', ee: 'ee', ar: 'ar', er: 'er',
 };
 
 // 3-phoneme words. chunks are the graphemes the child sees and hears.

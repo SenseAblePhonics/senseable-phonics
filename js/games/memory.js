@@ -67,7 +67,7 @@ export default {
     }
 
     function sayCard(item, kind) {
-      if (kind === 'letter') speak(`${item.l} says ${item.sound}.`, { rate: 0.84 });
+      if (kind === 'letter') speak(`${item.l} says ${item.say || item.sound}.`, { rate: 0.84 });
       else speak(`${item.word}.`, { rate: 0.86 });
     }
 

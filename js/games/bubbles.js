@@ -145,9 +145,9 @@ export default {
     function sayPrompt() {
       if (!target) return;
       if (mode === 'letter') {
-        speak(`Pop bubbles with the letter ${target.l}. ${target.l} says ${target.sound}.`, { rate: 0.88 });
+        speak(`Pop bubbles with the letter ${target.l}. ${target.l} says ${target.say || target.sound}.`, { rate: 0.88 });
       } else {
-        speak(`Pop the bubbles that make the sound ${target.sound}, as in ${target.word}.`, { rate: 0.86 });
+        speak(`Pop the bubbles that make the sound ${target.say || target.sound}, as in ${target.word}.`, { rate: 0.86 });
       }
     }
 
@@ -301,7 +301,7 @@ export default {
         updateHud();
         burst(hit, true);
         showMsg(praise(), 'good');
-        speak(`${target.l} says ${target.sound}. ${target.l} is for ${target.word}.`, { rate: 0.9 });
+        speak(`${target.l} says ${target.say || target.sound}. ${target.l} is for ${target.word}.`, { rate: 0.9 });
       } else {
         hearts--;
         recordTry(target.l, false);

@@ -184,8 +184,10 @@ export function speak(text, opts = {}) {
       try {
         const src = a.createBufferSource();
         src.buffer = buffer;
-        // The slow voice is already slowed by the server, so keep its natural pitch.
-        src.playbackRate.value = slow ? 1 : Math.max(0.72, Math.min(1.2, rate));
+        // Always play at natural speed and pitch. Slowing the buffer here would
+        // also lower the pitch and make the British female voice sound deeper.
+        // For slow speech we use the server's slow voice (slow=1) instead.
+        src.playbackRate.value = 1;
         src.connect(a.destination);
         src.onended = () => { if (ttsSource === src) ttsSource = null; };
         ttsSource = src;

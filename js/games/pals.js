@@ -18,14 +18,14 @@ const SHORT_VOWELS = (PHONICS_MARKS.find((g) => g.title === 'Short vowels') || {
 function letterItem(l) {
   return {
     key: 'L' + l.l, kind: 'letter', display: l.l, cue: l.cue, word: l.word,
-    color: l.color, sound: l.sound, ask: 'Find the letter',
+    color: l.color, sound: l.sound, say: l.say || l.sound, ask: 'Find the letter',
   };
 }
 function markItem(m) {
   const src = LETTERS.find((l) => l.word === m.word) || {};
   return {
     key: 'M' + m.mark, kind: 'mark', display: m.mark, cue: src.cue || '⭐', word: m.word,
-    color: src.color || '#FFC53D', sound: src.sound || '', ask: 'Find the vowel mark',
+    color: src.color || '#FFC53D', sound: src.sound || '', say: src.say || src.sound || '', ask: 'Find the vowel mark',
   };
 }
 
@@ -372,7 +372,8 @@ export default {
     function sayClue() {
       if (!current) return;
       const who = current.kind === 'letter' ? 'letter' : 'short vowel mark';
-      const snd = current.sound ? `, ${current.sound},` : '';
+      const spoken = current.say || current.sound;
+      const snd = spoken ? `, ${spoken},` : '';
       speak(`Find the ${who} that says${snd} like ${current.word}.`, { rate: 0.84 });
     }
 

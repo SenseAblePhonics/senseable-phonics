@@ -34,9 +34,9 @@ export const LEARN_SECTIONS = [
     games: ['pals', 'bubbles', 'blend', 'rhyme', 'builders'],
     match: (l) => /^Lesson (2|3|4|9)\b/.test(l.section || '') || /vowel/i.test(l.title),
     quiz: [
-      { prompt: 'Which word has the short a sound, like apple?', say: 'Which word has the short a sound, like apple?', options: ['cat 🐱', 'cake 🎂', 'tree 🌳'], answer: 0 },
+      { prompt: 'Which word has the short a sound, like apple?', say: 'Which word has the same a sound as apple?', options: ['cat 🐱', 'cake 🎂', 'tree 🌳'], answer: 0 },
       { prompt: 'Which vowel team says ee, like tree? 🌳', say: 'Which vowel team says ee, like tree?', options: ['ee', 'oa', 'oo'], answer: 0 },
-      { prompt: 'Which word has the long o sound?', say: 'Which word has the long o sound?', options: ['boat ⛵', 'box 📦', 'bug 🐛'], answer: 0 },
+      { prompt: 'Which word has the long o sound?', say: 'Which word has the long o vowel sound?', options: ['boat ⛵', 'box 📦', 'bug 🐛'], answer: 0 },
       { prompt: 'Which word starts with the short u sound, like up? 🙌', say: 'Which word starts with the short u sound, like up?', options: ['umbrella ☂️', 'egg 🥚', 'octopus 🐙'], answer: 0 },
     ],
   },

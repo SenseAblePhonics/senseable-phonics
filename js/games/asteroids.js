@@ -326,7 +326,7 @@ export default {
 
     function announce(target, wordMode) {
       if (wordMode) speak(`Shoot the first letter of ${target.word}.`, { rate: 0.88 });
-      else speak(`Find the letter that says ${target.sound}. Like in ${target.word}.`, { rate: 0.86 });
+      else speak(`Find the letter that says ${target.say || target.sound}. Like in ${target.word}.`, { rate: 0.86 });
     }
 
     function nextRound() {
@@ -373,7 +373,7 @@ export default {
         ast.group.visible = false;
         pickables = pickables.filter((p) => p.userData.ast !== ast);
         showMsg(praise(), 'good');
-        speak(`${currentTarget.l} says ${currentTarget.sound}. ${currentTarget.l} for ${currentTarget.word}!`, { rate: 0.88 });
+        speak(`${currentTarget.l} says ${currentTarget.say || currentTarget.sound}. ${currentTarget.l} for ${currentTarget.word}!`, { rate: 0.88 });
         round++;
         later(() => {
           if (round >= ROUNDS) finish(true);

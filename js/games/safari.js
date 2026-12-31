@@ -125,7 +125,7 @@ export default {
         recordTry(target.l, true);
         sfx('correct');
         showMsg(praise() + ' ' + target.l + ' for ' + target.word, 'good');
-        speak(`${target.l} says ${target.l.toLowerCase()}... ${target.word}.`, { rate: 0.84 });
+        speak(`${target.l} says ${target.say || target.sound}... ${target.word}.`, { rate: 0.84 });
         confetti(stage, 26);
         later(nextRound, 1300);
       } else {
@@ -134,7 +134,7 @@ export default {
         recordTry(target.l, false);
         sfx('wrong');
         showMsg('Almost! Listen again', 'bad');
-        speak(`${target.word} starts with ${target.l.toLowerCase()}... ${target.l}.`, { rate: 0.84 });
+        speak(`${target.word} starts with ${target.say || target.sound}... ${target.l}.`, { rate: 0.84 });
         later(() => {
           [...optsEl.children].forEach((c) => { if (c.getAttribute('aria-label') === 'Letter ' + target.l) c.classList.add('good'); });
         }, 650);

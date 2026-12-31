@@ -304,7 +304,7 @@ export default {
       flash = 0.4;
       flashColor = f.color;
       showMsg(`${f.l} is for ${f.word}!`, 'good');
-      speak(`${f.l} says ${f.sound}. ${f.l} is for ${f.word}.`, { rate: 0.86 });
+      speak(`${f.l} says ${f.say || f.sound}. ${f.l} is for ${f.word}.`, { rate: 0.86 });
       later(() => {
         letterIdx++;
         if (letterIdx >= FOCUS_COUNT) {
@@ -377,7 +377,7 @@ export default {
         popParticles.push(...burst(cx, cy, 'rgba(255,248,239,0.55)', 6));
         addFloat(cx, cy, '+1', '#FFF8EF');
         updateHud();
-        if (ghostHits % 2 === 0) sayThrottled(`${b.letter.l} says ${b.letter.sound}`);
+        if (ghostHits % 2 === 0) sayThrottled(`${b.letter.l} says ${b.letter.say || b.letter.sound}`);
       }
     }
 

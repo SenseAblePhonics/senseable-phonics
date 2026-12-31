@@ -303,7 +303,7 @@ export default {
 
     function sayClue() {
       if (!current) return;
-      speak(`Catch the letter that says ${current.sound}, like in ${current.word}.`, { rate: 0.84 });
+      speak(`Catch the letter that says ${current.say || current.sound}, like in ${current.word}.`, { rate: 0.84 });
     }
 
     function setBlockItem(block, item) {
