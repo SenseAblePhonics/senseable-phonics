@@ -1,6 +1,6 @@
 // SenseAble Phonics — member area controller.
 // Talks to /api/me, /api/login, /api/signup, /api/logout, /api/progress, /api/lessons.
-import { $, $$, h, LETTERS } from './kit.js';
+import { $, $$, h, LETTERS, confetti } from './kit.js';
 
 const LETTERS_KEY = 'sa_letters_v1';
 const GAMES = [
@@ -14,6 +14,16 @@ const GAMES = [
   { id: 'breaker', title: 'Letter Breaker', emoji: '⛏️', type: '2D', skill: 'Letters' },
   { id: 'sightwords', title: 'Sight Word Flyer', emoji: '🪁', type: '2D', skill: 'Sight words' },
 ];
+
+// Letter groups: finish a group to win its badge.
+const LETTER_GROUPS = [
+  { id: 'ae', name: 'Apple Badge', emoji: '🍎', letters: ['A', 'B', 'C', 'D', 'E'], color: '#FFE9E2', ink: '#C2411F' },
+  { id: 'fj', name: 'Fish Badge', emoji: '🐟', letters: ['F', 'G', 'H', 'I', 'J'], color: '#DFF6FF', ink: '#0E6A9A' },
+  { id: 'ko', name: 'Octopus Badge', emoji: '🐙', letters: ['K', 'L', 'M', 'N', 'O'], color: '#ECE7FF', ink: '#5B3FD1' },
+  { id: 'pt', name: 'Queen Badge', emoji: '👑', letters: ['P', 'Q', 'R', 'S', 'T'], color: '#FFF3D6', ink: '#9A6B00' },
+  { id: 'uz', name: 'Zebra Badge', emoji: '🦓', letters: ['U', 'V', 'W', 'X', 'Y', 'Z'], color: '#DFF8EC', ink: '#0E7A4C' },
+];
+const VIEWS = ['overview', 'rewards', 'lessons', 'games', 'account'];
 
 const state = {
   user: null,
@@ -79,6 +89,22 @@ function showError(msg) {
   authOk.classList.remove('show');
 }
 
+function earnedBadgeIds(letters) {
+  const set = new Set(letters || []);
+  return LETTER_GROUPS.filter((g) => g.letters.every((l) => set.has(l))).map((g) => g.id);
+}
+
+function hasCertificate(letters) {
+  return (letters || []).length >= 26;
+}
+
+// What the child has already been told about, saved with progress (games.rewards).
+function rewardSeen() {
+  const r = (state.progress.games && state.progress.games.rewards) || {};
+  const badgeIds = typeof r.badgeIds === 'string' ? r.badgeIds.split(',').filter(Boolean) : [];
+  return { badgeIds, cert: Number(r.cert) || 0 };
+}
+
 function planLabel(user) {
   if (user.planStatus === 'active') return user.plan === 'annual' ? 'Annual plan · active' : 'Monthly plan · active';
   if (user.planStatus === 'past') return 'Past member';
@@ -132,7 +158,7 @@ async function enterApp() {
   pill.textContent = planLabel(state.user);
   pill.className = planClass(state.user);
   const wanted = (location.hash || '').replace('#', '');
-  setView(['overview', 'lessons', 'games', 'account'].includes(wanted) ? wanted : 'overview');
+  setView(VIEWS.includes(wanted) ? wanted : 'overview');
 }
 
 async function refreshFromServer() {
@@ -172,6 +198,44 @@ function viewOverview() {
             ? 'Wow! All 26 letters played. Try the lessons below to keep going.'
             : `You have played ${letters.length} of 26 letters. Keep going — you are doing great!`)
       )
+    )
+  );
+
+  // New badges or a ready certificate: cheer once, then remember we told them.
+  const badgeIds = earnedBadgeIds(letters);
+  const hasCert = hasCertificate(letters);
+  const seen = rewardSeen();
+  const newBadges = badgeIds.filter((id) => !seen.badgeIds.includes(id));
+  const newCert = hasCert && !seen.cert;
+  let cheer = null;
+  if (newBadges.length || newCert) {
+    const parts = newBadges.map((id) => {
+      const g = LETTER_GROUPS.find((x) => x.id === id);
+      return `${g.emoji} ${g.name}`;
+    });
+    if (newCert) parts.push('🏆 Your certificate is ready');
+    cheer = h('div', { class: 'mb-cheer', role: 'status' },
+      h('b', null, '🎉 New reward!'),
+      h('span', null, parts.join(' · ')),
+      h('button', { class: 'btn btn--sun btn--sm', type: 'button', onclick: () => setView('rewards') }, 'See it')
+    );
+    const nextGames = { ...state.progress.games, rewards: { badgeIds: badgeIds.join(','), cert: hasCert ? 1 : 0 } };
+    state.progress.games = nextGames;
+    saveProgress({ games: nextGames }).catch(() => {});
+    setTimeout(() => confetti(document.body, 70), 250);
+  }
+
+  const rewardsCard = h('div', { class: 'mb-card mb-rewards-home' },
+    h('h2', null, 'My rewards'),
+    h('p', { class: 'mb-sub' }, `${letters.length} of 26 stickers · ${badgeIds.length} of ${LETTER_GROUPS.length} badges${hasCert ? ' · certificate ready!' : ''}`),
+    h('div', { class: 'mb-sticker-strip', 'aria-hidden': 'true' },
+      ...LETTERS.map((item) =>
+        h('span', { class: 'mb-mini-sticker' + (letters.includes(item.l) ? ' is-got' : ''), style: `--lc:${item.color}` },
+          letters.includes(item.l) ? item.cue : item.l)
+      )
+    ),
+    h('div', { class: 'mb-actions' },
+      h('button', { class: 'btn btn--sun btn--sm', type: 'button', onclick: () => setView('rewards') }, hasCert ? '🏆 See rewards and certificate' : '🏆 See my sticker book')
     )
   );
 
@@ -264,7 +328,107 @@ function viewOverview() {
     )
   );
 
-  mbMain.replaceChildren(greet, nextStep, stats, letterCard, tip, quick);
+  const nodes = [cheer, greet, nextStep, stats, rewardsCard, letterCard, tip, quick].filter(Boolean);
+  mbMain.replaceChildren(...nodes);
+}
+
+function certificateNode(name, date) {
+  return h('div', { class: 'mb-cert', id: 'certificate' },
+    h('div', { class: 'mb-cert-inner' },
+      h('span', { class: 'mb-cert-kicker' }, 'SenseAble Phonics'),
+      h('h2', { class: 'mb-cert-title' }, 'Certificate of Achievement'),
+      h('p', { class: 'mb-cert-line' }, 'This certificate is proudly given to'),
+      h('p', { class: 'mb-cert-name' }, name),
+      h('p', { class: 'mb-cert-line' }, 'for playing all 26 letters and knowing their sounds.'),
+      h('div', { class: 'mb-cert-medals', 'aria-hidden': 'true' }, ...LETTER_GROUPS.map((g) => h('span', null, g.emoji))),
+      h('div', { class: 'mb-cert-foot' },
+        h('span', null, date),
+        h('img', { src: 'assets/img/owl-mascot.jpg', alt: '' }),
+        h('span', null, 'Olivia the SenseAble owl')
+      )
+    )
+  );
+}
+
+function viewRewards() {
+  const letters = state.progress.letters || [];
+  const set = new Set(letters);
+  const badgeIds = earnedBadgeIds(letters);
+  const cert = hasCertificate(letters);
+  const name = state.user.name || 'Reader';
+  const today = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+
+  const head = h('div', { class: 'mb-card' },
+    h('h2', null, 'My rewards 🏆'),
+    h('p', { class: 'mb-sub' }, 'Play a letter in the Letter Lab or in a game to earn its sticker. Finish a letter group to win its badge. Finish all 26 letters to get your certificate.'),
+    h('div', { class: 'mb-reward-stats' },
+      h('div', { class: 'mb-reward-stat', style: '--tint:#FFE9E2' }, h('b', null, `${letters.length}/26`), h('span', null, 'stickers')),
+      h('div', { class: 'mb-reward-stat', style: '--tint:#ECE7FF' }, h('b', null, `${badgeIds.length}/${LETTER_GROUPS.length}`), h('span', null, 'badges')),
+      h('div', { class: 'mb-reward-stat', style: '--tint:#FFF3D6' }, h('b', null, cert ? '🏆' : '🔒'), h('span', null, cert ? 'certificate ready' : 'certificate'))
+    )
+  );
+
+  const stickerBook = h('div', { class: 'mb-card' },
+    h('h2', null, 'Sticker book'),
+    h('p', { class: 'mb-sub' }, `You have ${letters.length} of 26 stickers. Each letter you play gives you its picture sticker.`),
+    h('div', { class: 'mb-sticker-book' },
+      ...LETTERS.map((item) => {
+        const got = set.has(item.l);
+        return h('div', { class: 'mb-sticker' + (got ? ' is-got' : ''), style: `--lc:${item.color}` },
+          got
+            ? [
+                h('span', { class: 'mb-sticker-emoji', 'aria-hidden': 'true' }, item.cue),
+                h('b', null, item.l),
+                h('small', null, item.word),
+              ]
+            : [
+                h('span', { class: 'mb-sticker-q', 'aria-hidden': 'true' }, item.l),
+                h('small', null, 'play me'),
+              ]
+        );
+      })
+    )
+  );
+
+  const badgeCard = h('div', { class: 'mb-card' },
+    h('h2', null, 'Letter badges'),
+    h('p', { class: 'mb-sub' }, 'Win a badge for each letter group you finish. Keep going — every badge counts!'),
+    h('div', { class: 'mb-badge-grid' },
+      ...LETTER_GROUPS.map((g) => {
+        const got = badgeIds.includes(g.id);
+        const done = g.letters.filter((l) => set.has(l)).length;
+        return h('div', { class: 'mb-badge' + (got ? ' is-got' : ''), style: `--tint:${g.color};--ink-c:${g.ink}` },
+          h('span', { class: 'mb-badge-emoji', 'aria-hidden': 'true' }, got ? g.emoji : '🔒'),
+          h('b', null, g.name),
+          h('span', { class: 'mb-badge-range' }, `${g.letters[0]}–${g.letters[g.letters.length - 1]}`),
+          h('small', null, got ? 'Earned! 🎉' : `${done} of ${g.letters.length} letters`),
+          h('div', { class: 'mb-badge-bar', 'aria-hidden': 'true' }, h('span', { style: `width:${Math.round((done / g.letters.length) * 100)}%` }))
+        );
+      })
+    )
+  );
+
+  const certCard = h('div', { class: 'mb-card' },
+    h('h2', null, 'Your certificate 🏆'),
+    cert
+      ? [
+          h('p', { class: 'mb-sub' }, `Amazing, ${name}! Here is your certificate. Print it and hang it up!`),
+          certificateNode(name, today),
+          h('div', { class: 'mb-actions' },
+            h('button', { class: 'btn btn--coral btn--sm', type: 'button', onclick: () => window.print() }, '🖨️ Print my certificate')
+          ),
+          h('p', { class: 'auth-help' }, 'Tip: turn on “Background graphics” in the print box so the colors show.'),
+        ]
+      : [
+          h('p', { class: 'mb-sub' }, `Play all 26 letters to unlock your printable certificate. You need ${26 - letters.length} more.`),
+          h('div', { class: 'mb-bar' }, h('span', { style: `width:${Math.round((letters.length / 26) * 100)}%` })),
+          h('div', { class: 'mb-actions' },
+            h('a', { class: 'btn btn--coral btn--sm', href: '/#letters' }, '▶ Play letters in the Letter Lab')
+          ),
+        ]
+  );
+
+  mbMain.replaceChildren(head, stickerBook, badgeCard, certCard);
 }
 
 function openNextLesson(id) {
@@ -382,7 +546,7 @@ function setView(view) {
     else b.removeAttribute('aria-current');
   });
   if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view);
-  const render = { overview: viewOverview, lessons: viewLessons, games: viewGames, account: viewAccount }[view] || viewOverview;
+  const render = { overview: viewOverview, rewards: viewRewards, lessons: viewLessons, games: viewGames, account: viewAccount }[view] || viewOverview;
   render();
 }
 
@@ -450,7 +614,7 @@ $$('.mb-nav button').forEach((b) => b.addEventListener('click', () => setView(b.
 window.addEventListener('hashchange', () => {
   if (!appView.hidden) {
     const v = location.hash.replace('#', '');
-    if (['overview', 'lessons', 'games', 'account'].includes(v) && v !== state.view) setView(v);
+    if (VIEWS.includes(v) && v !== state.view) setView(v);
   }
 });
 
