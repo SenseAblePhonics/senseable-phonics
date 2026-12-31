@@ -1,0 +1,22 @@
+# Old WordPress and shop URLs -> new pages
+/home / 301
+/home-2 / 301
+/senseable-phonics-program / 301
+/senseable-phonics-program-2 / 301
+/contact-2 /contact 301
+/contact-thank-you /contact 301
+/thank-you / 301
+/senseable-mastery-tracker /member 301
+/login /member 301
+/account /member 301
+/account-2 /member 301
+/account-3 /member 301
+/my-account /member 301
+/cancel-subscription /member 301
+/content-restricted /member 301
+/shop /#plans 301
+/cart /#plans 301
+/checkout /#plans 301
+/checkout-2 /#plans 301
+/monthly-subscription /#plans 301
+/product/* /#plans 301

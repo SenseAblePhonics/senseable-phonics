@@ -4,4 +4,4 @@ set -e
 cd "$(dirname "$0")/.."
 rm -rf dist
 mkdir -p dist
-cp -R index.html letter-a-game.html member.html css js assets dist/
+cp -R *.html css js assets robots.txt sitemap.xml _redirects dist/
