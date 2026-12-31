@@ -1,10 +1,15 @@
 /*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-WOYowOojMdZeqM/iMbND+Ob0Yv3EooamEKCaJxHsw0o=' 'sha256-fuJzOcqljIkcHcSbyBVAxYjyXmp/SzOl2T6i69bTcbQ=' 'sha256-p3Q8SkNcSA3eU9U346vSyMh4l9fZ3ndCGKcpg7LsfzA=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
-  Permissions-Policy: microphone=(), camera=(), geolocation=()
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: microphone=(), camera=(), geolocation=(), payment=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  X-Permitted-Cross-Domain-Policies: none
 /assets/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=31536000
 /js/*
   Cache-Control: public, max-age=0, must-revalidate
 /css/*

@@ -193,7 +193,7 @@ function viewOverview() {
 
   const greet = h('div', { class: 'mb-card' },
     h('div', { class: 'mb-greet' },
-      h('img', { src: 'assets/img/owl-mascot.jpg', alt: '' }),
+      h('img', { src: 'assets/img/owl-mascot-192.webp', width: 192, height: 192, alt: '' }),
       h('div', null,
         h('h1', null, `Hi, ${state.user.name || 'friend'}! ⭐`),
         h('p', null, letters.length === 0
@@ -347,7 +347,7 @@ function certificateNode(name, date) {
       h('div', { class: 'mb-cert-medals', 'aria-hidden': 'true' }, ...LETTER_GROUPS.map((g) => h('span', null, g.emoji))),
       h('div', { class: 'mb-cert-foot' },
         h('span', null, date),
-        h('img', { src: 'assets/img/owl-mascot.jpg', alt: '' }),
+        h('img', { src: 'assets/img/owl-mascot-192.webp', width: 192, height: 192, alt: '' }),
         h('span', null, 'Olivia the SenseAble owl')
       )
     )

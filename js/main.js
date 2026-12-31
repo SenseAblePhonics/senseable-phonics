@@ -193,7 +193,7 @@ function renderLetters() {
       class: 'letter-tile' + (done ? ' is-done' : ''),
       type: 'button',
       dataset: { letter: item.l },
-      'aria-label': `Letter ${item.l}. ${item.word}. ${item.cue ? 'Picture clue: ' + item.cue + '. ' : ''}Opens Sound Pals.`,
+      'aria-label': `${item.l} ${item.cue} ${item.word} /${item.sound}/${done ? ' ✓' : ''}. Opens Sound Pals.`,
       style: { '--lc': item.color },
       onclick: () => {
         sfx('click');
@@ -262,11 +262,24 @@ renderLetters();
 
 // ---------- Member sync (best-effort, only when signed in) ----------
 let syncTimer = null;
+// Ask /api/check first, so a signed-out visit logs no failed request.
+async function getMeIfSignedIn() {
+  try {
+    const c = await fetch('/api/check', { credentials: 'same-origin', cache: 'no-store' });
+    if (!c.ok) return null;
+    const s = await c.json();
+    if (!s || !s.signedIn) return null;
+    const me = await fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' });
+    if (!me.ok) return null;
+    return await me.json();
+  } catch (e) {
+    return null;
+  }
+}
 async function syncLetters() {
   try {
-    const me = await fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' });
-    if (!me.ok) return;
-    const data = await me.json();
+    const data = await getMeIfSignedIn();
+    if (!data) return;
     const prog = data.progress || {};
     const remote = Array.isArray(prog.letters) ? prog.letters : [];
     const merged = [...new Set([...remote, ...explored])].filter((l) => LETTERS.some((x) => x.l === l));
@@ -286,9 +299,8 @@ function syncLettersSoon() {
 
 (async function pullFromAccount() {
   try {
-    const res = await fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' });
-    if (!res.ok) return;
-    const data = await res.json();
+    const data = await getMeIfSignedIn();
+    if (!data) return;
     const remote = Array.isArray(data.progress && data.progress.letters) ? data.progress.letters : [];
     let changed = false;
     remote.forEach((l) => {

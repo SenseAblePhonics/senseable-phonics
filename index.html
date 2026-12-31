@@ -26,9 +26,8 @@
   }
   </script>
   <link rel="icon" href="assets/img/owl-mascot.jpg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="preload" href="/assets/fonts/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/site.css" />
   <script type="importmap">
   {
@@ -44,8 +43,8 @@
 
   <header class="site-head" id="siteHead">
     <div class="wrap head-inner">
-      <a href="#top" class="brand" aria-label="SenseAble — back to top">
-        <span class="brand-mark" aria-hidden="true"><img src="assets/img/owl-mascot.jpg" alt="" /></span>
+      <a href="#top" class="brand" aria-label="SenseAble Phonics Program — back to top">
+        <span class="brand-mark" aria-hidden="true"><img src="assets/img/owl-mascot-192.webp" width="192" height="192" alt="" /></span>
         <span class="brand-name">SenseAble<small>Phonics Program</small></span>
       </a>
       <nav class="head-nav" aria-label="Main">
@@ -85,7 +84,7 @@
         </div>
         <div class="hero-art">
           <div class="hero-photo">
-            <img src="assets/img/hero-kids.jpg" width="1392" height="752" alt="Two happy kids stack letter blocks A B C with a wise owl teacher reading a book, in a bright clay-toy playroom under a rainbow" fetchpriority="high" />
+            <img src="assets/img/hero-kids-800.webp" srcset="assets/img/hero-kids-480.webp 480w, assets/img/hero-kids-800.webp 800w, assets/img/hero-kids-1248.webp 1248w" sizes="(max-width: 920px) 92vw, 560px" width="1392" height="752" alt="Two happy kids stack letter blocks A B C with a wise owl teacher reading a book, in a bright clay-toy playroom under a rainbow" fetchpriority="high" />
           </div>
           <span class="hero-chip hero-chip--two"><span class="hero-chip-emoji" aria-hidden="true">🎮</span> <span><b>11</b> free games</span></span>
           <span class="hero-chip hero-chip--one"><span class="hero-chip-emoji" aria-hidden="true">📚</span> Built on <b>reading science</b></span>
@@ -215,7 +214,7 @@
     <section class="section science" id="science">
       <div class="wrap science-grid">
         <div class="science-art">
-          <img src="assets/img/family-tablet.jpg" width="1248" height="832" loading="lazy" alt="A parent and child laugh together at a tablet while a friendly clay owl holds up a letter block with the word SENSEABLE floating above" />
+          <img src="assets/img/family-tablet-800.webp" srcset="assets/img/family-tablet-480.webp 480w, assets/img/family-tablet-800.webp 800w, assets/img/family-tablet-1248.webp 1248w" sizes="(max-width: 920px) 92vw, 560px" width="1248" height="832" loading="lazy" alt="A parent and child laugh together at a tablet while a friendly clay owl holds up a letter block with the word SENSEABLE floating above" />
           <span class="science-badge">Every game trains a real reading skill</span>
         </div>
         <div>
@@ -270,7 +269,7 @@
         <div class="mock" aria-hidden="true">
           <span class="mock-tag">Member area preview</span>
           <div class="mock-top">
-            <img class="mock-owl" src="assets/img/owl-mascot.jpg" alt="" />
+            <img class="mock-owl" src="assets/img/owl-mascot-192.webp" width="192" height="192" alt="" />
             <div class="mock-hello">Hi, Maya! ⭐<small>Ready for letter sounds today?</small></div>
           </div>
           <div class="mock-stats">
@@ -296,7 +295,7 @@
           </div>
           <div class="lab-progress">
             <div class="lab-progress-label"><span>Sticker jar</span><span id="labCount">0 of 26</span></div>
-            <div class="lab-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="26" aria-valuenow="0" id="labBar"><span style="width:0%"></span></div>
+            <div class="lab-progress-bar" role="progressbar" aria-label="Letters played" aria-valuemin="0" aria-valuemax="26" aria-valuenow="0" id="labBar"><span style="width:0%"></span></div>
           </div>
         </div>
         <div class="letter-grid" id="letterGrid"></div>
@@ -353,7 +352,7 @@
             </div>
           </div>
           <a class="parent-chart" href="/assets/img/senseable-alphabet-chart.jpg" target="_blank" rel="noopener" aria-label="Open the SenseAble alphabet chart">
-            <img src="assets/img/senseable-alphabet-chart.jpg" width="1072" height="2200" loading="lazy" alt="The SenseAble alphabet chart: each letter with its picture clue, plus short and long vowels, soft c and soft g" />
+            <img src="assets/img/senseable-alphabet-chart-720.webp" srcset="assets/img/senseable-alphabet-chart-400.webp 400w, assets/img/senseable-alphabet-chart-720.webp 720w, assets/img/senseable-alphabet-chart-1072.webp 1072w" sizes="(max-width: 920px) 190px, 220px" width="1072" height="2200" loading="lazy" alt="The SenseAble alphabet chart: each letter with its picture clue, plus short and long vowels, soft c and soft g" />
           </a>
         </div>
       </div>
@@ -439,7 +438,7 @@
           </div>
         </div>
         <div class="cta-owl" aria-hidden="true">
-          <img src="assets/img/owl-mascot.jpg" width="1024" height="1024" loading="lazy" alt="" />
+          <img src="assets/img/owl-mascot-192.webp" width="1024" height="1024" loading="lazy" alt="" />
         </div>
       </div>
     </section>
@@ -447,8 +446,8 @@
 
   <footer class="site-foot">
     <div class="wrap foot-inner">
-      <a href="#top" class="brand" aria-label="SenseAble — back to top">
-        <span class="brand-mark" aria-hidden="true"><img src="assets/img/owl-mascot.jpg" alt="" /></span>
+      <a href="#top" class="brand" aria-label="SenseAble Phonics Program — back to top">
+        <span class="brand-mark" aria-hidden="true"><img src="assets/img/owl-mascot-192.webp" width="192" height="192" alt="" /></span>
         <span class="brand-name">SenseAble<small>Phonics Program</small></span>
       </a>
       <nav class="foot-links" aria-label="Footer">

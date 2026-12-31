@@ -4,6 +4,22 @@
    Type: Baloo 2 (display) + Nunito (body)
    ========================================================= */
 
+/* Self-hosted fonts: no external font request, so the page draws sooner. */
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 600 800;
+  font-display: swap;
+  src: url('../assets/fonts/baloo2-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+  src: url('../assets/fonts/nunito-latin.woff2') format('woff2');
+}
+
 :root {
   --ink: #1F2A57;
   --ink-2: #2C3A73;
@@ -12,7 +28,7 @@
   --white: #FFFFFF;
   --sky-soft: #EAF5FF;
   --sky: #3DB6F2;
-  --sky-deep: #1687C4;
+  --sky-deep: #0B6EA8;
   --tangerine: #FF6B4A;
   --tangerine-deep: #E24D2B;
   --teal: #1FC77F;
@@ -65,8 +81,8 @@ p { margin: 0; }
 .btn:active { transform: translateY(1px) scale(.99); }
 .btn--sm { padding: 11px 20px; font-size: .95rem; }
 .btn--block { display: flex; width: 100%; }
-.btn--coral { background: var(--tangerine); color: #fff; box-shadow: 0 10px 22px rgba(255, 107, 74, .32); }
-.btn--coral:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(255, 107, 74, .4); background: #FF5A36; }
+.btn--coral { background: #C9431F; color: #fff; box-shadow: 0 10px 22px rgba(255, 107, 74, .32); }
+.btn--coral:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(255, 107, 74, .4); background: #B33818; }
 .btn--sun { background: var(--sun); color: var(--ink); box-shadow: 0 10px 22px rgba(217, 154, 0, .28); }
 .btn--sun:hover { transform: translateY(-2px); background: #FFCE5C; }
 .btn--ink { background: var(--ink); color: #fff; box-shadow: 0 10px 22px rgba(31, 42, 87, .28); }
@@ -149,11 +165,11 @@ p { margin: 0; }
 .section { padding: 92px 0; }
 .sec-head { max-width: 46em; margin-bottom: 44px; }
 .kicker { display: inline-flex; align-items: center; gap: 8px; background: var(--sky-soft); color: var(--sky-deep); border-radius: 999px; padding: 7px 15px; font-family: var(--font-display); font-weight: 700; font-size: .88rem; margin-bottom: 18px; }
-.kicker--sun { background: #FFF3D6; color: #9A6B00; }
-.kicker--coral { background: #FFE9E2; color: #C2411F; }
+.kicker--sun { background: #FFF3D6; color: #7A5300; }
+.kicker--coral { background: #FFE9E2; color: #B33818; }
 .kicker--teal { background: #DFF8EC; color: #0E7A4C; }
 .kicker--grape { background: #ECE7FF; color: #5B3FD1; }
-.kicker--pink { background: #FFE8F2; color: #C2437F; }
+.kicker--pink { background: #FFE8F2; color: #A32E63; }
 .sec-head h2 { font-size: clamp(2.1rem, 4vw, 3.4rem); margin-bottom: 14px; }
 .sec-lead { color: var(--ink-soft); font-size: 1.1rem; line-height: 1.6; max-width: 38em; }
 
@@ -208,15 +224,15 @@ p { margin: 0; }
 .game-card--wide .gc-desc { font-size: 1.02rem; }
 
 /* card colors — bright, kid-friendly, still close to the game's own palette */
-.gc-asteroids { --c: #FF6B4A; --ct: #fff; }
+.gc-asteroids { --c: #C9431F; --ct: #fff; }
 .gc-builders { --c: #1FC77F; --ct: #0C3324; }
 .gc-bubbles { --c: #3DB6F2; --ct: #0C2A44; }
-.gc-blend { --c: #7C5CFF; --ct: #fff; }
+.gc-blend { --c: #5A3BD6; --ct: #fff; }
 .gc-trace { --c: #FF7EB6; --ct: #3A0F25; }
 .gc-rhyme { --c: #FFC53D; --ct: #3A2A00; }
 .gc-safari { --c: #B4E85A; --ct: #23330A; }
 .gc-breaker { --c: #1F2A57; --ct: #FFF9F0; }
-.gc-sightwords { --c: #F65C8E; --ct: #fff; }
+.gc-sightwords { --c: #C23A6C; --ct: #fff; }
 .gc-pals { --c: linear-gradient(135deg, #FFE08A 0%, #FFB3D1 48%, #B9E4FF 100%); --ct: var(--ink); }
 .gc-catcher { --c: linear-gradient(135deg, #9BE7FF 0%, #BDF5C9 55%, #FFE79A 100%); --ct: var(--ink); }
 .gc-breaker .game-tag { background: rgba(255, 249, 240, .92); color: var(--ink); }
@@ -654,7 +670,7 @@ p { margin: 0; }
 .sound-board-grid { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; }
 .sound-mark { display: flex; flex-direction: column; align-items: center; gap: 1px; }
 .sound-mark b { font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; line-height: 1; }
-.sound-mark small { font-size: .68rem; font-weight: 800; opacity: .85; }
+.sound-mark small { font-size: .68rem; font-weight: 800; color: #fff; }
 .sound-card--soft { display: flex; align-items: center; gap: 12px; }
 .sound-soft-cue { font-size: 2rem; line-height: 1; }
 .sound-soft-label { display: block; font-size: .7rem; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .04em; }

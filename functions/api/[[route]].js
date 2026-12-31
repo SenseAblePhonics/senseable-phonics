@@ -428,9 +428,16 @@ async function stripeWebhook(context) {
   return json({ received: true });
 }
 
+// Light check: 200 with signedIn true/false, so a signed-out page logs no 401.
+async function check(context) {
+  const m = await getSessionMember(context);
+  return json({ signedIn: !!m });
+}
+
 // ---------- Router ----------
 const ROUTES = {
   'GET health': () => json({ ok: true }),
+  'GET check': check,
   'POST signup': signup,
   'POST login': login,
   'POST logout': logout,
