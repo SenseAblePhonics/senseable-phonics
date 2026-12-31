@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { h, LETTERS, shuffle, pick, rand, clamp, confetti } from '../kit.js';
 import { sfx, speak, stopSpeech } from '../audio.js';
+import { praise, recordTry } from '../learning.js';
 
 const CSS = `
 .ast-root { position:absolute; inset:0; overflow:hidden; background:#0B0620; }
@@ -23,7 +24,6 @@ const CSS = `
 `;
 
 const ROUNDS = 8;
-const PRAISE = ['BOOM!', 'BLAST!', 'DIRECT HIT!', 'KABOOM!', 'SPACE ACE!'];
 const WORD_POOL = LETTERS.filter((x) => x.word[0].toUpperCase() === x.l);
 
 function badgeTexture(letter, accent) {
@@ -366,12 +366,13 @@ export default {
         ast.alive = false;
         score++;
         scoreEl.textContent = String(score);
+        recordTry(currentTarget.l, true);
         sfx('shoot');
         sfx('correct');
         burst(ast);
         ast.group.visible = false;
         pickables = pickables.filter((p) => p.userData.ast !== ast);
-        showMsg(pick(PRAISE), 'good');
+        showMsg(praise(), 'good');
         speak(`${currentTarget.l} says ${currentTarget.sound}. ${currentTarget.l} for ${currentTarget.word}!`, { rate: 0.88 });
         round++;
         later(() => {
@@ -383,13 +384,14 @@ export default {
         ast.alive = false;
         hearts = Math.max(0, hearts - 1);
         updateHearts();
+        recordTry(currentTarget.l, false);
         sfx('wrong');
         ast.shake = 0.5;
         ast.rock.material.emissive.set('#FF2E2E');
         ast.rock.material.emissiveIntensity = 1.4;
         ast.badge.material.opacity = 0.32;
         pickables = pickables.filter((p) => p.userData.ast !== ast);
-        showMsg('Try again!', 'bad');
+        showMsg('Almost! Try again', 'bad');
         if (hearts <= 0) {
           locked = true;
           later(() => finish(false), 900);

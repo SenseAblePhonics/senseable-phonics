@@ -2,11 +2,13 @@
 // Builds the letter grid, the game filters and the game launcher.
 import { $, $$, h, LETTERS, PHONICS_MARKS, store } from './kit.js';
 import { sfx, stopSpeech, unlockAudio } from './audio.js';
+import { resetMastery } from './learning.js';
 
 const LOADERS = {
   asteroids: () => import('./games/asteroids.js'),
   pals: () => import('./games/pals.js'),
   catcher: () => import('./games/catcher.js'),
+  memory: () => import('./games/memory.js'),
   builders: () => import('./games/builders.js'),
   bubbles: () => import('./games/bubbles.js'),
   blend: () => import('./games/blend.js'),
@@ -21,6 +23,7 @@ const TITLES = {
   asteroids: 'Star Letters',
   pals: 'Sound Pals',
   catcher: 'Letter Catcher',
+  memory: 'Memory Match',
   builders: 'Block Builders',
   bubbles: 'Bubble Pop',
   blend: 'Blend It',
@@ -253,6 +256,7 @@ if (labReset) {
   labReset.addEventListener('click', () => {
     explored.clear();
     store.set(STORE_KEY, []);
+    resetMastery();
     renderLetters();
     sfx('click');
   });

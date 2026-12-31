@@ -1,6 +1,7 @@
 // Bubble Pop (2D) — pop the bubbles that match the letter or its sound.
 import { h, pick, rand, clamp, fitCanvas, confetti, LETTERS, LETTER_BY_CHAR } from '../kit.js';
 import { sfx, speak, stopSpeech } from '../audio.js';
+import { praise, recordTry } from '../learning.js';
 
 const CSS = `
 .bub-root { position: absolute; inset: 0; overflow: hidden; }
@@ -289,6 +290,7 @@ export default {
       if (hit.letter === target.l) {
         score++;
         pops++;
+        if (pops === 1) recordTry(target.l, true);
         sfx('pop');
         if (pops >= POPS_NEEDED) {
           burst(hit, true);
@@ -298,10 +300,11 @@ export default {
         }
         updateHud();
         burst(hit, true);
-        showMsg('POP!', 'good');
-        speak(`${target.l} says ${target.sound}.`, { rate: 0.95 });
+        showMsg(praise(), 'good');
+        speak(`${target.l} says ${target.sound}. ${target.l} is for ${target.word}.`, { rate: 0.9 });
       } else {
         hearts--;
+        recordTry(target.l, false);
         sfx('wrong');
         flash = 0.55;
         flashColor = '255,91,46';
@@ -310,7 +313,7 @@ export default {
         root.classList.add('g-shake');
         later(() => root.classList.remove('g-shake'), 500);
         burst(hit, false);
-        showMsg('Oops!', 'bad');
+        showMsg('Almost! Try again', 'bad');
         updateHud();
         if (hearts <= 0) {
           transitioning = true;

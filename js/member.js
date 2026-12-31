@@ -3,12 +3,14 @@
 import { $, $$, h, LETTERS, confetti } from './kit.js';
 import { LEARN_SECTIONS, sectionForLesson } from './learn-data.js';
 import { speak, sfx, stopSpeech, unlockAudio } from './audio.js';
+import { trickyLetters } from './learning.js';
 
 const LETTERS_KEY = 'sa_letters_v1';
 const GAMES = [
   { id: 'asteroids', title: 'Star Letters', emoji: '🚀', type: '3D', skill: 'Letter sounds' },
   { id: 'pals', title: 'Sound Pals', emoji: '🧸', type: '3D', skill: 'SenseAble clues' },
   { id: 'catcher', title: 'Letter Catcher', emoji: '🧺', type: '3D', skill: 'Letter sounds' },
+  { id: 'memory', title: 'Memory Match', emoji: '🧠', type: '2D', skill: 'Letter clues' },
   { id: 'builders', title: 'Block Builders', emoji: '🧱', type: '3D', skill: 'Blending' },
   { id: 'bubbles', title: 'Bubble Pop', emoji: '🫧', type: '2D', skill: 'Letter sounds' },
   { id: 'blend', title: 'Blend It', emoji: '🧩', type: '2D', skill: 'Blending' },
@@ -297,7 +299,7 @@ function viewOverview() {
   const stats = h('div', { class: 'mb-stats' },
     h('div', { class: 'mb-stat', style: '--tint:#EAF5FF' }, h('b', null, `${letters.length}/26`), h('span', null, 'letters played')),
     h('div', { class: 'mb-stat', style: '--tint:#DFF8EC' }, h('b', null, `${doneLessons}`), h('span', null, `of ${total} lessons done`)),
-    h('div', { class: 'mb-stat', style: '--tint:#FFF3D6' }, h('b', null, '11'), h('span', null, 'games to play')),
+    h('div', { class: 'mb-stat', style: '--tint:#FFF3D6' }, h('b', null, '12'), h('span', null, 'games to play')),
     h('div', { class: 'mb-stat', style: '--tint:#ECE7FF' }, h('b', null, planLabel(state.user).split(' · ')[0].replace(' plan', '')), h('span', null, 'your plan'))
   );
 
@@ -336,7 +338,7 @@ function viewOverview() {
       )
     ),
     h('div', { class: 'mb-actions' },
-      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('games') }, 'All 11 games')
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('games') }, 'All 12 games')
     )
   );
 
@@ -493,6 +495,11 @@ function quizNode(section) {
     class: 'mb-quiz-hear', type: 'button',
     onclick: () => { const cur = qs[q.index]; speak(cur.say || cur.prompt); },
   }, '🔊 Hear it again');
+  const slowBtn = h('button', {
+    class: 'mb-quiz-hear mb-quiz-slow', type: 'button',
+    onclick: () => { const cur = qs[q.index]; speak(cur.say || cur.prompt, { slow: true }); },
+  }, '🐢 Say it slowly');
+  const hearRow = h('div', { class: 'mb-quiz-hears' }, soundBtn, slowBtn);
 
   if (q.done) {
     const stars = starsFor(q.score, qs.length);
@@ -518,7 +525,7 @@ function quizNode(section) {
     ),
     h('div', { class: 'mb-quiz-progress', 'aria-hidden': 'true' }, h('span', { style: `width:${Math.round((q.index / qs.length) * 100)}%` })),
     h('h2', null, cur.prompt),
-    soundBtn,
+    hearRow,
     h('div', { class: 'mb-quiz-opts' },
       ...cur.options.map((opt, i) => {
         let cls = 'mb-quiz-opt';
@@ -591,6 +598,25 @@ function viewLearn() {
   );
 
   const nodes = [head];
+  const tricky = trickyLetters(3);
+  if (tricky.length) {
+    nodes.push(h('div', { class: 'mb-card mb-tricky' },
+      h('h2', null, 'Practice tricky letters 💪'),
+      h('p', { class: 'mb-sub' }, 'These letters need a little more love. Play them in Sound Pals, say the clue out loud and hear the sound.'),
+      h('div', { class: 'mb-tricky-chips' },
+        ...tricky.map((l) => {
+          const it = LETTERS.find((x) => x.l === l);
+          return h('a', { class: 'mb-tricky-chip', href: `/?game=pals&letter=${l}#arcade`, style: `--lc:${it ? it.color : '#FFC53D'}` },
+            h('b', null, l),
+            h('span', null, it ? `${it.cue} ${it.word}` : l)
+          );
+        })
+      ),
+      h('div', { class: 'mb-actions' },
+        h('a', { class: 'btn btn--coral btn--sm', href: `/?game=pals&letter=${tricky[0]}#arcade` }, `▶ Practise letter ${tricky[0]}`)
+      )
+    ));
+  }
   if (state.quiz) {
     const sec = LEARN_SECTIONS.find((s) => s.id === state.quiz.secId);
     if (sec) nodes.push(quizNode(sec));
@@ -713,7 +739,7 @@ function viewLessons() {
 
 function viewGames() {
   const head = h('div', { class: 'mb-card' },
-    h('h2', null, 'All 11 games'),
+    h('h2', null, 'All 12 games'),
     h('p', { class: 'mb-sub' }, 'Every game opens in the arcade on the home page. No download needed.')
   );
   const grid = h('div', { class: 'mb-card' },

@@ -59,18 +59,23 @@ export function noise(dur = 0.2, opts = {}) {
   src.start(t0);
 }
 
+// Warm, gentle sounds with soft attacks. The "wrong" sound is a soft low boop,
+// never a harsh buzzer: young learners do best with calm, kind feedback.
 const SFX = {
-  click: () => tone(620, 0.06, { type: 'triangle', vol: 0.12 }),
-  pop: () => { tone(420, 0.09, { type: 'sine', vol: 0.2, slideTo: 900 }); noise(0.07, { vol: 0.05, freq: 2200 }); },
-  correct: () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.16, { type: 'triangle', vol: 0.15, delay: i * 0.07 })); },
-  wrong: () => { tone(196, 0.2, { type: 'sawtooth', vol: 0.09, slideTo: 130 }); tone(155, 0.24, { type: 'sawtooth', vol: 0.07, delay: 0.1, slideTo: 110 }); },
-  shoot: () => { tone(880, 0.12, { type: 'square', vol: 0.06, slideTo: 180 }); noise(0.1, { vol: 0.07, freq: 1500 }); },
-  bounce: () => tone(540, 0.05, { type: 'square', vol: 0.07 }),
-  whoosh: () => noise(0.35, { vol: 0.06, freq: 600 }),
-  win: () => { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 0.22, { type: 'triangle', vol: 0.16, delay: i * 0.1 })); },
-  lose: () => { [392, 329.6, 261.6, 196].forEach((f, i) => tone(f, 0.28, { type: 'sawtooth', vol: 0.08, delay: i * 0.14 })); },
-  tick: () => tone(1200, 0.03, { type: 'square', vol: 0.05 }),
-  star: () => { tone(1318.5, 0.1, { type: 'sine', vol: 0.12 }); tone(1760, 0.16, { type: 'sine', vol: 0.1, delay: 0.06 }); },
+  click: () => tone(660, 0.06, { type: 'triangle', vol: 0.1 }),
+  pop: () => { tone(430, 0.09, { type: 'sine', vol: 0.18, slideTo: 940 }); noise(0.06, { vol: 0.04, freq: 2400 }); },
+  chime: () => { tone(880, 0.22, { type: 'sine', vol: 0.1 }); tone(1320, 0.28, { type: 'sine', vol: 0.07, delay: 0.05 }); },
+  correct: () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.18, { type: 'triangle', vol: 0.13, delay: i * 0.065 })); tone(1568, 0.16, { type: 'sine', vol: 0.06, delay: 0.28 }); },
+  wrong: () => { tone(392, 0.16, { type: 'sine', vol: 0.11, slideTo: 311 }); tone(311, 0.2, { type: 'sine', vol: 0.07, delay: 0.12 }); },
+  shoot: () => { tone(880, 0.12, { type: 'triangle', vol: 0.06, slideTo: 200 }); noise(0.1, { vol: 0.06, freq: 1600 }); },
+  bounce: () => tone(560, 0.05, { type: 'triangle', vol: 0.07 }),
+  whoosh: () => noise(0.35, { vol: 0.05, freq: 600 }),
+  sparkle: () => { [1318.5, 1568, 1975.5, 2637].forEach((f, i) => tone(f, 0.12, { type: 'sine', vol: 0.07, delay: i * 0.045 })); },
+  levelup: () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.18, { type: 'triangle', vol: 0.12, delay: i * 0.09 })); },
+  win: () => { [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => tone(f, 0.26, { type: 'triangle', vol: 0.14, delay: i * 0.095 })); [1046.5, 1318.5, 1568].forEach((f) => tone(f, 0.4, { type: 'sine', vol: 0.07, delay: 0.62 })); },
+  lose: () => { [392, 329.6, 261.6].forEach((f, i) => tone(f, 0.26, { type: 'sine', vol: 0.08, delay: i * 0.14 })); },
+  tick: () => tone(1200, 0.03, { type: 'triangle', vol: 0.05 }),
+  star: () => { tone(1318.5, 0.1, { type: 'sine', vol: 0.11 }); tone(1760, 0.18, { type: 'sine', vol: 0.09, delay: 0.06 }); },
 };
 
 export function sfx(name) {
@@ -96,13 +101,14 @@ function stopTts() {
   }
 }
 
-function loadTts(text) {
-  if (ttsCache.has(text)) return ttsCache.get(text);
+function loadTts(text, slow = false) {
+  const key = (slow ? 's:' : 'n:') + text;
+  if (ttsCache.has(key)) return ttsCache.get(key);
   const job = (async () => {
     try {
       const a = getCtx();
       if (!a) return null;
-      const res = await fetch('/api/tts?text=' + encodeURIComponent(text));
+      const res = await fetch('/api/tts?text=' + encodeURIComponent(text) + (slow ? '&slow=1' : ''));
       if (!res.ok) return null;
       const buf = await res.arrayBuffer();
       return await new Promise((resolve) => {
@@ -112,8 +118,8 @@ function loadTts(text) {
       return null;
     }
   })();
-  ttsCache.set(text, job);
-  if (ttsCache.size > 80) ttsCache.delete(ttsCache.keys().next().value);
+  ttsCache.set(key, job);
+  if (ttsCache.size > 90) ttsCache.delete(ttsCache.keys().next().value);
   return job;
 }
 
@@ -165,20 +171,21 @@ function browserSpeak(text, rate, pitch) {
 }
 
 export function speak(text, opts = {}) {
-  const { rate = 0.92, pitch = 1.1 } = opts;
+  const { rate = 0.92, pitch = 1.1, slow = false } = opts;
   const line = String(text).replace(/\s+/g, ' ').trim();
   if (!line) return;
   const token = ++speakToken;
   stopTts();
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
-  loadTts(line).then((buffer) => {
+  loadTts(line, slow).then((buffer) => {
     if (token !== speakToken) return;
     const a = getCtx();
     if (buffer && a) {
       try {
         const src = a.createBufferSource();
         src.buffer = buffer;
-        src.playbackRate.value = Math.max(0.72, Math.min(1.2, rate));
+        // The slow voice is already slowed by the server, so keep its natural pitch.
+        src.playbackRate.value = slow ? 1 : Math.max(0.72, Math.min(1.2, rate));
         src.connect(a.destination);
         src.onended = () => { if (ttsSource === src) ttsSource = null; };
         ttsSource = src;
@@ -186,7 +193,7 @@ export function speak(text, opts = {}) {
         return;
       } catch (e) {}
     }
-    browserSpeak(line, rate, pitch);
+    browserSpeak(line, slow ? 0.72 : rate, pitch);
   });
 }
 

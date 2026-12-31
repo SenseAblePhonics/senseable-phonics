@@ -5,11 +5,11 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { h, shuffle, confetti, clamp, LETTERS } from '../kit.js';
 import { sfx, speak, stopSpeech } from '../audio.js';
+import { praise, recordTry } from '../learning.js';
 
 const ROUNDS = 8;
 const FOV = 42;
 const CAM_Z = 10.5;
-const PRAISE = ['Yay!', 'Super!', 'Hooray!', 'You got it!', 'High five!', 'Well done!'];
 
 // ---- Face card texture for a letter block (drawn in code) ------------------
 const CARD = 256;
@@ -346,11 +346,12 @@ export default {
         u.caught = true;
         score += 10;
         scoreEl.textContent = String(score);
-        const praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+        const cheer = praise();
+        recordTry(current.l, true);
         sfx('correct');
         confetti(stage, 70);
-        showMsg(praise, 'good');
-        speak(`${current.l}! ${current.word}! ${praise}`, { rate: 0.86 });
+        showMsg(cheer, 'good');
+        speak(`${current.l}! ${current.word}! ${cheer}`, { rate: 0.86 });
         basket.userData.hop = 0.001;
         later(() => {
           roundIndex++;
@@ -358,10 +359,10 @@ export default {
           else startRound();
         }, 1400);
       } else {
-        score = Math.max(0, score - 1);
-        scoreEl.textContent = String(score);
+        recordTry(current.l, false);
         sfx('wrong');
-        showMsg('Try again', 'bad');
+        showMsg('Almost! Try again', 'bad');
+        later(() => { if (!locked && alive) sayClue(); }, 1000);
         u.caught = true;
         block.scale.setScalar(0.001);
         later(() => {

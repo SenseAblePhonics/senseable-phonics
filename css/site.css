@@ -834,3 +834,33 @@ p { margin: 0; }
 @media (max-width: 560px) {
   .learn-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Playful polish: brighter cards, softer motion ---------- */
+.gc-memory { --c: linear-gradient(135deg, #FFB3D1 0%, #FFE08A 50%, #9BE7FF 100%); --ct: var(--ink); }
+.gc-memory .game-tag { background: rgba(31, 42, 87, .9); color: #fff; }
+.game-play::before { content: '▶'; font-size: .8em; }
+.gc-pals .game-card-top, .gc-memory .game-card-top { }
+.mb-quiz-hears { display: flex; flex-wrap: wrap; gap: 10px; }
+.mb-quiz-slow { background: #FFF3D6; }
+.mb-tricky { background: linear-gradient(135deg, #FFF7EE 0%, #FFFFFF 60%, #F2FBFF 100%); border: 3px solid var(--sun); }
+.mb-tricky-chips { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 2px; }
+.mb-tricky-chip { display: inline-flex; align-items: center; gap: 10px; background: #fff; border: 3px solid var(--lc, var(--sun)); border-radius: 20px; padding: 10px 16px 10px 10px; text-decoration: none; color: var(--ink); font-family: var(--font-display); font-weight: 700; box-shadow: 0 8px 18px rgba(31, 42, 87, .1); transition: transform .14s ease, box-shadow .14s ease; }
+.mb-tricky-chip:hover { transform: translateY(-3px) rotate(-1deg); box-shadow: 0 14px 26px rgba(31, 42, 87, .16); }
+.mb-tricky-chip b { width: 44px; height: 44px; border-radius: 14px; background: var(--lc, var(--sun)); color: #fff; display: grid; place-items: center; font-size: 1.5rem; line-height: 1; text-shadow: 0 2px 0 rgba(0, 0, 0, .14); }
+.mb-tricky-chip span { font-family: var(--font-body); font-weight: 800; font-size: .92rem; color: var(--ink-2); }
+/* Colourful letter tiles: soft tints cycle across the chart. */
+.letter-tile:nth-child(8n+1) { background: #FFF1EC; } .letter-tile:nth-child(8n+1).is-done { background: #E9FBF3; }
+.letter-tile:nth-child(8n+2) { background: #EAF6FF; } .letter-tile:nth-child(8n+2).is-done { background: #E9FBF3; }
+.letter-tile:nth-child(8n+3) { background: #E9FBF3; } .letter-tile:nth-child(8n+3).is-done { background: #E9FBF3; }
+.letter-tile:nth-child(8n+4) { background: #FFF7E0; } .letter-tile:nth-child(8n+4).is-done { background: #E9FBF3; }
+.letter-tile:nth-child(8n+5) { background: #F1EDFF; } .letter-tile:nth-child(8n+5).is-done { background: #E9FBF3; }
+.letter-tile:nth-child(8n+6) { background: #FFEEF6; } .letter-tile:nth-child(8n+6).is-done { background: #E9FBF3; }
+.letter-tile:nth-child(8n+7) { background: #E8F8FF; } .letter-tile:nth-child(8n+7).is-done { background: #E9FBF3; }
+.letter-tile:nth-child(8n+8) { background: #ECFBF0; } .letter-tile:nth-child(8n+8).is-done { background: #E9FBF3; }
+.letter-tile .lt-sound { background: rgba(255, 255, 255, .8); border-radius: 999px; padding: 2px 8px; }
+.letter-tile.is-done::after { content: '🎉'; position: absolute; left: 6px; top: 6px; font-size: .8rem; opacity: 0; transition: opacity .25s ease; }
+.letter-tile.is-done:hover::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}

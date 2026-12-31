@@ -5,12 +5,12 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { h, shuffle, confetti, LETTERS, PHONICS_MARKS } from '../kit.js';
 import { sfx, speak, stopSpeech } from '../audio.js';
+import { praise, recordTry } from '../learning.js';
 
 const ROUNDS = 8;
 const MARK_ROUNDS = 2;
 const FOV = 42;
 const CAM_Z = 10.5;
-const PRAISE = ['Yay!', 'Super!', 'Hooray!', 'You got it!', 'High five!', 'Well done!'];
 
 const SHORT_VOWELS = (PHONICS_MARKS.find((g) => g.title === 'Short vowels') || { items: [] }).items;
 
@@ -419,12 +419,13 @@ export default {
         u.jump = 0.001;
         score += 10;
         scoreEl.textContent = String(score);
-        const praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+        const cheer = praise();
+        if (current.kind === 'letter') recordTry(current.display, true);
         sfx('correct');
         confetti(stage, 70);
-        showMsg(praise, 'good');
-        if (current.kind === 'letter') speak(`${current.display}! ${current.word}! ${praise}`, { rate: 0.86 });
-        else speak(`${current.word}! ${praise}`, { rate: 0.86 });
+        showMsg(cheer, 'good');
+        if (current.kind === 'letter') speak(`${current.display}! ${current.word}! ${cheer}`, { rate: 0.86 });
+        else speak(`${current.word}! ${cheer}`, { rate: 0.86 });
         later(() => {
           roundIndex++;
           if (roundIndex >= rounds.length) finish();
@@ -432,10 +433,10 @@ export default {
         }, 1650);
       } else {
         u.wobble = 0.45;
-        score = Math.max(0, score - 1);
-        scoreEl.textContent = String(score);
+        if (current.kind === 'letter') recordTry(current.display, false);
         sfx('wrong');
-        showMsg('Try again', 'bad');
+        showMsg('Almost! Try again', 'bad');
+        later(() => { if (!locked && alive) sayClue(); }, 1000);
       }
     }
 

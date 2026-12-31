@@ -1,6 +1,7 @@
 // Sound Safari (2D) — match each animal to its first sound.
 import { h, shuffle, pick, confetti } from '../kit.js';
 import { sfx, speak, stopSpeech } from '../audio.js';
+import { praise, recordTry } from '../learning.js';
 
 const ANIMALS = [
   { l: 'L', word: 'lion', emoji: '🦁' },
@@ -121,16 +122,18 @@ export default {
         btn.classList.add('good');
         score++;
         scoreEl.textContent = String(score);
+        recordTry(target.l, true);
         sfx('correct');
-        showMsg('Yes! ' + target.l + ' for ' + target.word, 'good');
+        showMsg(praise() + ' ' + target.l + ' for ' + target.word, 'good');
         speak(`${target.l} says ${target.l.toLowerCase()}... ${target.word}.`, { rate: 0.84 });
         confetti(stage, 26);
         later(nextRound, 1300);
       } else {
         btn.classList.add('bad');
         btn.disabled = true;
+        recordTry(target.l, false);
         sfx('wrong');
-        showMsg('Listen again', 'bad');
+        showMsg('Almost! Listen again', 'bad');
         speak(`${target.word} starts with ${target.l.toLowerCase()}... ${target.l}.`, { rate: 0.84 });
         later(() => {
           [...optsEl.children].forEach((c) => { if (c.getAttribute('aria-label') === 'Letter ' + target.l) c.classList.add('good'); });

@@ -14,7 +14,7 @@ export const LEARN_SECTIONS = [
     ink: '#C2411F',
     blurb: 'Every letter has a sound and a picture clue. A is an apple. B is a bat. Learn one clue for each letter and its sound.',
     focus: ['Letters A to Z', 'Soft c and soft g', 'Letter sounds'],
-    games: ['pals', 'catcher', 'bubbles', 'safari', 'trace', 'asteroids', 'breaker'],
+    games: ['pals', 'catcher', 'memory', 'bubbles', 'safari', 'trace', 'asteroids', 'breaker'],
     match: (l) => l.section === 'Lesson 1 - Alphabet',
     quiz: [
       { prompt: 'Which picture starts with the letter S?', say: 'Which picture starts with the letter S?', options: ['🐍 snake', '🍎 apple', '🐧 penguin'], answer: 0 },
@@ -99,7 +99,7 @@ export const LEARN_SECTIONS = [
     ink: '#A32E63',
     blurb: 'You learned the clues, the vowels, the blends and the digraphs. Mix them all up and show what you know. You are a reader!',
     focus: ['A mix of every section', 'Listen, look, choose', 'Show what you know'],
-    games: ['asteroids', 'catcher', 'pals', 'builders', 'sightwords'],
+    games: ['memory', 'asteroids', 'catcher', 'pals', 'builders', 'sightwords'],
     match: () => false,
     quiz: [
       { prompt: 'Which picture starts with the letter P?', say: 'Which picture starts with the letter P?', options: ['🐧 penguin', '🐍 snake', '🏏 bat'], answer: 0 },
