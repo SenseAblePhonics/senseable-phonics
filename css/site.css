@@ -218,6 +218,7 @@ p { margin: 0; }
 .gc-breaker { --c: #1F2A57; --ct: #FFF9F0; }
 .gc-sightwords { --c: #F65C8E; --ct: #fff; }
 .gc-pals { --c: linear-gradient(135deg, #FFE08A 0%, #FFB3D1 48%, #B9E4FF 100%); --ct: var(--ink); }
+.gc-catcher { --c: linear-gradient(135deg, #9BE7FF 0%, #BDF5C9 55%, #FFE79A 100%); --ct: var(--ink); }
 .gc-breaker .game-tag { background: rgba(255, 249, 240, .92); color: var(--ink); }
 .gc-asteroids .game-tag, .gc-blend .game-tag, .gc-sightwords .game-tag { background: rgba(255, 255, 255, .22); color: #fff; }
 .gc-asteroids .game-play, .gc-blend .game-play, .gc-sightwords .game-play { color: var(--ink); }

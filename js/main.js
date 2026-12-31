@@ -6,6 +6,7 @@ import { sfx, stopSpeech, unlockAudio } from './audio.js';
 const LOADERS = {
   asteroids: () => import('./games/asteroids.js'),
   pals: () => import('./games/pals.js'),
+  catcher: () => import('./games/catcher.js'),
   builders: () => import('./games/builders.js'),
   bubbles: () => import('./games/bubbles.js'),
   blend: () => import('./games/blend.js'),
@@ -19,6 +20,7 @@ const LOADERS = {
 const TITLES = {
   asteroids: 'Star Letters',
   pals: 'Sound Pals',
+  catcher: 'Letter Catcher',
   builders: 'Block Builders',
   bubbles: 'Bubble Pop',
   blend: 'Blend It',

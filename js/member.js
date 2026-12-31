@@ -6,6 +6,7 @@ const LETTERS_KEY = 'sa_letters_v1';
 const GAMES = [
   { id: 'asteroids', title: 'Star Letters', emoji: '🚀', type: '3D', skill: 'Letter sounds' },
   { id: 'pals', title: 'Sound Pals', emoji: '🧸', type: '3D', skill: 'SenseAble clues' },
+  { id: 'catcher', title: 'Letter Catcher', emoji: '🧺', type: '3D', skill: 'Letter sounds' },
   { id: 'builders', title: 'Block Builders', emoji: '🧱', type: '3D', skill: 'Blending' },
   { id: 'bubbles', title: 'Bubble Pop', emoji: '🫧', type: '2D', skill: 'Letter sounds' },
   { id: 'blend', title: 'Blend It', emoji: '🧩', type: '2D', skill: 'Blending' },
@@ -288,7 +289,7 @@ function viewOverview() {
   const stats = h('div', { class: 'mb-stats' },
     h('div', { class: 'mb-stat', style: '--tint:#EAF5FF' }, h('b', null, `${letters.length}/26`), h('span', null, 'letters played')),
     h('div', { class: 'mb-stat', style: '--tint:#DFF8EC' }, h('b', null, `${doneLessons}`), h('span', null, `of ${total} lessons done`)),
-    h('div', { class: 'mb-stat', style: '--tint:#FFF3D6' }, h('b', null, '10'), h('span', null, 'games to play')),
+    h('div', { class: 'mb-stat', style: '--tint:#FFF3D6' }, h('b', null, '11'), h('span', null, 'games to play')),
     h('div', { class: 'mb-stat', style: '--tint:#ECE7FF' }, h('b', null, planLabel(state.user).split(' · ')[0].replace(' plan', '')), h('span', null, 'your plan'))
   );
 
@@ -327,7 +328,7 @@ function viewOverview() {
       )
     ),
     h('div', { class: 'mb-actions' },
-      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('games') }, 'All 10 games')
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('games') }, 'All 11 games')
     )
   );
 
@@ -484,7 +485,7 @@ function viewLessons() {
 
 function viewGames() {
   const head = h('div', { class: 'mb-card' },
-    h('h2', null, 'All 10 games'),
+    h('h2', null, 'All 11 games'),
     h('p', { class: 'mb-sub' }, 'Every game opens in the arcade on the home page. No download needed.')
   );
   const grid = h('div', { class: 'mb-card' },
