@@ -1,0 +1,223 @@
+// SenseAble Phonics — site controller.
+// Builds the letter grid, the game filters and the game launcher.
+import { $, $$, h, LETTERS, store } from './kit.js';
+import { sfx, stopSpeech, unlockAudio } from './audio.js';
+
+const LOADERS = {
+  asteroids: () => import('./games/asteroids.js'),
+  builders: () => import('./games/builders.js'),
+  bubbles: () => import('./games/bubbles.js'),
+  blend: () => import('./games/blend.js'),
+  trace: () => import('./games/trace.js'),
+  rhyme: () => import('./games/rhyme.js'),
+  safari: () => import('./games/safari.js'),
+  breaker: () => import('./games/breaker.js'),
+  sightwords: () => import('./games/sightwords.js'),
+};
+
+const TITLES = {
+  asteroids: 'Star Letters',
+  builders: 'Block Builders',
+  bubbles: 'Bubble Pop',
+  blend: 'Blend It',
+  trace: 'Trace & Race',
+  rhyme: 'Rhyme Time',
+  safari: 'Sound Safari',
+  breaker: 'Letter Breaker',
+  sightwords: 'Sight Word Flyer',
+};
+
+const modal = $('#gameModal');
+const stage = $('#gameStage');
+const titleEl = $('#gameTitle');
+const typeEl = $('#gameType');
+const closeBtn = $('#gameClose');
+
+// ---------- Header scroll state ----------
+const head = $('#siteHead');
+const onScroll = () => head.classList.toggle('is-scrolled', window.scrollY > 24);
+onScroll();
+window.addEventListener('scroll', onScroll, { passive: true });
+
+// Unlock audio on the first tap anywhere (browsers need a gesture).
+let audioUnlocked = false;
+const unlock = () => {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  unlockAudio();
+  sfx('click');
+};
+window.addEventListener('pointerdown', unlock, { once: true, passive: true });
+
+// ---------- 3D hero ----------
+(function initHero() {
+  const canvas = $('#hero3d');
+  const host = $('#heroStage');
+  if (!canvas || !host) return;
+  import('./hero3d.js')
+    .then((m) => {
+      const stop = m.startHero(canvas);
+      if (!stop) host.classList.add('no-3d');
+      window.addEventListener('pagehide', () => { try { stop && stop(); } catch (e) {} }, { once: true });
+    })
+    .catch(() => {
+      host.classList.add('no-3d');
+    });
+})();
+
+// ---------- Filters ----------
+const filterBar = $('#gameFilters');
+if (filterBar) {
+  filterBar.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-filter]');
+    if (!btn) return;
+    const filter = btn.dataset.filter;
+    $$('[data-filter]', filterBar).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    $$('#gameGrid .game-card').forEach((card) => {
+      card.hidden = !(filter === 'all' || card.dataset.type === filter);
+    });
+    sfx('click');
+  });
+}
+
+// ---------- Game launcher ----------
+let cleanup = null;
+let openToken = 0;
+let opener = null;
+
+function closeGame() {
+  if (modal.hidden) return;
+  openToken++;
+  stopSpeech();
+  if (cleanup) {
+    try { cleanup(); } catch (e) {}
+    cleanup = null;
+  }
+  stage.innerHTML = '';
+  modal.hidden = true;
+  document.body.classList.remove('modal-open');
+  if (opener && document.contains(opener)) {
+    try { opener.focus({ preventScroll: true }); } catch (e) {}
+  }
+  opener = null;
+}
+
+async function openGame(id, opts = {}) {
+  const loader = LOADERS[id];
+  if (!loader) return;
+  opener = document.activeElement;
+  const token = ++openToken;
+  stage.innerHTML = '<div class="game-loading">Loading the fun…</div>';
+  titleEl.textContent = opts.letter ? `Letter ${opts.letter.l} · ${TITLES[id]}` : (TITLES[id] || 'Game');
+  const card = document.querySelector(`[data-game="${id}"]`);
+  typeEl.textContent = card ? card.dataset.type : '2D';
+  modal.hidden = false;
+  document.body.classList.add('modal-open');
+  stopSpeech();
+  unlockAudio();
+  try { closeBtn.focus({ preventScroll: true }); } catch (e) {}
+  try {
+    const mod = (await loader()).default;
+    if (token !== openToken) return;
+    titleEl.textContent = opts.letter ? `Letter ${opts.letter.l} · ${mod.title}` : mod.title;
+    typeEl.textContent = mod.type;
+    stage.innerHTML = '';
+    cleanup = mod.mount(stage, { opts, exit: closeGame }) || null;
+  } catch (err) {
+    if (token !== openToken) return;
+    console.error('Game failed to load:', id, err);
+    stage.innerHTML = '';
+    const panel = h('div', { class: 'g-wrap' },
+      h('div', { class: 'g-panel' },
+        h('div', { class: 'g-panel-emoji' }, '📡'),
+        h('h3', { class: 'g-title' }, 'This game needs the internet'),
+        h('p', { class: 'g-text' }, 'The 3D engine comes from a free public library. Check your connection, then try again.'),
+        h('button', { class: 'g-btn g-btn--tangerine', type: 'button', onclick: () => openGame(id, opts) }, 'Try again')
+      )
+    );
+    stage.append(panel);
+  }
+}
+
+closeBtn.addEventListener('click', closeGame);
+modal.addEventListener('pointerdown', (e) => { if (e.target === modal) closeGame(); });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeGame(); });
+
+// ---------- Arcade cards ----------
+$('#gameGrid')?.addEventListener('click', (e) => {
+  const card = e.target.closest('[data-game]');
+  if (!card) return;
+  openGame(card.dataset.game);
+});
+
+// ---------- Letter lab ----------
+const STORE_KEY = 'sa_letters_v1';
+const explored = new Set(Array.isArray(store.get(STORE_KEY, [])) ? store.get(STORE_KEY, []) : []);
+const letterGrid = $('#letterGrid');
+const labCount = $('#labCount');
+const labBar = $('#labBar');
+const labReset = $('#labReset');
+
+function updateLabProgress() {
+  const n = explored.size;
+  if (labCount) labCount.textContent = `${n} of ${LETTERS.length}`;
+  if (labBar) {
+    labBar.setAttribute('aria-valuenow', String(n));
+    const fill = labBar.firstElementChild;
+    if (fill) fill.style.width = `${Math.round((n / LETTERS.length) * 100)}%`;
+  }
+  if (labReset) labReset.hidden = n === 0;
+}
+
+function markExplored(letter) {
+  if (explored.has(letter)) return;
+  explored.add(letter);
+  store.set(STORE_KEY, [...explored]);
+  const tile = letterGrid?.querySelector(`[data-letter="${letter}"]`);
+  if (tile && !tile.classList.contains('is-done')) {
+    tile.classList.add('is-done');
+    tile.append(h('span', { class: 'lt-done', 'aria-hidden': 'true' }, '✓'));
+  }
+  updateLabProgress();
+}
+
+function renderLetters() {
+  if (!letterGrid) return;
+  letterGrid.innerHTML = '';
+  LETTERS.forEach((item) => {
+    const done = explored.has(item.l);
+    const tile = h('button', {
+      class: 'letter-tile' + (done ? ' is-done' : ''),
+      type: 'button',
+      dataset: { letter: item.l },
+      'aria-label': `Letter ${item.l}. ${item.word}. Opens Letter Breaker.`,
+      style: { '--lc': item.color },
+      onclick: () => {
+        sfx('click');
+        markExplored(item.l);
+        openGame('breaker', { letter: item });
+      },
+    },
+      h('span', { class: 'lt-char' }, item.l),
+      h('span', { class: 'lt-cue', 'aria-hidden': 'true' }, item.cue),
+      h('span', { class: 'lt-sound' }, `/${item.sound}/`),
+      done ? h('span', { class: 'lt-done', 'aria-hidden': 'true' }, '✓') : null
+    );
+    letterGrid.append(tile);
+  });
+  updateLabProgress();
+}
+
+if (labReset) {
+  labReset.addEventListener('click', () => {
+    explored.clear();
+    store.set(STORE_KEY, []);
+    renderLetters();
+    sfx('click');
+  });
+}
+
+renderLetters();
+
+// Expose for quick testing in the console.
+window.__senseable = { openGame, closeGame };
