@@ -45,6 +45,14 @@ CREATE TABLE IF NOT EXISTS lessons (
   section TEXT                                  -- old course section (e.g. "Lesson 1 - Alphabet")
 );
 
+CREATE TABLE IF NOT EXISTS password_resets (
+  token_hash TEXT PRIMARY KEY,                  -- SHA-256 hex of the token in the email link
+  member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_sessions_member ON sessions(member_id);
+CREATE INDEX IF NOT EXISTS idx_password_resets_member ON password_resets(member_id);
 CREATE INDEX IF NOT EXISTS idx_members_legacy_login ON members(legacy_login COLLATE NOCASE);
 CREATE INDEX IF NOT EXISTS idx_members_stripe_sub ON members(stripe_subscription_id);

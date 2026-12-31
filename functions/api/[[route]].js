@@ -4,6 +4,7 @@ import { json, err, getCookie, sessionCookie, clearSessionCookie, SESSION_COOKIE
 import { hashPassword, verifyPassword } from '../_lib/auth.js';
 import { phpassVerify } from '../_lib/phpass.js';
 import { billingConfig, stripePost, verifyStripeSignature } from '../_lib/billing.js';
+import { emailConfig, sendEmail } from '../_lib/email.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMPTY_PROGRESS = { letters: [], lessons: [], games: {} };
@@ -230,6 +231,92 @@ async function members(context) {
   return json({ count: countRow ? countRow.n : list.length, members: list });
 }
 
+// ---------- Password reset by email ----------
+
+const RESET_MINUTES = 30;
+const MSG_RESET_SENT = 'If that email has a SenseAble account, a reset link is on its way. Check your inbox and spam folder.';
+
+async function forgot(context) {
+  const { request, env } = context;
+  const cfg = emailConfig(env);
+  if (!cfg.enabled) {
+    return err(503, 'Password reset by email is not ready yet. Email info@senseable.com and we will reset it for you.');
+  }
+  const body = await readJson(request);
+  const email = String((body && body.email) || '').trim().toLowerCase();
+  if (email.length > 254 || !EMAIL_RE.test(email)) return err(400, 'Please enter a valid email address.');
+  const row = await env.DB.prepare('SELECT id, email, name FROM members WHERE email = ? COLLATE NOCASE').bind(email).first();
+  // Same answer for every email address, so nobody can check who has an account.
+  if (!row) return json({ ok: true, message: MSG_RESET_SENT });
+
+  const token = randomToken();
+  const tokenHash = await sha256Hex(token);
+  const now = new Date();
+  const expires = new Date(now.getTime() + RESET_MINUTES * 60000);
+  await env.DB.prepare('DELETE FROM password_resets WHERE member_id = ? OR expires_at <= ?')
+    .bind(row.id, now.toISOString()).run();
+  await env.DB.prepare('INSERT INTO password_resets (token_hash, member_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
+    .bind(tokenHash, row.id, now.toISOString(), expires.toISOString()).run();
+
+  const link = `${cfg.site}/member?reset=${encodeURIComponent(token)}`;
+  const first = (row.name || 'there').trim().split(/\s+/)[0] || 'there';
+  const text = [
+    `Hi ${first},`,
+    '',
+    'Someone asked to reset the password for your SenseAble Phonics account.',
+    '',
+    'Open this link to make a new password:',
+    link,
+    '',
+    `The link works for ${RESET_MINUTES} minutes and only once.`,
+    'If you did not ask for this, you can ignore this email. Your password will not change.',
+    '',
+    'SenseAble Phonics',
+    'https://senseable.com',
+  ].join('\n');
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#1F2A57;max-width:520px">
+<p>Hi ${first.replace(/[<>&]/g, '')},</p>
+<p>Someone asked to reset the password for your <b>SenseAble Phonics</b> account.</p>
+<p><a href="${link}" style="display:inline-block;background:#FF6B4A;color:#ffffff;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:999px">Make a new password</a></p>
+<p>Or copy this link into your browser:<br><a href="${link}">${link}</a></p>
+<p>The link works for ${RESET_MINUTES} minutes and only once. If you did not ask for this, you can ignore this email. Your password will not change.</p>
+<p>SenseAble Phonics<br><a href="https://senseable.com">senseable.com</a></p>
+</div>`;
+
+  const sent = await sendEmail(env, { to: row.email, subject: 'Make a new SenseAble password', text, html });
+  if (!sent.ok) return err(502, 'We could not send the email just now. Please try again in a minute, or email info@senseable.com.');
+  return json({ ok: true, message: MSG_RESET_SENT });
+}
+
+async function reset(context) {
+  const { request, env } = context;
+  const body = await readJson(request);
+  if (!body) return err(400, 'Bad request body.');
+  const token = typeof body.token === 'string' ? body.token : '';
+  const password = typeof body.password === 'string' ? body.password : '';
+  if (!token) return err(400, 'This reset link is not complete. Please ask for a new one.');
+  if (password.length < 8) return err(400, 'Your password needs at least 8 characters.');
+  if (password.length > 200) return err(400, 'That password is too long.');
+
+  const tokenHash = await sha256Hex(token);
+  const row = await env.DB.prepare(
+    'SELECT r.expires_at AS _expires_at, m.* FROM password_resets r JOIN members m ON m.id = r.member_id WHERE r.token_hash = ?'
+  ).bind(tokenHash).first();
+  if (!row) return err(400, 'This reset link is old or already used. Please ask for a new one.');
+  if (!(row._expires_at > new Date().toISOString())) {
+    await env.DB.prepare('DELETE FROM password_resets WHERE token_hash = ?').bind(tokenHash).run();
+    return err(400, 'This reset link is old or already used. Please ask for a new one.');
+  }
+
+  const hash = await hashPassword(password);
+  await env.DB.prepare("UPDATE members SET pass_hash = ?, hash_scheme = 'pbkdf2' WHERE id = ?").bind(hash, row.id).run();
+  await env.DB.prepare('DELETE FROM password_resets WHERE member_id = ?').bind(row.id).run();
+  // Sign out every old session, then sign this one in.
+  await env.DB.prepare('DELETE FROM sessions WHERE member_id = ?').bind(row.id).run();
+  const token2 = await createSession(env, row.id);
+  return json({ user: publicUser(row, false) }, 200, { 'Set-Cookie': sessionCookie(token2) });
+}
+
 // ---------- Billing + waitlist ----------
 
 const WAITLIST_PLANS = new Set(['monthly', 'annual', 'either']);
@@ -356,6 +443,8 @@ const ROUTES = {
   'POST waitlist': waitlist,
   'POST checkout': checkout,
   'POST stripe-webhook': stripeWebhook,
+  'POST forgot': forgot,
+  'POST reset': reset,
 };
 
 export async function onRequest(context) {

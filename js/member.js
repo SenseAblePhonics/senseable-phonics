@@ -70,15 +70,17 @@ function showAuth(tab) {
   authView.hidden = false;
   authError.classList.remove('show');
   authOk.classList.remove('show');
-  setTab(tab === 'signup' ? 'signup' : 'signin');
+  setTab(tab || 'signin');
 }
 
 function setTab(tab) {
-  const signup = tab === 'signup';
-  $('#tabSignin').setAttribute('aria-selected', String(!signup));
-  $('#tabSignup').setAttribute('aria-selected', String(signup));
-  $('#signinForm').hidden = signup;
-  $('#signupForm').hidden = !signup;
+  const panel = ['signin', 'signup', 'forgot', 'reset'].includes(tab) ? tab : 'signin';
+  $('#tabSignin').setAttribute('aria-selected', String(panel === 'signin'));
+  $('#tabSignup').setAttribute('aria-selected', String(panel === 'signup'));
+  $('#signinForm').hidden = panel !== 'signin';
+  $('#signupForm').hidden = panel !== 'signup';
+  $('#forgotForm').hidden = panel !== 'forgot';
+  $('#resetForm').hidden = panel !== 'reset';
   authError.classList.remove('show');
   authOk.classList.remove('show');
 }
@@ -572,6 +574,42 @@ async function signOut() {
 // ---------- auth form handlers ----------
 $('#tabSignin').addEventListener('click', () => setTab('signin'));
 $('#tabSignup').addEventListener('click', () => setTab('signup'));
+$('#forgotLink').addEventListener('click', () => setTab('forgot'));
+$('#backToSignin').addEventListener('click', () => setTab('signin'));
+$('#askNewLink').addEventListener('click', () => setTab('forgot'));
+
+$('#forgotForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#fpSubmit');
+  const email = $('#fpEmail').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError('Please enter a valid email address.');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  const res = await api('forgot', { method: 'POST', body: { email } });
+  btn.disabled = false; btn.textContent = 'Send reset link';
+  if (!res.ok) return showError(res.data.error || 'Could not send the email. Please try again.');
+  authError.classList.remove('show');
+  authOk.textContent = res.data.message || 'Check your email for the reset link.';
+  authOk.classList.add('show');
+});
+
+$('#resetForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#rsSubmit');
+  const p1 = $('#rsPass').value;
+  const p2 = $('#rsPass2').value;
+  if (p1.length < 8) return showError('Your password needs at least 8 characters.');
+  if (p1 !== p2) return showError('The two passwords are not the same. Please type them again.');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  const res = await api('reset', { method: 'POST', body: { token: resetToken, password: p1 } });
+  btn.disabled = false; btn.textContent = 'Save my new password';
+  if (!res.ok) return showError(res.data.error || 'Could not save the new password. Please ask for a new link.');
+  state.user = res.data.user;
+  history.replaceState(null, '', '/member');
+  $('#rsPass').value = ''; $('#rsPass2').value = '';
+  const me = await api('me');
+  state.progress = { letters: [], lessons: [], games: {}, ...(me.data.progress || {}) };
+  await enterApp();
+});
 
 $('#signinForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -619,4 +657,6 @@ window.addEventListener('hashchange', () => {
 });
 
 // ---------- boot ----------
-refreshFromServer();
+const resetToken = new URLSearchParams(location.search).get('reset') || '';
+if (resetToken) showAuth('reset');
+else refreshFromServer();

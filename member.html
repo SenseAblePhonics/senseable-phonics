@@ -64,7 +64,32 @@
               <input id="siPass" name="password" type="password" autocomplete="current-password" required />
             </div>
             <button class="btn btn--coral btn--block" type="submit" id="siSubmit">Sign in</button>
-            <p class="auth-help">Forgot your password? Email <a href="mailto:info@senseable.com">info@senseable.com</a> from the address on your account (or tell us your old username) on our <a href="/contact">contact page</a> and we will reset it for you.</p>
+            <p class="auth-help">Forgot your password? <button type="button" class="link-btn" id="forgotLink">Reset it by email</button></p>
+          </form>
+
+          <form id="forgotForm" hidden novalidate>
+            <div class="auth-note">Type the email on your account. We will send you a link to make a new password. Old SenseAble member? Use the email on your old account.</div>
+            <div class="field">
+              <label for="fpEmail">Email</label>
+              <input id="fpEmail" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required />
+            </div>
+            <button class="btn btn--coral btn--block" type="submit" id="fpSubmit">Send reset link</button>
+            <p class="auth-help"><button type="button" class="link-btn" id="backToSignin">Back to sign in</button> · No email? Write to <a href="mailto:info@senseable.com">info@senseable.com</a> and we will help.</p>
+          </form>
+
+          <form id="resetForm" hidden novalidate>
+            <div class="auth-note">Pick a new password for your account. Then you are signed in.</div>
+            <div class="field">
+              <label for="rsPass">New password</label>
+              <input id="rsPass" name="password" type="password" autocomplete="new-password" minlength="8" required />
+              <span class="hint">At least 8 characters.</span>
+            </div>
+            <div class="field">
+              <label for="rsPass2">Type the new password again</label>
+              <input id="rsPass2" name="password2" type="password" autocomplete="new-password" minlength="8" required />
+            </div>
+            <button class="btn btn--coral btn--block" type="submit" id="rsSubmit">Save my new password</button>
+            <p class="auth-help">Link did not work? <button type="button" class="link-btn" id="askNewLink">Ask for a new link</button></p>
           </form>
 
           <form id="signupForm" hidden novalidate>

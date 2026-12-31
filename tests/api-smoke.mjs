@@ -94,5 +94,15 @@ check('checkout without sign-in 401 or 503', coNoAuth.status === 401 || coNoAuth
 const badHook = await fetch(BASE + '/api/stripe-webhook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"type":"x"}' });
 check('webhook without signature 400 or 503', badHook.status === 400 || badHook.status === 503, badHook.status);
 
+// Password reset (without email keys, forgot returns a clear 503; reset rejects a bad token)
+const forgotBad = await call('POST', '/api/forgot', { email: 'not-an-email' });
+check('forgot bad email 400 or 503', forgotBad.status === 400 || forgotBad.status === 503, forgotBad);
+const forgotReq = await call('POST', '/api/forgot', { email });
+check('forgot 503 or 200', forgotReq.status === 503 || forgotReq.status === 200, forgotReq);
+const resetBad = await call('POST', '/api/reset', { token: 'nope', password: 'NewPassword-123' });
+check('reset bad token 400', resetBad.status === 400, resetBad);
+const resetShort = await call('POST', '/api/reset', { token: 'nope', password: 'short' });
+check('reset short password 400', resetShort.status === 400, resetShort);
+
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll checks passed.');
 process.exit(failures ? 1 : 0);
