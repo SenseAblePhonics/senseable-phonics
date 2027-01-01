@@ -13,12 +13,13 @@ function check(name, cond, extra) {
   else { failures++; console.log(`FAIL ${name}`, extra !== undefined ? JSON.stringify(extra) : ''); }
 }
 
-async function call(method, path, body) {
+async function call(method, path, body, extraHeaders) {
   const res = await fetch(BASE + path, {
     method,
     headers: {
       ...(body ? { 'Content-Type': 'application/json' } : {}),
       ...(cookie ? { Cookie: cookie } : {}),
+      ...(extraHeaders || {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -103,6 +104,15 @@ const resetBad = await call('POST', '/api/reset', { token: 'nope', password: 'Ne
 check('reset bad token 400', resetBad.status === 400, resetBad);
 const resetShort = await call('POST', '/api/reset', { token: 'nope', password: 'short' });
 check('reset short password 400', resetShort.status === 400, resetShort);
+
+// Public form rate limit (only counts when the caller sends a client IP, as Cloudflare does live)
+const ipHdr = { 'CF-Connecting-IP': '203.0.113.7' };
+let limited = 0;
+for (let i = 0; i < 7; i++) {
+  const r = await call('POST', '/api/forgot', { email: 'nobody@example.com' }, ipHdr);
+  if (r.status === 429) limited++;
+}
+check('forgot rate limit gives 429', limited >= 1, limited);
 
 // ---------- Student, parent and teacher roles ----------
 const stamp = Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);

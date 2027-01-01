@@ -158,6 +158,29 @@ function background(context, promise) {
   return p;
 }
 
+const MSG_TOO_MANY = 'Too many tries from this connection. Please wait a few minutes and try again.';
+
+// Simple per-IP limit for public forms. Live requests always carry CF-Connecting-IP.
+// Returns true when this connection must wait.
+async function overLimit(context, bucket, max, windowMin) {
+  const ip = context.request.headers.get('CF-Connecting-IP');
+  if (!ip) return false;
+  const key = `rl:${bucket}:${ip}`;
+  const now = Date.now();
+  const row = await context.env.DB.prepare('SELECT count, first_at, locked_until FROM login_attempts WHERE login_key = ?').bind(key).first();
+  if (row && row.locked_until && Date.parse(row.locked_until) > now) return true;
+  const windowStart = new Date(now - windowMin * 60000).toISOString();
+  const fresh = !row || row.first_at < windowStart;
+  const count = fresh ? 1 : (Number(row.count) || 0) + 1;
+  const firstAt = fresh ? new Date(now).toISOString() : row.first_at;
+  const lockedUntil = count > max ? new Date(now + windowMin * 60000).toISOString() : null;
+  await context.env.DB.prepare(
+    `INSERT INTO login_attempts (login_key, count, first_at, locked_until) VALUES (?, ?, ?, ?)
+     ON CONFLICT(login_key) DO UPDATE SET count = excluded.count, first_at = excluded.first_at, locked_until = excluded.locked_until`
+  ).bind(key, count, firstAt, lockedUntil).run();
+  return lockedUntil !== null;
+}
+
 async function readJson(request) {
   try {
     const data = await request.json();
@@ -239,6 +262,7 @@ function sanitizeProgress(input) {
 
 async function signup(context) {
   const { request, env } = context;
+  if (await overLimit(context, 'signup', 10, 60)) return err(429, MSG_TOO_MANY);
   const body = await readJson(request);
   if (!body) return err(400, 'Bad request body.');
   const name = String(body.name ?? '').trim();
@@ -399,6 +423,7 @@ const MSG_RESET_SENT = 'If that email has a SenseAble account, a reset link is o
 
 async function forgot(context) {
   const { request, env } = context;
+  if (await overLimit(context, 'forgot', 5, 15)) return err(429, MSG_TOO_MANY);
   const cfg = emailConfig(env);
   if (!cfg.enabled) {
     return err(503, 'Password reset by email is not ready yet. Email info@senseable.com and we will reset it for you.');
@@ -451,6 +476,7 @@ async function forgot(context) {
 
 async function reset(context) {
   const { request, env } = context;
+  if (await overLimit(context, 'reset', 10, 15)) return err(429, MSG_TOO_MANY);
   const body = await readJson(request);
   if (!body) return err(400, 'Bad request body.');
   const token = typeof body.token === 'string' ? body.token : '';
@@ -626,6 +652,7 @@ async function inviteParent(context) {
   const { row: adult, error } = await getAdult(context);
   if (error) return error;
   if (!isTeacherRole(adult)) return err(403, 'Only teachers can invite parents. Ask your child’s teacher to share progress.');
+  if (await overLimit(context, 'invite', 30, 60)) return err(429, MSG_TOO_MANY);
   const body = await readJson(request);
   if (!body) return err(400, 'Bad request body.');
   const studentId = Number(body.studentId);
@@ -706,6 +733,7 @@ async function emailReport(context) {
   const { request, env } = context;
   const { row: adult, error } = await getAdult(context);
   if (error) return error;
+  if (await overLimit(context, 'report', 10, 60)) return err(429, MSG_TOO_MANY);
   const body = await readJson(request);
   const cfg = emailConfig(env);
   if (!cfg.enabled) return err(503, 'Email sending is not ready yet. Email info@senseable.com and we will send your report.');
@@ -772,6 +800,7 @@ async function billing(context) {
 
 async function waitlist(context) {
   const { request, env } = context;
+  if (await overLimit(context, 'waitlist', 15, 60)) return err(429, MSG_TOO_MANY);
   const body = await readJson(request);
   if (!body) return err(400, 'Bad request body.');
   const name = String(body.name ?? '').trim();
