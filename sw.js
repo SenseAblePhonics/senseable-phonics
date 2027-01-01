@@ -1,5 +1,8 @@
 // SenseAble Phonics service worker — keeps the games and pages working offline.
-// Pages use network-first; scripts, styles, fonts, images and the 3D library are cache-first.
+// Pages, scripts and styles use network-first, so a new deploy reaches returning
+// users on their next online load. Fonts, images and the 3D library are served
+// from the cache and refreshed in the background (stale-while-revalidate).
+// VERSION is stamped at build time by scripts/stage.sh.
 const VERSION = 'v1';
 const CACHE = 'senseable-' + VERSION;
 const OFFLINE_URL = '/offline.html';
@@ -74,36 +77,59 @@ self.addEventListener('fetch', (event) => {
   if (!sameSite && !cdn) return;
   if (req.headers.has('range')) return;
 
-  if (req.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const res = await fetch(req);
-        if (res && res.ok && sameSite) {
-          const cache = await caches.open(CACHE);
-          cache.put(req, res.clone());
-        }
-        return res;
-      } catch (err) {
+  // Network-first: try the server, save a copy, and use the cache only offline.
+  const networkFirst = async (fallbackToOfflinePage) => {
+    try {
+      // no-cache asks the server to confirm the file is still current (ETag), so
+      // a new deploy is picked up even if the browser holds an old copy.
+      const res = await fetch(req, { cache: 'no-cache' });
+      if (res && res.ok && sameSite) {
         const cache = await caches.open(CACHE);
-        const saved = await cache.match(req, { ignoreSearch: true });
-        if (saved) return saved;
-        const offline = await cache.match(OFFLINE_URL);
-        return offline || Response.error();
+        cache.put(req, res.clone());
       }
-    })());
+      return res;
+    } catch (err) {
+      const cache = await caches.open(CACHE);
+      const saved = await cache.match(req, { ignoreSearch: fallbackToOfflinePage });
+      if (saved) return saved;
+      if (!fallbackToOfflinePage) return Response.error();
+      const offline = await cache.match(OFFLINE_URL);
+      return offline || Response.error();
+    }
+  };
+
+  if (req.mode === 'navigate') {
+    event.respondWith(networkFirst(true));
     return;
   }
 
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    const hit = await cache.match(req);
-    if (hit) return hit;
+  const p = url.pathname;
+  const freshCode = sameSite && (p.startsWith('/js/') || p.startsWith('/css/'));
+  if (freshCode) {
+    event.respondWith(networkFirst(false));
+    return;
+  }
+
+  // Everything else: serve the cached copy at once, then refresh it in the background.
+  // waitUntil is called right away (not after an await) so the browser keeps the
+  // worker alive until the fresh copy is saved.
+  const cacheReady = caches.open(CACHE);
+  const refresh = cacheReady.then(async (cache) => {
     try {
       const res = await fetch(req);
-      if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+      if (res && (res.ok || res.type === 'opaque')) {
+        await cache.put(req, res.clone());
+      }
       return res;
     } catch (err) {
-      return Response.error();
+      return null;
     }
+  });
+  event.waitUntil(refresh);
+  event.respondWith((async () => {
+    const cache = await cacheReady;
+    const hit = await cache.match(req);
+    if (hit) return hit;
+    return (await refresh) || Response.error();
   })());
 });
