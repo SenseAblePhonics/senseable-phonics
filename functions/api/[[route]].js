@@ -17,6 +17,7 @@ const STUDENT_EMAIL_DOMAIN = 'students.senseable.local';
 const LOGIN_MAX_TRIES = 8;
 const LOGIN_WINDOW_MIN = 15;
 const LOGIN_LOCK_MIN = 15;
+const LOGIN_KEEP_MS = 24 * 60 * 60 * 1000;
 const MAX_CLASS = 60;
 const MAX_CHILDREN = 8;
 const PROGRAM_NAMES = { basic: 'Basic Program', mid: 'Mid-Level Program', advanced: 'Advanced Program' };
@@ -187,13 +188,22 @@ function background(context, promise) {
 
 const MSG_TOO_MANY = 'Too many tries from this connection. Please wait a few minutes and try again.';
 
+// Delete old sign-in and form-limit rows. Records are kept for at most one day.
+async function pruneLoginAttempts(env, nowMs = Date.now()) {
+  await env.DB.prepare('DELETE FROM login_attempts WHERE first_at < ?')
+    .bind(new Date(nowMs - LOGIN_KEEP_MS).toISOString()).run();
+}
+
 // Simple per-IP limit for public forms. Live requests always carry CF-Connecting-IP.
 // Returns true when this connection must wait.
 async function overLimit(context, bucket, max, windowMin) {
   const ip = context.request.headers.get('CF-Connecting-IP');
   if (!ip) return false;
-  const key = `rl:${bucket}:${ip}`;
   const now = Date.now();
+  await pruneLoginAttempts(context.env, now);
+  // Store a short one-way key, not the raw IP address.
+  const ipKey = (await sha256Hex(ip)).slice(0, 24);
+  const key = `rl:${bucket}:${ipKey}`;
   const row = await context.env.DB.prepare('SELECT count, first_at, locked_until FROM login_attempts WHERE login_key = ?').bind(key).first();
   if (row && row.locked_until && Date.parse(row.locked_until) > now) return true;
   const windowStart = new Date(now - windowMin * 60000).toISOString();
@@ -331,6 +341,7 @@ async function login(context) {
   // Slow down guessing of passwords and short student codes.
   const loginKey = identifier.toLowerCase();
   const nowMs = Date.now();
+  await pruneLoginAttempts(env, nowMs);
   const attempt = await env.DB.prepare('SELECT * FROM login_attempts WHERE login_key = ?').bind(loginKey).first();
   if (attempt && attempt.locked_until && Date.parse(attempt.locked_until) > nowMs) {
     const mins = Math.max(1, Math.ceil((Date.parse(attempt.locked_until) - nowMs) / 60000));
@@ -366,7 +377,8 @@ async function login(context) {
   }
   if (!ok) return failLogin();
 
-  await env.DB.prepare('DELETE FROM login_attempts WHERE login_key = ?').bind(loginKey).run();
+  const clearKeys = [...new Set([loginKey, row.email, row.username, row.legacy_login].filter(Boolean).map((k) => String(k).toLowerCase()))];
+  await env.DB.batch(clearKeys.map((k) => env.DB.prepare('DELETE FROM login_attempts WHERE login_key = ?').bind(k)));
 
   // Freeze the "legacy" flag before the hash upgrade below.
   const user = publicUser(row, scheme === 'phpass');
@@ -646,7 +658,7 @@ async function updateStudent(context) {
 
 // Deletes members and every row linked to them, in one D1 batch.
 // keys = emails, usernames or legacy logins to clear from sign-in attempts.
-// emails = adult emails to clear from the waitlist.
+// emails = adult emails to clear from the waitlist and pending parent invites.
 async function purgeMembers(env, ids, { keys = [], emails = [] } = {}) {
   const list = [...new Set((ids || []).map(Number).filter((n) => Number.isInteger(n) && n > 0))];
   const stmts = [];
@@ -662,6 +674,7 @@ async function purgeMembers(env, ids, { keys = [], emails = [] } = {}) {
     stmts.push(env.DB.prepare('DELETE FROM login_attempts WHERE login_key = ?').bind(key));
   }
   for (const email of new Set((emails || []).map((e) => String(e || '').trim()).filter(Boolean))) {
+    stmts.push(env.DB.prepare('DELETE FROM invites WHERE email = ? COLLATE NOCASE').bind(email));
     stmts.push(env.DB.prepare('DELETE FROM waitlist WHERE email = ? COLLATE NOCASE').bind(email));
   }
   if (stmts.length) await env.DB.batch(stmts);
@@ -1035,8 +1048,17 @@ async function deleteAccount(context) {
   if (!row) return err(401, 'Please sign in.');
   if (row.role === 'student') return err(403, 'Student logins are removed by a parent or teacher. Ask them to remove it in My children or My class.');
   if (row.role === 'admin') return err(400, 'Admin accounts cannot be deleted here. Please email info@senseable.com.');
+  if (await overLimit(context, 'delete', 10, 15)) return err(429, MSG_TOO_MANY);
   const body = await readJson(request);
   if (!body || body.confirm !== true) return err(400, 'Please confirm that you want to delete your account.');
+  const password = typeof body.password === 'string' ? body.password : '';
+  if (!password) return err(400, 'Please type your password to confirm.');
+  if (password.length > 200) return err(400, 'That password is too long.');
+  let passOk = false;
+  if (row.hash_scheme === 'phpass') passOk = phpassVerify(password, row.pass_hash || '');
+  else if (row.hash_scheme === 'pbkdf2') passOk = await verifyPassword(password, row.pass_hash || '');
+  else return err(400, 'Please email info@senseable.com and we will delete this old account for you.');
+  if (!passOk) return err(403, 'That password is not right.');
 
   if (row.stripe_subscription_id) {
     const secret = env.STRIPE_SECRET_KEY || '';
@@ -1056,7 +1078,7 @@ async function deleteAccount(context) {
   const kids = await env.DB.prepare('SELECT id, email, username, legacy_login FROM members WHERE added_by = ? AND id != ?').bind(row.id, row.id).all();
   const kidRows = kids.results || [];
   const ids = [row.id, ...kidRows.map((k) => Number(k.id))];
-  const keys = [row.username, row.legacy_login, ...kidRows.flatMap((k) => [k.username, k.legacy_login])];
+  const keys = [row.email, row.username, row.legacy_login, ...kidRows.flatMap((k) => [k.email, k.username, k.legacy_login])];
   const emails = [row.email];
   await purgeMembers(env, ids, { keys, emails });
   return json({ ok: true }, 200, { 'Set-Cookie': clearSessionCookie() });

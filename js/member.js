@@ -1009,8 +1009,8 @@ function viewAccount() {
   const noteText = role === 'student'
     ? 'Your teacher or parent looks after your account. Ask them if you need a new secret code. To remove this login, ask your parent or teacher; they can delete it in My children or My class.'
     : role === 'teacher'
-      ? 'Teacher accounts are free during our launch. Need a whole-school plan or more students? Email info@senseable.com and we will help you set up. To change your plan or details, use the contact page.'
-      : 'To change or cancel your plan, or to update your payment details, email us at info@senseable.com or use the contact page. We will take care of it.';
+      ? 'Teacher accounts are free during our launch. Need a whole-school plan or more students? Email info@senseable.com and we will help you set up. To update your name or email, use the contact page.'
+      : 'Use Manage or cancel my plan to change or cancel a paid plan, or email info@senseable.com. To update your name or email, use the contact page.';
   const notes = h('div', { class: 'mb-card' },
     h('h2', null, role === 'student' ? 'Need help?' : 'Plans, billing and help'),
     h('p', { class: 'mb-sub' }, role === 'student' ? 'A grown-up can help you.' : 'How to change your plan or get help.'),
@@ -1043,18 +1043,24 @@ function viewAccount() {
   // Delete my account (adults only; children ask a parent or teacher).
   let danger = null;
   if (role !== 'student' && u.role !== 'admin') {
+    const errLine = h('p', { class: 'mb-danger-err', role: 'alert', hidden: true });
+    const passIn = h('input', { id: 'deletePassword', type: 'password', autocomplete: 'current-password', maxlength: '200', required: true });
+    const showDeleteErr = (msg) => { errLine.textContent = msg; errLine.hidden = false; passIn.focus(); };
     const deleteBtn = h('button', {
       class: 'btn btn--danger btn--sm', type: 'button', id: 'deleteAccountBtn',
-      onclick: () => { deleteBtn.hidden = true; confirmBox.hidden = false; errLine.hidden = true; },
+      onclick: () => { deleteBtn.hidden = true; confirmBox.hidden = false; errLine.hidden = true; passIn.value = ''; setTimeout(() => passIn.focus(), 40); },
     }, 'Delete my account');
-    const errLine = h('p', { class: 'mb-danger-err', role: 'alert', hidden: true });
     const confirmBox = h('div', { class: 'mb-danger-confirm', hidden: true },
       h('p', null, h('b', null, 'Are you sure? This cannot be undone.')),
       h('p', null, role === 'teacher'
         ? 'This deletes your teacher account, your play data and every student login you made.'
         : 'This deletes your parent account, your play data and every child login you made.'),
       (u.planStatus === 'active' || u.billing) ? h('p', null, 'Your paid plan is cancelled first, so you are not billed again.') : null,
-      h('p', null, 'Printable packs you bought stay on this device. Saved comfort settings on this device are cleared.'),
+      h('p', null, 'Printable packs you bought stay on this device. Saved comfort settings and progress on this device are cleared.'),
+      h('div', { class: 'field' },
+        h('label', { for: 'deletePassword' }, 'Type your password to confirm'),
+        passIn
+      ),
       errLine,
       h('div', { class: 'mb-actions' },
         h('button', {
@@ -1062,17 +1068,24 @@ function viewAccount() {
           onclick: async (e) => {
             const b = e.currentTarget;
             if (b.disabled) return;
+            if (!passIn.value) return showDeleteErr('Type your password to confirm.');
             b.disabled = true;
             b.textContent = 'Deleting…';
             errLine.hidden = true;
-            const res = await api('account', { method: 'DELETE', body: { confirm: true } });
+            let res;
+            try {
+              res = await api('account', { method: 'DELETE', body: { confirm: true, password: passIn.value } });
+            } catch (err) {
+              res = { ok: false, data: { error: 'Could not reach the server. Check your connection and try again.' } };
+            }
             if (!res.ok) {
               b.disabled = false;
               b.textContent = 'Yes, delete everything';
-              errLine.textContent = res.data.error || 'We could not delete the account. Please try again, or email info@senseable.com.';
-              errLine.hidden = false;
+              passIn.value = '';
+              showDeleteErr(res.data.error || 'We could not delete the account. Please try again, or email info@senseable.com.');
               return;
             }
+            passIn.value = '';
             try {
               // Clear saved settings on this device, but keep packs the family paid for.
               Object.keys(localStorage).filter((k) => k.startsWith('sa_') && k !== 'sa_packs_v1').forEach((k) => localStorage.removeItem(k));
@@ -1086,16 +1099,19 @@ function viewAccount() {
         }, 'Yes, delete everything'),
         h('button', {
           class: 'btn btn--white btn--sm', type: 'button',
-          onclick: () => { confirmBox.hidden = true; deleteBtn.hidden = false; errLine.hidden = true; },
+          onclick: () => { confirmBox.hidden = true; deleteBtn.hidden = false; errLine.hidden = true; passIn.value = ''; setTimeout(() => deleteBtn.focus(), 40); },
         }, 'No, keep my account')
       )
     );
+    passIn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); confirmBox.querySelector('#confirmDeleteBtn')?.click(); }
+    });
     danger = h('div', { class: 'mb-card mb-danger-zone' },
       h('h2', null, 'Delete my account'),
       h('p', { class: 'mb-sub' }, role === 'teacher'
         ? 'Delete your account, your data and the student logins you made.'
         : 'Delete your account, your data and the child logins you made.'),
-      h('p', null, 'This removes your name, email, password, play data and the child logins you made. This happens at once and you cannot get them back. Read the ', h('a', { href: '/privacy#children', style: 'color:var(--sky-deep)' }, 'child privacy section'), ' first.'),
+      h('p', null, 'This removes your name, email, password, play data and every child login you made. If another parent or teacher follows one of those children, their link is removed too. This happens at once and you cannot get it back. Read ', h('a', { href: '/privacy#delete-account', style: 'color:var(--sky-deep)' }, 'how deletion works'), ' and the ', h('a', { href: '/privacy#children', style: 'color:var(--sky-deep)' }, 'child privacy section'), ' first.'),
       deleteBtn,
       confirmBox
     );
@@ -1264,9 +1280,9 @@ function inviteParentForm(student) {
   );
 }
 
-async function removeStudentConfirm(student) {
-  const name = student.name || 'this student';
-  if (!window.confirm(`Remove ${name} from your list? If no other parent or teacher is still linked, ${name}'s login is deleted too.`)) return;
+async function removeStudentConfirm(student, isTeacher) {
+  const name = student.name || (isTeacher ? 'this student' : 'this child');
+  if (!window.confirm(`Remove ${name} from your list? If no other parent or teacher is linked, this deletes ${name}'s login, name and play data at once. You cannot undo this.`)) return;
   try {
     const res = await fetch('/api/students', {
       method: 'DELETE',
@@ -1335,7 +1351,7 @@ function studentCard(student, mode) {
       st.letters >= 26 ? h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => printNodes([certificateNode(student.name || 'Reader', longDate())]) }, '🏆 Print certificate') : null,
       h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => { state.editId = editing ? null : student.id; state.inviteOpenId = null; renderView(); } }, editing ? 'Close edit' : '✏️ Edit'),
       isTeacher ? h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => { state.inviteOpenId = inviteOpen ? null : student.id; state.editId = null; renderView(); } }, inviteOpen ? 'Close invite' : '💌 Invite parent') : null,
-      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => removeStudentConfirm(student) }, '🗑️ Remove')
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => removeStudentConfirm(student, isTeacher) }, `🗑️ Remove ${isTeacher ? 'student' : 'child'}`)
     ),
     editing ? editStudentForm(student) : null,
     inviteOpen ? inviteParentForm(student) : null

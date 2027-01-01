@@ -665,6 +665,15 @@ p { margin: 0; }
 .prose b, .prose strong { color: var(--ink); }
 .prose .note { background: #FFF7E6; border-radius: 18px; padding: 16px 20px; font-weight: 700; font-size: .98rem; line-height: 1.6; }
 .prose .small { font-size: .88rem; color: var(--ink-soft); }
+.policy-summary { background: #F4FAFF; border: 3px solid #D9ECFC; border-radius: 22px; padding: 20px 22px; display: grid; gap: 10px; }
+.policy-summary h2 { margin-top: 0; font-size: 1.4rem; }
+.policy-summary ul { margin: 0; }
+.policy-jump { font-size: .95rem; font-weight: 800; line-height: 1.8; }
+.policy-jump a { white-space: nowrap; }
+.policy-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .prose [id] { scroll-margin-top: 128px; }
+}
 .faq-list { max-width: 54em; display: grid; gap: 12px; }
 .faq-list details { background: #F7FAFF; border-radius: 20px; padding: 0 22px; }
 .faq-list details[open] { background: #EEF6FF; }

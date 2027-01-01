@@ -4,6 +4,7 @@
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:8799').replace(/\/$/, '');
 const email = `smoke-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+const runIp = '198.51.100.' + (1 + Math.floor(Math.random() * 250));
 const password = 'SmokeTest-1234';
 let cookie = '';
 let failures = 0;
@@ -17,6 +18,7 @@ async function call(method, path, body, extraHeaders) {
   const res = await fetch(BASE + path, {
     method,
     headers: {
+      'CF-Connecting-IP': runIp,
       ...(body ? { 'Content-Type': 'application/json' } : {}),
       ...(cookie ? { Cookie: cookie } : {}),
       ...(extraHeaders || {}),
@@ -239,6 +241,58 @@ if (tok2) {
   check('teacher removes own student', rmTeacher.status === 200 && rmTeacher.data.deleted === true, rmTeacher);
   await call('POST', '/api/logout');
 }
+
+// ---------- Deleting an adult account and its data ----------
+// Uses the throw-away accounts made above, so no extra signups are needed.
+const kidSelfDelLogin = await call('POST', '/api/login', { email: studentUser, password: '9152' });
+check('delete flow: child logs in before self-delete check', kidSelfDelLogin.status === 200, kidSelfDelLogin);
+const kidSelfDel = await call('DELETE', '/api/account', { confirm: true, password: '9152' });
+check('delete flow: child cannot delete own account 403', kidSelfDel.status === 403, kidSelfDel);
+const kidMe = await call('GET', '/api/me');
+check('delete flow: child session stays after blocked delete', kidMe.status === 200 && kidMe.data.user.role === 'student', kidMe);
+await call('POST', '/api/logout');
+
+const parentDelLogin = await call('POST', '/api/login', { email: otherParentEmail, password });
+check('delete flow: parent logs in 200', parentDelLogin.status === 200, parentDelLogin);
+const parentDelWrong = await call('DELETE', '/api/account', { confirm: true, password: 'WrongPass-999' });
+check('delete flow: parent delete wrong password 403', parentDelWrong.status === 403, parentDelWrong);
+const parentStill = await call('GET', '/api/me');
+check('delete flow: parent account still open after wrong password', parentStill.status === 200, parentStill);
+const parentDel = await call('DELETE', '/api/account', { confirm: true, password });
+check('delete flow: parent deletes account 200 + cookie cleared', parentDel.status === 200 && parentDel.data.ok === true && cookie === '', parentDel);
+const parentMeGone = await call('GET', '/api/me');
+check('delete flow: deleted parent session is gone 401', parentMeGone.status === 401, parentMeGone);
+const parentRelogin = await call('POST', '/api/login', { email: otherParentEmail, password });
+check('delete flow: deleted parent cannot sign in 401', parentRelogin.status === 401, parentRelogin);
+
+if (inviteToken) {
+  const linkedParentLogin = await call('POST', '/api/login', { email: parentEmail, password });
+  check('delete flow: linked parent logs in 200', linkedParentLogin.status === 200, linkedParentLogin);
+  const linkedParentDel = await call('DELETE', '/api/account', { confirm: true, password });
+  check('delete flow: linked parent deletes own account 200', linkedParentDel.status === 200 && linkedParentDel.data.ok === true, linkedParentDel);
+}
+const teacherDelLogin = await call('POST', '/api/login', { email: teacherEmail, password });
+check('delete flow: teacher logs in 200', teacherDelLogin.status === 200, teacherDelLogin);
+if (inviteToken) {
+  const still = await call('GET', '/api/students');
+  check('delete flow: parent deletion keeps child made by teacher', still.status === 200 && still.data.students.some((s) => s.id === studentId), still);
+}
+const teacherNoConfirm = await call('DELETE', '/api/account', {});
+check('delete flow: delete needs confirm 400', teacherNoConfirm.status === 400, teacherNoConfirm);
+const teacherNoPass = await call('DELETE', '/api/account', { confirm: true });
+check('delete flow: delete needs password 400', teacherNoPass.status === 400, teacherNoPass);
+const teacherBadPass = await call('DELETE', '/api/account', { confirm: true, password: 'WrongPass-999' });
+check('delete flow: teacher delete wrong password 403', teacherBadPass.status === 403, teacherBadPass);
+const teacherStill = await call('GET', '/api/me');
+check('delete flow: teacher account still open after wrong password', teacherStill.status === 200 && teacherStill.data.user.role === 'teacher', teacherStill);
+const teacherDel = await call('DELETE', '/api/account', { confirm: true, password });
+check('delete flow: teacher deletes account 200 + cookie cleared', teacherDel.status === 200 && teacherDel.data.ok === true && cookie === '', teacherDel);
+const teacherMeGone = await call('GET', '/api/me');
+check('delete flow: deleted teacher session is gone 401', teacherMeGone.status === 401, teacherMeGone);
+const teacherRelogin = await call('POST', '/api/login', { email: teacherEmail, password });
+check('delete flow: deleted teacher cannot sign in 401', teacherRelogin.status === 401, teacherRelogin);
+const kidGoneLogin = await call('POST', '/api/login', { email: studentUser, password: '9152' });
+check('delete flow: child login made by teacher is deleted 401', kidGoneLogin.status === 401, kidGoneLogin);
 
 // ---------- Login throttling ----------
 const badStatuses = [];
