@@ -49,6 +49,7 @@ export default {
   type: '2D',
 
   mount(stage, api) {
+    const opts = (api && api.opts) || {};
     const style = h('style', {}, CSS);
 
     // ---- Canvas + HUD ----
@@ -316,6 +317,7 @@ export default {
 
     function endGame(won) {
       phase = 'over';
+      if (opts.recordScore) opts.recordScore(score, TOTAL_ROUNDS);
       if (layer) layer.remove();
       layer = null;
       if (won) {

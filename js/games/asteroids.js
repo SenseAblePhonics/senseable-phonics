@@ -60,6 +60,7 @@ export default {
   title: 'Star Letters',
   type: '3D',
   mount(stage, api) {
+    const opts = (api && api.opts) || {};
     const style = h('style', {}, CSS);
     const root = h('div', { class: 'ast-root' });
     const canvas = h('canvas', { class: 'ast-canvas', 'aria-label': 'Star Letters 3D game' });
@@ -403,6 +404,7 @@ export default {
       locked = true;
       started = false;
       stopSpeech();
+      if (opts.recordScore) opts.recordScore(score, ROUNDS);
       overlay = h('div', { class: 'g-layer' },
         h('div', { class: 'g-panel' },
           h('div', { class: 'g-panel-emoji' }, won ? '🏆' : '💫'),

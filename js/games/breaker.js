@@ -268,6 +268,7 @@ export default {
 
     function gameOver() {
       phase = 'over';
+      if (opts.recordScore) opts.recordScore(score, 0);
       sfx('lose');
       showMsg('Game over', 'bad');
       overlay = h('div', { class: 'g-layer' },
@@ -283,6 +284,7 @@ export default {
 
     function winGame() {
       phase = 'win';
+      if (opts.recordScore) opts.recordScore(score, 0);
       sfx('win');
       confetti(stage, 90);
       overlay = h('div', { class: 'g-layer' },

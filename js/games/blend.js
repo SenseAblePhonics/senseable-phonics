@@ -144,6 +144,7 @@ export default {
   title: 'Blend It',
   type: '2D',
   mount(stage, api) {
+    const opts = (api && api.opts) || {};
     const style = h('style', {}, CSS);
 
     const ROUNDS = 8;
@@ -381,6 +382,7 @@ export default {
       clearTimers();
       locked = true;
       stopSpeech();
+      if (opts.recordScore) opts.recordScore(score, ROUNDS);
       const panel = h('div', { class: 'g-panel' },
         h('div', { class: 'g-panel-emoji' }, won ? '🏆' : '💪'),
         h('h3', { class: 'g-title' }, won ? 'Blending master!' : 'Good effort!'),

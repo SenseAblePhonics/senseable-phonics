@@ -461,6 +461,7 @@ export default {
       finished = true;
       completed = false;
       drawing = false;
+      if (opts.recordScore) opts.recordScore(score, SESSION);
       sfx('win');
       confetti(stage, 90);
       speak(`You traced ${score} letters. Great job!`, { rate: 0.88 });

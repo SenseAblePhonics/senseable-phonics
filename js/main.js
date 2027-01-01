@@ -113,7 +113,7 @@ async function openGame(id, opts = {}) {
     titleEl.textContent = opts.letter ? `Letter ${opts.letter.l} · ${mod.title}` : mod.title;
     typeEl.textContent = mod.type;
     stage.innerHTML = '';
-    cleanup = mod.mount(stage, { opts, exit: closeGame }) || null;
+    cleanup = mod.mount(stage, { opts: { ...opts, recordScore: (score, max) => saveGameScore(id, score, max) }, exit: closeGame }) || null;
   } catch (err) {
     if (token !== openToken) return;
     console.error('Game failed to load:', id, err);
@@ -333,6 +333,33 @@ function syncLettersSoon() {
     }
   } catch (e) { /* keep the waitlist note */ }
 })();
+
+// ---------- Game scores: saved on this device, and to the member account when signed in ----------
+const GAMES_KEY = 'sa_games_v1';
+async function saveGameScore(id, score, max) {
+  const s = Math.round(Number(score));
+  if (!id || !Number.isFinite(s) || s < 0) return;
+  const local = store.get(GAMES_KEY, {});
+  const mine = (local && typeof local === 'object' && local[id]) || {};
+  local[id] = { best: Math.max(Number(mine.best) || 0, s), plays: (Number(mine.plays) || 0) + 1 };
+  store.set(GAMES_KEY, local);
+  try {
+    const data = await getMeIfSignedIn();
+    if (!data) return;
+    const prog = data.progress || {};
+    const games = { ...(prog.games || {}) };
+    const old = games[id] || {};
+    const entry = { ...old, best: Math.max(Number(old.best) || 0, s), plays: (Number(old.plays) || 0) + 1 };
+    if (Number(max) > 0) entry.max = Number(max);
+    games[id] = entry;
+    await fetch('/api/progress', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ progress: { letters: [], lessons: [], games: {}, ...prog, games } }),
+    });
+  } catch (e) { /* offline or signed out: the local best still counts */ }
+}
 
 // Expose for quick testing in the console.
 window.__senseable = { openGame, closeGame };

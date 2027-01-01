@@ -886,17 +886,22 @@ function viewLessons() {
 function viewGames() {
   const head = h('div', { class: 'mb-card' },
     h('h2', null, 'All 12 games'),
-    h('p', { class: 'mb-sub' }, 'Every game opens in the arcade on the home page. No download needed.')
+    h('p', { class: 'mb-sub' }, 'Every game opens in the arcade on the home page. No download needed. Your best score shows under each game you have played while signed in.')
   );
+  const games = state.progress.games || {};
   const grid = h('div', { class: 'mb-card' },
     h('div', { class: 'mb-quick' },
-      ...GAMES.map((g) =>
-        h('a', { href: `/?game=${g.id}#arcade` },
+      ...GAMES.map((g) => {
+        const row = games[g.id];
+        const best = row && Number.isFinite(Number(row.best)) && Number(row.best) > 0
+          ? (Number(row.max) > 0 ? ` · best ${Number(row.best)} of ${Number(row.max)}` : ` · best ${Number(row.best)}`)
+          : '';
+        return h('a', { href: `/?game=${g.id}#arcade` },
           h('em', { 'aria-hidden': 'true' }, g.emoji),
           h('span', null, g.title),
-          h('small', null, `${g.type} · ${g.skill}`)
-        )
-      )
+          h('small', null, `${g.type} · ${g.skill}${best}`)
+        );
+      })
     )
   );
   mbMain.replaceChildren(head, grid);

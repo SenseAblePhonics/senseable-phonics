@@ -31,6 +31,7 @@ export default {
   title: 'Bubble Pop',
   type: '2D',
   mount(stage, api) {
+    const opts = (api && api.opts) || {};
     const style = h('style', {}, CSS);
     const root = h('div', { class: 'bub-root' });
     const canvas = h('canvas', { class: 'bub-canvas' });
@@ -231,6 +232,7 @@ export default {
       phase = 'over';
       transitioning = false;
       stopSpeech();
+      if (opts.recordScore) opts.recordScore(score, 0);
       if (root.querySelector('.g-layer')) root.querySelector('.g-layer').remove();
       const panel = h('div', { class: 'g-panel' },
         h('div', { class: 'g-panel-emoji' }, won ? '🏆' : '💔'),

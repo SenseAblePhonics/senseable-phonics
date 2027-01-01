@@ -48,6 +48,7 @@ export default {
   title: 'Sound Safari',
   type: '2D',
   mount(stage, api) {
+    const opts = (api && api.opts) || {};
     const style = h('style', {}, CSS);
     const wrap = h('div', { class: 'sf-wrap' });
     const promptText = h('div', {}, 'Which letter starts this word?', h('small', {}, 'Listen to the word, then tap its first letter'));
@@ -82,6 +83,7 @@ export default {
     }
 
     function finish(won) {
+      if (opts.recordScore) opts.recordScore(score, ROUNDS);
       const panel = h('div', { class: 'g-panel' },
         h('div', { class: 'g-panel-emoji' }, won ? '🏆' : '🌿'),
         h('h3', { class: 'g-title' }, won ? 'Safari master!' : 'Nice try!'),

@@ -116,6 +116,8 @@ export default {
     function finish() {
       locked = true;
       const stars = moves <= 8 ? 3 : moves <= 12 ? 2 : 1;
+      const opts = api.opts || {};
+      if (opts.recordScore) opts.recordScore(stars, 3);
       sfx('win'); confetti(stage, 110);
       speak(`You matched all six pairs! ${stars === 3 ? 'Amazing memory!' : 'Great memory!'}`, { rate: 0.88 });
       later(() => {

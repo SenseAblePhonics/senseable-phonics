@@ -443,6 +443,7 @@ export default {
 
     function finish() {
       locked = true;
+      if (opts.recordScore) opts.recordScore(score, ROUNDS);
       sfx('win');
       confetti(stage, 120);
       showMsg('You did it!', 'good');

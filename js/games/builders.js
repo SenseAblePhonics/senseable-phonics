@@ -92,7 +92,8 @@ export default {
   title: 'Block Builders',
   type: '3D',
 
-  mount(stage) {
+  mount(stage, api = {}) {
+    const opts = api.opts || {};
     const style = h('style', {}, CSS);
     const wrap = h('div', { class: 'bld-wrap' });
 
@@ -401,6 +402,7 @@ export default {
 
     function finish() {
       locked = true;
+      if (opts.recordScore) opts.recordScore(score, ROUNDS);
       sfx('win');
       confetti(stage, 110);
       showMsg('You did it!', 'good');

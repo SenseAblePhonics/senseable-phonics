@@ -116,6 +116,7 @@ export default {
   title: 'Rhyme Time',
   type: '2D',
   mount(stage, api) {
+    const opts = (api && api.opts) || {};
     const style = h('style', {}, CSS);
 
     // ---- Floating background notes ----
@@ -363,6 +364,7 @@ export default {
 
     function finish(won) {
       if (!state.alive) return;
+      if (opts.recordScore) opts.recordScore(state.score, ROUNDS);
       state.locked = true;
       stopTimer();
       state.current = null;
