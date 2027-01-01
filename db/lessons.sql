@@ -45,7 +45,7 @@ INSERT INTO lessons (wp_id, title, sort, section) VALUES (1171,'Final M & N Blen
 INSERT INTO lessons (wp_id, title, sort, section) VALUES (1239,'Final T Blends',40,'Lesson 5 - Consonant Blends');
 INSERT INTO lessons (wp_id, title, sort, section) VALUES (1523,'Consonant Digraphs',41,'Lesson 6 - Consonant Digraphs');
 INSERT INTO lessons (wp_id, title, sort, section) VALUES (1178,'Ch',42,'Lesson 6 - Consonant Digraphs');
-INSERT INTO lessons (wp_id, title, sort, section) VALUES (1180,'Ch, Sh, Th, Wh',43,'Lesson 6 - Consonant Digraphs');
+INSERT INTO lessons (wp_id, title, sort, section) VALUES (1180,'Digraph Review',43,'Lesson 6 - Consonant Digraphs');
 INSERT INTO lessons (wp_id, title, sort, section) VALUES (1245,'Sh',44,'Lesson 6 - Consonant Digraphs');
 INSERT INTO lessons (wp_id, title, sort, section) VALUES (1241,'Th',45,'Lesson 6 - Consonant Digraphs');
 INSERT INTO lessons (wp_id, title, sort, section) VALUES (1255,'Wh',46,'Lesson 6 - Consonant Digraphs');

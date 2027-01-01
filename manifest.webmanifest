@@ -1,7 +1,7 @@
 {
   "name": "SenseAble Phonics",
   "short_name": "SenseAble",
-  "description": "Play-first reading games for ages 3 to 7, built on reading science.",
+  "description": "Play-first reading games for ages 3 to 8, built on reading science.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
