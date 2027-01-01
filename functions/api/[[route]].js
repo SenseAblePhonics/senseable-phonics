@@ -135,7 +135,7 @@ async function sendWelcomeEmail(env, row) {
       '',
       '1. Open your teacher dashboard: ' + site + '/member',
       '2. Add your students (each gets a username and a 4-digit secret code).',
-      '3. Follow the SenseAble Manual for the Basic, Mid-Level and Advanced programs: ' + site + '/teacher#manual',
+      '3. Follow the SenseAble Manual for the Basic, Mid-Level and Advanced programs: ' + site + '/manual#teacher-basic',
       '',
       'You can print student login cards, set each child\'s program, see progress at a glance, email progress reports to yourself and invite parents to follow their child.',
       '',
@@ -147,7 +147,7 @@ async function sendWelcomeEmail(env, row) {
 <ol>
 <li>Open your teacher dashboard: ${emailButton(site + '/member', 'Open my class')}</li>
 <li>Add your students. Each child gets a username and a 4-digit secret code.</li>
-<li>Follow the <a href="${site}/teacher#manual" style="color:#0B6EA8">SenseAble Manual</a> for the Basic, Mid-Level and Advanced programs.</li>
+<li>Follow the <a href="${site}/manual#teacher-basic" style="color:#0B6EA8">SenseAble Manual</a> for the Basic, Mid-Level and Advanced programs.</li>
 </ol>
 <p>Print student login cards, set each child's program, watch progress, email reports to yourself and invite parents to follow their child.</p>`, site);
     return sendEmail(env, { to: row.email, subject: 'Welcome to your SenseAble teacher account', text, html });
@@ -160,6 +160,7 @@ async function sendWelcomeEmail(env, row) {
     '1. Open your parent dashboard: ' + site + '/member',
     '2. Add your child with a username and a 4-digit secret code.',
     '3. Pick the Basic, Mid-Level or Advanced program and play 5 happy minutes a day.',
+    '4. Open the parent guide for each program: ' + site + '/manual#parent-basic',
     '',
     'Free alphabet chart to print: ' + site + '/assets/img/senseable-alphabet-chart-1072.webp',
     '',
@@ -172,6 +173,7 @@ async function sendWelcomeEmail(env, row) {
 <li>Open your parent dashboard: ${emailButton(site + '/member', 'Open my children')}</li>
 <li>Add your child with a username and a 4-digit secret code (no email needed for kids).</li>
 <li>Pick the Basic, Mid-Level or Advanced program and play 5 happy minutes a day.</li>
+<li>Open the <a href="${site}/manual#parent-basic" style="color:#0B6EA8">parent guide</a> for each program.</li>
 </ol>
 <p><a href="${site}/assets/img/senseable-alphabet-chart-1072.webp" style="color:#0B6EA8">Print the SenseAble alphabet chart</a></p>`, site);
   return sendEmail(env, { to: row.email, subject: 'Welcome to SenseAble Phonics!', text, html });
@@ -820,10 +822,10 @@ async function emailReport(context) {
 </div>`);
   }
   lines.push(`Open your dashboard: ${cfg.site}/member`);
-  if (isTeacherRole(adult)) lines.push(`Teacher manual: ${cfg.site}/teacher#manual`);
+  if (isTeacherRole(adult)) lines.push(`Teacher manual: ${cfg.site}/manual#teacher-basic`);
   lines.push('', 'SenseAble Phonics', cfg.site);
   htmlBits.push(`<p style="margin-top:18px">${emailButton(cfg.site + '/member', 'Open my dashboard')}</p>`);
-  if (isTeacherRole(adult)) htmlBits.push(`<p><a href="${cfg.site}/teacher#manual" style="color:#0B6EA8">Open the SenseAble Manual</a></p>`);
+  if (isTeacherRole(adult)) htmlBits.push(`<p><a href="${cfg.site}/manual#teacher-basic" style="color:#0B6EA8">Open the SenseAble Manual</a></p>`);
   const names = students.map((s) => s.name || 'Student').join(', ');
   const subject = `SenseAble progress report — ${names}`.slice(0, 180);
   const sent = await sendEmail(env, {

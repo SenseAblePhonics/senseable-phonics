@@ -34,7 +34,7 @@ function badgeTexture(letter, accent) {
   x.beginPath(); x.arc(128, 128, 120, 0, Math.PI * 2);
   x.fillStyle = '#FFF8EF'; x.fill();
   x.lineWidth = 16; x.strokeStyle = '#1C0F3A'; x.stroke();
-  // coloured face
+  // colored face
   x.beginPath(); x.arc(128, 128, 99, 0, Math.PI * 2);
   x.fillStyle = accent; x.fill();
   // gloss
@@ -129,7 +129,7 @@ export default {
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
 
-    // Coloured dust
+    // Colored dust
     const dustGeo = new THREE.BufferGeometry();
     const DN = 130;
     const dp = new Float32Array(DN * 3);

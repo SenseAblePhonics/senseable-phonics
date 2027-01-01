@@ -46,7 +46,7 @@ export function recordTry(letter, ok, weight = 1) {
   writeAll(all);
 }
 
-// Letters to practise next: most misses first, then letters with fewest wins.
+// Letters to practice next: most misses first, then letters with fewest wins.
 export function trickyLetters(n = 3) {
   const all = readAll();
   const rows = Object.entries(all)

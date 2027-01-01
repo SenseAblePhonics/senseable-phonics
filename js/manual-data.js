@@ -47,9 +47,9 @@ export const PROGRAMS = [
       },
     ],
     script: [
-      { say: 'This is A. A is an apple. Apple starts with /ă/. Say it: /ă/. A says /ă/.', tip: 'Point to the picture clue every time. Keep the sound short and pure.' },
-      { say: 'Watch me blend: /c/ /a/ /t/ — cat. Now you say it with me.', tip: 'Stretch the sounds slightly, then say the word at normal speed.' },
-      { say: 'Which picture starts with /s/? Snake or apple? Yes, snake starts with /s/.', tip: 'Praise the try, then say the sound again together.' },
+      { say: 'This is A. A is an apple. Apple starts with /ă/. Say it: /ă/. A says /ă/.', sayText: 'This is A. A is an apple. Apple starts with aah. Say it: aah. A says aah.', tip: 'Point to the picture clue every time. Keep the sound short and pure.' },
+      { say: 'Watch me blend: /c/ /a/ /t/ — cat. Now you say it with me.', sayText: 'Watch me blend: kuh, aah, tuh. Cat. Now you say it with me.', tip: 'Stretch the sounds slightly, then say the word at normal speed.' },
+      { say: 'Which picture starts with /s/? Snake or apple? Yes, snake starts with /s/.', sayText: 'Which picture starts with sss? Snake or apple? Yes, snake starts with sss.', tip: 'Praise the try, then say the sound again together.' },
     ],
     games: [
       { id: 'pals', how: 'Match the clue and hear the sound.' },
@@ -64,7 +64,7 @@ export const PROGRAMS = [
       'Says 24 of 26 letter sounds without help.',
       'Matches each letter to its picture clue.',
       'Blends 5 simple CVC words (/c/ /a/ /t/ → cat).',
-      'Earns 2 of 3 stars on the Alphabet and Vowels checks.',
+      'Earns 2 of 3 stars on the checks for The Alphabet & Picture Clues and Vowels: Short, Long & Teams.',
     ],
     support: [
       'Say pure sounds when blending (/m/, not “muh”).',
@@ -73,6 +73,53 @@ export const PROGRAMS = [
       'Accept pointing or oral answers. Do not time a child in Basic.',
     ],
     home: 'Send home the three clue words for the week. Ask families to say the clue and the sound once a day: “A is an apple. A says /ă/.” Five happy minutes is enough.',
+    student: {
+      mission: 'Learn the sound of every letter and blend your first words.',
+      steps: [
+        'Tap a letter and say its sound.',
+        'Say the clue: “A is an apple. A says /ă/.”',
+        'Blend three sounds: /c/ /a/ /t/ → cat.',
+        'Play one game and earn a star.',
+      ],
+      words: ['apple', 'bat', 'cookie', 'duck', 'egg', 'fish', 'cat', 'sun'],
+      cheer: 'You did it! Say the clue and the sound one more time.',
+      funFact: 'Your brain loves pictures. A clue picture helps you remember each letter sound.',
+    },
+    parent: {
+      steps: [
+        'Pick one letter from the chart.',
+        'Say the clue and the sound: “A is an apple. A says /ă/.”',
+        'Let your child tap the letter or play one game.',
+        'Stop after 5 happy minutes.',
+      ],
+      tips: [
+        'Point to the picture clue every time.',
+        'Keep sounds short: /m/, not “muh”.',
+        'Cheer for every try, not only right answers.',
+      ],
+      watch: [
+        'Can say 24 of 26 letter sounds.',
+        'Can match each letter to its picture clue.',
+        'Can blend 5 simple words like cat.',
+      ],
+    },
+    quick: {
+      student: [
+        'I Spy: find something in the room that starts with /m/.',
+        'Say three words that start with your favorite letter.',
+        'Clap the sounds in cat: /c/ /a/ /t/.',
+      ],
+      teacher: [
+        'Warm-up: show 5 clue cards and say the sounds together.',
+        'Word chain: cat → hat → sat. Ask what stayed the same.',
+        'Exit ticket: each child says one letter sound before lining up.',
+      ],
+      parent: [
+        'Point to 3 letters on the chart and say their clues.',
+        'Play “A is for…” with things on the table.',
+        'Hunt for the letter A on a book cover.',
+      ],
+    },
   },
   {
     id: 'mid',
@@ -116,10 +163,10 @@ export const PROGRAMS = [
       },
     ],
     script: [
-      { say: 's and h work together. sh, like ship. Say /sh/.', tip: 'Hold your finger to your lips for /sh/ so children feel the quiet sound.' },
-      { say: 'Blend it fast: s-t-o-p, stop.', tip: 'Model it twice slowly, then once at normal speed.' },
+      { say: 's and h work together. sh, like ship. Say /sh/.', sayText: 's and h work together. shh, like ship. Say shh.', tip: 'Hold your finger to your lips for /sh/ so children feel the quiet sound.' },
+      { say: 'Blend it fast: s-t-o-p, stop.', sayText: 'Blend it fast: sss, tuh, awe, puh. Stop.', tip: 'Model it twice slowly, then once at normal speed.' },
       { say: 'Change the first sound: cat, hat, sat. What stayed the same?', tip: 'Word chains build flexibility with sounds.' },
-      { say: 'Which blend starts the word frog? fr — frog.', tip: 'Name both sounds in the blend: /f/ /r/.' },
+      { say: 'Which blend starts the word frog? fr — frog.', sayText: 'Which blend starts the word frog? fff, ruh. Frog.', tip: 'Name both sounds in the blend: /f/ /r/.' },
     ],
     games: [
       { id: 'blend', how: 'Hear sounds one by one, then pick the word.' },
@@ -133,15 +180,62 @@ export const PROGRAMS = [
       'Reads 20 one-syllable words with blends and digraphs at 90% accuracy.',
       'Reads a short decodable sentence with three or more words.',
       'Says each digraph as one sound, not two letters.',
-      'Earns 2 of 3 stars on the Blends and Digraphs checks.',
+      'Earns 2 of 3 stars on the checks for Consonant Blends and Digraphs: sh, ch, th, wh, ph, gh.',
     ],
     support: [
       'Avoid adding a vowel inside a blend: say /st/, not “suh-tuh”.',
-      'Colour-code the blend or digraph in the word before reading it.',
+      'Color-code the blend or digraph in the word before reading it.',
       'Use word chains (cat → hat → hit → sit) for quick success.',
       'Let the child hear the slow voice, then read the word again.',
     ],
     home: 'Send home five words for the week. Ask families to read each word twice and talk about the blend or digraph they see. Ten happy minutes is plenty.',
+    student: {
+      mission: 'Read vowel teams, blends and digraphs with speed and care.',
+      steps: [
+        'Say two letters as one sound: sh, ch, th.',
+        'Read a vowel team: ee in tree, ai in rain.',
+        'Blend a blend: s-t-o-p → stop.',
+        'Read a short sentence on your own.',
+      ],
+      words: ['ship', 'chat', 'tree', 'rain', 'boat', 'stop', 'frog', 'star'],
+      cheer: 'Great reading! Find the team or blend in the next word.',
+      funFact: 'Two letters can work as a team. sh makes one quiet sound, not two.',
+    },
+    parent: {
+      steps: [
+        'Pick 5 words for the week.',
+        'Read each word twice together.',
+        'Ask: “What team or blend do you see?”',
+        'Play one game for 5 minutes.',
+      ],
+      tips: [
+        'Say /st/ as one smooth blend, not “suh-tuh”.',
+        'Underline the team or blend before reading.',
+        'Let your child hear the slow voice, then read again.',
+      ],
+      watch: [
+        'Reads 20 words with blends and digraphs at 90% accuracy.',
+        'Reads a short sentence with 3 or more words.',
+        'Says each digraph as one sound.',
+      ],
+    },
+    quick: {
+      student: [
+        'Find a word with sh in a book. Say /sh/ together.',
+        'Change cat to hat to sat. Say what stayed the same.',
+        'Read 3 words with a blend: stop, frog, star.',
+      ],
+      teacher: [
+        'Sort 6 words into sh, ch and th groups.',
+        'Say a blend slowly: /f/ /r/ /o/ /g/. Children blend it.',
+        'Dictate 3 words with blends. Children write the blend in a new color.',
+      ],
+      parent: [
+        'Stick notes on 3 things in the kitchen and read the labels.',
+        'Play “finish the word”: tr-ee, st-ar.',
+        'Read the same short sentence twice: once slow, once smooth.',
+      ],
+    },
   },
   {
     id: 'advanced',
@@ -190,7 +284,7 @@ export const PROGRAMS = [
       },
     ],
     script: [
-      { say: 'k-n: the k hides. Say /n/ — knife.', tip: 'Show the word, cover the silent letter, then read it.' },
+      { say: 'k-n: the k hides. Say /n/ — knife.', sayText: 'k, n. The k hides. Say nnn. Knife.', tip: 'Show the word, cover the silent letter, then read it.' },
       { say: 'jump plus ing makes jumping. Add -ing and keep the base word.', tip: 'Clap the syllables: jump-ing.' },
       { say: 'Table ends in consonant -le. Read the parts: ta-ble.', tip: 'Split the word before the consonant and -le.' },
       { say: 'Read the sentence. Now tell me what happened in your own words.', tip: 'Comprehension is the goal of every decoding skill.' },
@@ -206,7 +300,7 @@ export const PROGRAMS = [
     mastery: [
       'Reads two-syllable words with -le, -ing and silent letters.',
       'Reads -ing, -ang, -ung and -ong words correctly.',
-      'Earns 2 of 3 stars on the Endings check and the Big Review.',
+      'Earns 2 of 3 stars on the checks for Silent Letters & Word Endings and Big Review.',
       'Reads a short passage aloud with 90% accuracy and can retell it.',
     ],
     support: [
@@ -216,7 +310,60 @@ export const PROGRAMS = [
       'Re-read the same short text three times to build fluency.',
     ],
     home: 'Send home a short list of words with the week’s ending. Ask families to read them aloud and clap the syllables. Read a short decodable sentence together.',
+    student: {
+      mission: 'Read longer words with silent letters, endings and -le.',
+      steps: [
+        'Spot the silent letter: k-n → /n/ in knife.',
+        'Read the ending: jump + ing → jumping.',
+        'Split the word: ta-ble, lit-tle.',
+        'Read a short passage and tell what happened.',
+      ],
+      words: ['knife', 'write', 'table', 'little', 'jumping', 'played', 'coin', 'loud'],
+      cheer: 'Big reader move! Split the word and read the parts.',
+      funFact: 'Some letters hide. In knife, the k is silent and the n does the work.',
+    },
+    parent: {
+      steps: [
+        'Pick 5 words with this week’s ending.',
+        'Cover the silent letter or box the suffix.',
+        'Clap the syllables: jump-ing, ta-ble.',
+        'Read one short sentence together.',
+      ],
+      tips: [
+        'Teach one rule at a time for three days.',
+        'Ask your child to tell the sentence in their own words.',
+        'Re-read the same short text three times.',
+      ],
+      watch: [
+        'Reads two-syllable words with -le, -ing and silent letters.',
+        'Reads -ing, -ang, -ung and -ong words.',
+        'Reads a short passage with 90% accuracy and can retell it.',
+      ],
+    },
+    quick: {
+      student: [
+        'Read 3 words with a silent letter: knife, write, lamb.',
+        'Split these words: ta-ble, lit-tle, sim-ple.',
+        'Read a sentence. Tell it in your own words.',
+      ],
+      teacher: [
+        'Box the suffix in 4 words before reading.',
+        'Sort words by ending: -ing, -ed, -er, -est.',
+        'Read a short passage twice. Ask for a one-sentence retell.',
+      ],
+      parent: [
+        'Clap the parts of table, little and simple.',
+        'Play “add -ing”: jump → jumping, play → playing.',
+        'Read one sentence together and retell it.',
+      ],
+    },
   },
+];
+
+export const MANUAL_ROLES = [
+  { id: 'student', name: 'Student', emoji: '🎒', blurb: 'Play, hear and practice.', tagline: 'Your mission, words and games.' },
+  { id: 'teacher', name: 'Teacher', emoji: '🍎', blurb: 'Plan, teach and check.', tagline: 'Scripts, routine, games and mastery checks.' },
+  { id: 'parent', name: 'Parent', emoji: '🏡', blurb: 'Help at home in 5 minutes.', tagline: 'A simple home plan, words and tips.' },
 ];
 
 export const PROGRAM_BY_ID = Object.fromEntries(PROGRAMS.map((p) => [p.id, p]));
@@ -236,7 +383,7 @@ export const LESSON_ROUTINE = [
   { time: '3 min', step: 'Warm-up review', what: 'Review 3 to 5 earlier sounds or words with the chart, Memory Match or Star Letters.' },
   { time: '4 min', step: 'Teach the new sound', what: 'Show the letter or pattern. Say the clue or rule. Model the sound once. Check every child says it back.' },
   { time: '5 min', step: 'Blend and build', what: 'Model blending sounds into words. Build or write the words. Read together, then read alone.' },
-  { time: '5 min', step: 'Practise with a game', what: 'Choose one game for the skill. Watch and listen. Note the children who need re-teaching.' },
+  { time: '5 min', step: 'Practice with a game', what: 'Choose one game for the skill. Watch and listen. Note the children who need re-teaching.' },
   { time: '2 min', step: 'Check and praise', what: 'Use the fun check or a quick show-me card. Praise effort. Give one clear next step.' },
   { time: '1 min', step: 'Home link', what: 'Say the home practice line. Send the clue words or word list home.' },
 ];

@@ -67,7 +67,7 @@
           },
           {
             "@type": "Question",
-            "name": "How long should a child practise each day?",
+            "name": "How long should a child practice each day?",
             "acceptedAnswer": { "@type": "Answer", "text": "Five happy minutes a day is plenty. One section's teaching card, one game and one fun check are enough. Stop while it still feels like play." }
           },
           {
@@ -82,6 +82,7 @@
   </script>
   <script src="/js/offline.js" defer></script>
   <script src="/js/comfort.js" defer></script>
+  <script src="/js/share.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the lessons</a>
@@ -97,6 +98,7 @@
         <a href="/learn" aria-current="page">Learn</a>
         <a href="/teacher">Teachers</a>
         <a href="/parent">Parents</a>
+        <a href="/manual">Manual</a>
         <a href="/#plans">Plans</a>
       </nav>
       <div class="head-actions">
@@ -112,7 +114,7 @@
       <div class="wrap">
         <span class="kicker kicker--sun">Learning path</span>
         <h1>Learn to read, one fun step at a time.</h1>
-        <p class="sec-lead">{{WORD_SECTIONS_CAP}} learning sections for ages 3 to 8. Each section has a picture clue to hold in memory, games that practise it, and a fun picture check with stars. Start at the alphabet and grow into a reader.</p>
+        <p class="sec-lead">{{WORD_SECTIONS_CAP}} learning sections for ages 3 to 8. Each section has a picture clue to hold in memory, games that practice it, and a fun picture check with stars. Start at the alphabet and grow into a reader.</p>
         <div class="hero-actions">
           <a class="btn btn--coral" href="/member#signup">Open the learning path</a>
           <a class="btn btn--white" href="/#arcade">Play free games</a>
@@ -124,7 +126,7 @@
       <div class="wrap">
         <div class="prose">
           <p><b>How it works.</b> Read the clue. Play the games for the section. Then take the fun check. Every check has short questions and a button that reads the question out loud, so a child can play alone or with a grown-up. A perfect score wins 3 stars. The member area saves your stars, your letter stickers and your lesson checklist on every device.</p>
-          <p><b>Where each section sits in the SenseAble Manual.</b> The {{COUNT_SECTIONS}} sections map onto {{COUNT_PROGRAMS}} programs: <a href="/teacher#manual-basic"><b>Basic</b></a> (The Alphabet &amp; Picture Clues, short vowels), <a href="/teacher#manual-mid"><b>Mid-Level</b></a> (long vowel teams, consonant blends, digraphs) and <a href="/teacher#manual-advanced"><b>Advanced</b></a> (silent letters, vowel combinations, consonant -le endings, suffixes, -ing and -ang words), then the Big Review brings every skill together. Teachers can read the full <a href="/teacher#manual">SenseAble Manual</a> with scope and sequence, scripts and mastery checks. Parents and teachers can open the path in the <a href="/parent">parent login</a> or <a href="/teacher#login">teacher login</a>; children sign in at the <a href="/student">student login</a>.</p>
+          <p><b>Where each section sits in the SenseAble Manual.</b> The {{COUNT_SECTIONS}} sections map onto {{COUNT_PROGRAMS}} programs: <a href="/manual#student-basic"><b>Basic</b></a> (The Alphabet &amp; Picture Clues, short vowels), <a href="/manual#student-mid"><b>Mid-Level</b></a> (long vowel teams, consonant blends, digraphs) and <a href="/manual#student-advanced"><b>Advanced</b></a> (silent letters, vowel combinations, consonant -le endings, suffixes, -ing and -ang words), then the Big Review brings every skill together. Teachers can read the full <a href="/manual">SenseAble Manual</a> with scope and sequence, scripts and mastery checks. Parents and teachers can open the path in the <a href="/parent">parent login</a> or <a href="/teacher#login">teacher login</a>; children sign in at the <a href="/student">student login</a>.</p>
         </div>
 
         <div class="mb-main" style="margin-top:34px">
@@ -315,14 +317,14 @@
           </details>
           <details>
             <summary>Are the games and checks free?</summary>
-            <p>Yes. All {{COUNT_GAMES}} games and a free parent, teacher or student account cost nothing. <a href="/member#signup">Create a free account</a> to save your stars, stickers and lesson checklist on every device. Parents add up to 8 children; teachers add up to 60 students and get the full <a href="/teacher#manual">SenseAble Manual</a>.</p>
+            <p>Yes. All {{COUNT_GAMES}} games and a free parent, teacher or student account cost nothing. <a href="/member#signup">Create a free account</a> to save your stars, stickers and lesson checklist on every device. Parents add up to 8 children; teachers add up to 60 students and get the full <a href="/manual">SenseAble Manual</a>.</p>
           </details>
           <details>
             <summary>Do we pay separately for the Basic, Mid-Level and Advanced programs?</summary>
             <p>No. One account includes all {{WORD_PROGRAMS}} programs and the manual. They are one path, so a child moves from Basic to Mid-Level to Advanced at their own pace. <a href="/#plans">See plans</a>.</p>
           </details>
           <details>
-            <summary>How long should a child practise each day?</summary>
+            <summary>How long should a child practice each day?</summary>
             <p>Five happy minutes a day is plenty. One teaching card, one game and one fun check are enough. Stop while it still feels like play.</p>
           </details>
           <details>
@@ -334,11 +336,11 @@
         <div class="page-cta">
           <div>
             <h2>Start your learning path today.</h2>
-            <p>Open the member area, pick the first section and earn your first stars. Teachers can read the <a href="/teacher#manual" style="color:var(--ink);text-decoration:underline">SenseAble Manual</a> first.</p>
+            <p>Open the member area, pick the first section and earn your first stars. Teachers can read the <a href="/manual" style="color:var(--ink);text-decoration:underline">SenseAble Manual</a> first.</p>
           </div>
           <div class="hero-actions">
             <a class="btn btn--ink" href="/member#signup">Create free account</a>
-            <a class="btn btn--white" href="/teacher#manual">SenseAble Manual</a>
+            <a class="btn btn--white" href="/manual">SenseAble Manual</a>
             <a class="btn btn--white" href="/student">Student login</a>
           </div>
         </div>
@@ -355,6 +357,7 @@
       <nav class="foot-links" aria-label="Footer">
         <a href="/#arcade">Games</a>
         <a href="/learn">Learn</a>
+        <a href="/manual">Manual</a>
         <a href="/teacher">Teachers</a>
         <a href="/parent">Parents</a>
         <a href="/student">Student login</a>
@@ -371,7 +374,8 @@
         <a href="/contact">Contact</a>
         <a href="/member">Member area</a>
       </nav>
-      <p class="foot-small">© 2026 SenseAble, L.L.C. · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+      <div class="foot-share" data-share></div>
+      <p class="foot-small"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
     </div>
   </footer>
 </body>

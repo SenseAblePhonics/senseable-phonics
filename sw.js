@@ -10,6 +10,7 @@ const OFFLINE_URL = '/offline.html';
 const CORE = [
   '/',
   '/learn',
+  '/manual',
   '/blog',
   '/phonics-games',
   '/worksheets',
@@ -40,6 +41,8 @@ const CORE = [
   '/js/entry.js',
   '/js/teacher.js',
   '/js/manual-data.js',
+  '/js/manual.js',
+  '/js/share.js',
   '/js/hero3d.js',
   '/js/join.js',
   '/js/lesson.js',

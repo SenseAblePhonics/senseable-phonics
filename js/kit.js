@@ -128,7 +128,7 @@ export function confetti(host = document.body, count = 80) {
 }
 
 // ---- The alphabet. Every letter has a cue picture (emoji) and its main sound.
-// The cue words come from the SenseAble Alphabet Chart (© SenseAble, L.L.C.):
+// The cue words come from the SenseAble Alphabet Chart:
 // A is an apple, B is a bat, D is a duck, P is a penguin, and so on. Use the
 // same picture clue as the program so a child learns one link for each letter.
 // `sound` is the short sound mark shown on screen. `say` is how the voice

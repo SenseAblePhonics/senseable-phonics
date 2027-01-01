@@ -35,9 +35,9 @@
         "url": "https://senseable.com/teacher",
         "provider": { "@type": "EducationalOrganization", "name": "SenseAble Phonics", "url": "https://senseable.com/" },
         "hasCourseInstance": [
-          { "@type": "CourseInstance", "name": "Basic Program", "courseMode": "online", "url": "https://senseable.com/teacher#manual-basic" },
-          { "@type": "CourseInstance", "name": "Mid-Level Program", "courseMode": "online", "url": "https://senseable.com/teacher#manual-mid" },
-          { "@type": "CourseInstance", "name": "Advanced Program", "courseMode": "online", "url": "https://senseable.com/teacher#manual-advanced" }
+          { "@type": "CourseInstance", "name": "Basic Program", "courseMode": "online", "url": "https://senseable.com/manual#teacher-basic" },
+          { "@type": "CourseInstance", "name": "Mid-Level Program", "courseMode": "online", "url": "https://senseable.com/manual#teacher-mid" },
+          { "@type": "CourseInstance", "name": "Advanced Program", "courseMode": "online", "url": "https://senseable.com/manual#teacher-advanced" }
         ]
       },
       {
@@ -89,6 +89,7 @@
   </script>
   <script src="/js/offline.js" defer></script>
   <script src="/js/comfort.js" defer></script>
+  <script src="/js/share.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the teacher guide</a>
@@ -104,6 +105,7 @@
         <a href="/learn">Learn</a>
         <a href="/teacher" aria-current="page">Teachers</a>
         <a href="/parent">Parents</a>
+        <a href="/manual">Manual</a>
         <a href="/#plans">Plans</a>
       </nav>
       <div class="head-actions">
@@ -316,10 +318,12 @@
         </div>
 
         <div class="manual-intro prose">
-          <p><b>How the manual works.</b> The SenseAble lessons are grouped into {{WORD_PROGRAMS}} programs: {{LESSON_BASIC}} in Basic, {{LESSON_MID}} in Mid-Level and {{LESSON_ADV}} in Advanced, for {{LESSON_TOTAL}} teaching lessons in all. Each program gives you a scope and sequence, a 20-minute lesson routine, teacher scripts, games that practise the skill, picture checks and a mastery rule that tells you when to move on. Read the placement guide first, then teach one program at a time.</p>
+          <p><b>How the manual works.</b> The SenseAble lessons are grouped into {{WORD_PROGRAMS}} programs: {{LESSON_BASIC}} in Basic, {{LESSON_MID}} in Mid-Level and {{LESSON_ADV}} in Advanced, for {{LESSON_TOTAL}} teaching lessons in all. Each program gives you a scope and sequence, a 20-minute lesson routine, teacher scripts, games that practice the skill, picture checks and a mastery rule that tells you when to move on. Read the placement guide first, then teach one program at a time.</p>
           <p><b>The picture clues.</b> Every letter has one picture clue from the SenseAble Alphabet Chart: A is an apple, B is a bat, D is a duck, P is a penguin. Use the same clue words in every lesson so the child stores the letter, the sound and the clue together. <a href="/assets/img/senseable-alphabet-chart-1072.webp" target="_blank" rel="noopener">Open the printable chart</a>.</p>
+          <p><b>Three guides for every program.</b> Each program comes as a Student, Teacher and Parent guide. Use the <a href="/manual">interactive SenseAble Manual</a> to switch guides, hear words and teacher lines, get a 5-minute idea and collect 9 stamps.</p>
           <div class="manual-tools no-print">
             <a class="btn btn--coral btn--sm" href="#login">Create a free teacher account</a>
+            <a class="btn btn--white btn--sm" href="/manual">✨ Open the interactive guide</a>
             <button class="btn btn--white btn--sm" type="button" id="printManual">🖨️ Print the manual</button>
           </div>
         </div>
@@ -352,7 +356,7 @@
             <div class="manual-step"><span class="manual-step-time">3 min</span><div><b>Warm-up review</b><p>Review 3 to 5 earlier sounds or words with the chart, Memory Match or Star Letters.</p></div></div>
             <div class="manual-step"><span class="manual-step-time">4 min</span><div><b>Teach the new sound</b><p>Show the letter or pattern. Say the clue or rule. Model the sound once. Check every child says it back.</p></div></div>
             <div class="manual-step"><span class="manual-step-time">5 min</span><div><b>Blend and build</b><p>Model blending sounds into words. Build or write the words. Read together, then read alone.</p></div></div>
-            <div class="manual-step"><span class="manual-step-time">5 min</span><div><b>Practise with a game</b><p>Choose one game for the skill. Watch and listen. Note the children who need re-teaching.</p></div></div>
+            <div class="manual-step"><span class="manual-step-time">5 min</span><div><b>Practice with a game</b><p>Choose one game for the skill. Watch and listen. Note the children who need re-teaching.</p></div></div>
             <div class="manual-step"><span class="manual-step-time">2 min</span><div><b>Check and praise</b><p>Use the fun check or a quick show-me card. Praise effort. Give one clear next step.</p></div></div>
             <div class="manual-step"><span class="manual-step-time">1 min</span><div><b>Home link</b><p>Say the home practice line. Send the clue words or word list home.</p></div></div>
           </div>
@@ -411,13 +415,14 @@
 
           <div class="manual-cols">
             <div>
-              <h4>Practise with these games</h4>
+              <h4>Practice with these games</h4>
               <ul class="manual-games">
                 <li><a href="/?game=pals#arcade">Sound Pals</a> — match the clue and hear the sound.</li>
                 <li><a href="/?game=catcher#arcade">Letter Catcher</a> — catch the letter that matches the clue.</li>
                 <li><a href="/?game=memory#arcade">Memory Match</a> — pair each letter with its picture clue.</li>
                 <li><a href="/?game=safari#arcade">Sound Safari</a> — find the first sound of each animal.</li>
                 <li><a href="/?game=trace#arcade">Trace &amp; Race</a> — trace the letter shape.</li>
+                <li><a href="/?game=bubbles#arcade">Bubble Pop</a> — pop the bubble with the right letter.</li>
               </ul>
             </div>
             <div>
@@ -426,7 +431,7 @@
                 <li>Says 24 of {{COUNT_LETTERS}} letter sounds without help.</li>
                 <li>Matches each letter to its picture clue.</li>
                 <li>Blends 5 simple CVC words (/c/ /a/ /t/ → cat).</li>
-                <li>Earns 2 of 3 stars on the Alphabet and Vowels checks.</li>
+                <li>Earns 2 of 3 stars on the checks for The Alphabet &amp; Picture Clues and Vowels: Short, Long &amp; Teams.</li>
               </ul>
             </div>
           </div>
@@ -507,7 +512,7 @@
 
           <div class="manual-cols">
             <div>
-              <h4>Practise with these games</h4>
+              <h4>Practice with these games</h4>
               <ul class="manual-games">
                 <li><a href="/?game=blend#arcade">Blend It</a> — hear sounds one by one, then pick the word.</li>
                 <li><a href="/?game=builders#arcade">Block Builders</a> — build and read words with blocks.</li>
@@ -522,7 +527,7 @@
                 <li>Reads 20 one-syllable words with blends and digraphs at 90% accuracy.</li>
                 <li>Reads a short decodable sentence with three or more words.</li>
                 <li>Says each digraph as one sound, not two letters.</li>
-                <li>Earns 2 of 3 stars on the Blends and Digraphs checks.</li>
+                <li>Earns 2 of 3 stars on the checks for Consonant Blends and Digraphs: sh, ch, th, wh, ph, gh.</li>
               </ul>
             </div>
           </div>
@@ -532,7 +537,7 @@
               <h4>Support for struggling readers</h4>
               <ul>
                 <li>Avoid adding a vowel inside a blend: say /st/, not “suh-tuh”.</li>
-                <li>Colour-code the blend or digraph in the word before reading it.</li>
+                <li>Color-code the blend or digraph in the word before reading it.</li>
                 <li>Use word chains (cat → hat → hit → sit) for quick success.</li>
                 <li>Let the child hear the slow voice, then read the word again.</li>
               </ul>
@@ -608,7 +613,7 @@
 
           <div class="manual-cols">
             <div>
-              <h4>Practise with these games</h4>
+              <h4>Practice with these games</h4>
               <ul class="manual-games">
                 <li><a href="/?game=builders#arcade">Block Builders</a> — build longer words and endings with blocks.</li>
                 <li><a href="/?game=sightwords#arcade">Sight Word Flyer</a> — read high-frequency words on sight.</li>
@@ -622,7 +627,7 @@
               <ul class="manual-check">
                 <li>Reads two-syllable words with -le, -ing and silent letters.</li>
                 <li>Reads -ing, -ang, -ung and -ong words correctly.</li>
-                <li>Earns 2 of 3 stars on the Endings check and the Big Review.</li>
+                <li>Earns 2 of 3 stars on the checks for Silent Letters &amp; Word Endings and Big Review.</li>
                 <li>Reads a short passage aloud with 90% accuracy and can retell it.</li>
               </ul>
             </div>
@@ -748,6 +753,7 @@
       <nav class="foot-links" aria-label="Footer">
         <a href="/#arcade">Games</a>
         <a href="/learn">Learn</a>
+        <a href="/manual">Manual</a>
         <a href="/teacher">Teachers</a>
         <a href="/parent">Parents</a>
         <a href="/student">Student login</a>
@@ -764,7 +770,8 @@
         <a href="/contact">Contact</a>
         <a href="/member">Member area</a>
       </nav>
-      <p class="foot-small">© 2026 SenseAble, L.L.C. · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+      <div class="foot-share" data-share></div>
+      <p class="foot-small"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
     </div>
   </footer>
 

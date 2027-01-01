@@ -46,6 +46,7 @@
   </script>
   <script src="/js/offline.js" defer></script>
   <script src="/js/comfort.js" defer></script>
+  <script src="/js/share.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#arcade">Skip to the games</a>
@@ -61,6 +62,7 @@
         <a href="/learn">Learn</a>
         <a href="/teacher">Teachers</a>
         <a href="/parent">Parents</a>
+        <a href="/manual">Manual</a>
         <a href="#plans">Plans</a>
       </nav>
       <div class="head-actions">
@@ -88,7 +90,7 @@
             <a href="/student">🧒 Student login</a>
             <a href="/parent">👨‍👩‍👧 Parent login</a>
             <a href="/teacher#login">🏫 Teacher login</a>
-            <a href="/teacher#manual">📘 SenseAble Manual</a>
+            <a href="/manual">📘 SenseAble Manual</a>
           </div>
           <div class="hero-facts">
             <div><b>{{COUNT_GAMES}} games</b><span>3D worlds and 2D favorites</span></div>
@@ -305,7 +307,7 @@
           </ul>
           <div class="hero-actions">
             <a class="btn btn--coral" href="/teacher">Open the teacher hub</a>
-            <a class="btn btn--white" href="/teacher#manual">Read the manual</a>
+            <a class="btn btn--white" href="/manual">Read the manual</a>
             <a class="btn btn--white" href="/teacher#login">Teacher login</a>
           </div>
         </div>
@@ -466,7 +468,7 @@
             </div>
           </div>
           <a class="parent-chart" href="/assets/img/senseable-alphabet-chart-1072.webp" target="_blank" rel="noopener" aria-label="Open the SenseAble alphabet chart">
-            <img src="assets/img/senseable-alphabet-chart-720.webp" srcset="assets/img/senseable-alphabet-chart-400.webp 400w, assets/img/senseable-alphabet-chart-720.webp 720w, assets/img/senseable-alphabet-chart-1072.webp 1072w" sizes="(max-width: 920px) 190px, 220px" width="1072" height="2200" loading="lazy" alt="The SenseAble alphabet chart: each letter with its picture clue, plus short and long vowels, soft c and soft g" />
+            <img src="assets/img/senseable-alphabet-chart-720.webp" srcset="assets/img/senseable-alphabet-chart-400.webp 400w, assets/img/senseable-alphabet-chart-720.webp 720w, assets/img/senseable-alphabet-chart-1072.webp 1072w" sizes="(max-width: 920px) 190px, 220px" width="1072" height="2162" loading="lazy" alt="The SenseAble alphabet chart: each letter with its picture clue, plus short and long vowels, soft c and soft g" />
           </a>
         </div>
       </div>
@@ -552,7 +554,7 @@
           <div class="hero-actions">
             <a class="btn btn--ink" href="#arcade">Play free games</a>
             <a class="btn btn--white" href="/member#signup">Create free account</a>
-            <a class="btn btn--white" href="/teacher#manual">Read the manual</a>
+            <a class="btn btn--white" href="/manual">Read the manual</a>
           </div>
         </div>
         <div class="cta-owl" aria-hidden="true">
@@ -571,6 +573,7 @@
       <nav class="foot-links" aria-label="Footer">
         <a href="#arcade">Games</a>
         <a href="/learn">Learn</a>
+        <a href="/manual">Manual</a>
         <a href="/teacher">Teachers</a>
         <a href="/parent">Parents</a>
         <a href="/student">Student login</a>
@@ -587,7 +590,8 @@
         <a href="/contact">Contact</a>
         <a href="/member">Member area</a>
       </nav>
-      <p class="foot-small">© 2026 SenseAble, L.L.C. · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+      <div class="foot-share" data-share></div>
+      <p class="foot-small"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
     </div>
   </footer>
 

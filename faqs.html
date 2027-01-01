@@ -18,8 +18,8 @@
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
-      { "@type": "Question", "name": "What age is SenseAble for?", "acceptedAnswer": { "@type": "Answer", "text": "Most players are 3 to 7 years old. The games also help older children who still find letter sounds or blending hard, and children with dyslexia." } },
-      { "@type": "Question", "name": "Is SenseAble free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. All 12 games and free accounts cost nothing. A free parent account saves progress for up to 8 children. A free teacher account gives you a class list of up to 60 students and the full SenseAble Manual. Paid plans cost $9.98 a month, or $5.99 a month when you pay for a year." } },
+      { "@type": "Question", "name": "What age is SenseAble for?", "acceptedAnswer": { "@type": "Answer", "text": "Most players are 3 to 8 years old. The games also help older children who still find letter sounds or blending hard, and children with dyslexia." } },
+      { "@type": "Question", "name": "Is SenseAble free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. All 14 games and free accounts cost nothing. A free parent account saves progress for up to 8 children. A free teacher account gives you a class list of up to 60 students and the full SenseAble Manual. Paid plans cost $9.98 a month, or $5.99 a month when you pay for a year." } },
       { "@type": "Question", "name": "Do I pay separately for the Basic, Mid-Level and Advanced programs?", "acceptedAnswer": { "@type": "Answer", "text": "No. One account includes all three programs and the SenseAble Manual. They are one path: your child moves from Basic to Mid-Level to Advanced at their own pace." } },
       { "@type": "Question", "name": "How do student, parent and teacher logins work?", "acceptedAnswer": { "@type": "Answer", "text": "Students sign in at senseable.com/student with a username and a 4-digit secret code and need no email address. Parents sign in at senseable.com/parent to add up to 8 children and see progress. Teachers sign in at senseable.com/teacher to add up to 60 students, invite parents and read the SenseAble Manual." } },
       { "@type": "Question", "name": "I was a member before. Does my old account still work?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Sign in with the email or the username you used before, and your old password. If you forgot your password, use the reset link on the sign-in page." } },
@@ -29,6 +29,7 @@
   </script>
   <script src="/js/offline.js" defer></script>
   <script src="/js/comfort.js" defer></script>
+  <script src="/js/share.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the questions</a>
@@ -44,6 +45,7 @@
         <a href="/learn">Learn</a>
         <a href="/teacher">Teachers</a>
         <a href="/parent">Parents</a>
+        <a href="/manual">Manual</a>
         <a href="/#plans">Plans</a>
       </nav>
       <div class="head-actions">
@@ -68,19 +70,19 @@
         <div class="faq-list">
           <details open>
             <summary>What age is SenseAble for?</summary>
-            <p>Most players are 3 to 7 years old. The games also help older children who still find letter sounds or blending hard, and children with dyslexia. Start with Letter Lab and the sight word and rhyme games, and move at your child's pace.</p>
+            <p>Most players are 3 to 8 years old. The games also help older children who still find letter sounds or blending hard, and children with dyslexia. Start with Letter Lab and the sight word and rhyme games, and move at your child's pace.</p>
           </details>
           <details>
             <summary>What do we get?</summary>
-            <p>Twelve reading games, a Letter Lab with all 26 letters, and a member area. The member area has a learning path with six fun sections, each with games and a picture check with stars, plus the full program lessons in a checklist you tick off as you go. It works on a phone, a tablet or a computer.</p>
+            <p>Fourteen reading games, a Letter Lab with all 26 letters, and a member area. The member area has a learning path with six fun sections, each with games and a picture check with stars, plus the full program lessons in a checklist you tick off as you go. It works on a phone, a tablet or a computer.</p>
           </details>
           <details>
             <summary>Is it free?</summary>
-            <p>Yes. All 12 games and free accounts cost nothing. A free parent account saves progress for up to 8 children. A free teacher account gives you a class list of up to 60 students and the full SenseAble Manual. The paid plans add the complete home program and updates: $9.98 a month, or $5.99 a month when you pay for a year. Teacher accounts are free during our launch; classroom and school plans are quoted separately.</p>
+            <p>Yes. All 14 games and free accounts cost nothing. A free parent account saves progress for up to 8 children. A free teacher account gives you a class list of up to 60 students and the full SenseAble Manual. The paid plans add the complete home program and updates: $9.98 a month, or $5.99 a month when you pay for a year. Teacher accounts are free during our launch; classroom and school plans are quoted separately.</p>
           </details>
           <details>
             <summary>Do I pay separately for the Basic, Mid-Level and Advanced programs?</summary>
-            <p>No. One account includes all three programs and the SenseAble Manual. They are one path: your child moves from Basic to Mid-Level to Advanced at their own pace. Read the <a href="/teacher#manual">SenseAble Manual</a> for each program.</p>
+            <p>No. One account includes all three programs and the SenseAble Manual. They are one path: your child moves from Basic to Mid-Level to Advanced at their own pace. Read the <a href="/manual">SenseAble Manual</a> for each program.</p>
           </details>
           <details>
             <summary>How do student, parent and teacher logins work?</summary>
@@ -147,6 +149,7 @@
       <nav class="foot-links" aria-label="Footer">
         <a href="/#arcade">Games</a>
         <a href="/learn">Learn</a>
+        <a href="/manual">Manual</a>
         <a href="/teacher">Teachers</a>
         <a href="/parent">Parents</a>
         <a href="/student">Student login</a>
@@ -163,7 +166,8 @@
         <a href="/contact">Contact</a>
         <a href="/member">Member area</a>
       </nav>
-      <p class="foot-small">© 2026 SenseAble, L.L.C. · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+      <div class="foot-share" data-share></div>
+      <p class="foot-small"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
     </div>
   </footer>
 </body>

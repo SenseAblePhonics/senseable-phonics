@@ -23,7 +23,7 @@ function lessonPlan() {
     ['3 min', 'Warm-up review', 'Review 3 to 5 earlier sounds or words with the chart, Memory Match or Star Letters.'],
     ['4 min', 'Teach the new sound', 'Show the letter or pattern. Say the clue or rule. Model the sound once. Check every child says it back.'],
     ['5 min', 'Blend and build', 'Model blending sounds into words. Build or write the words. Read together, then read alone.'],
-    ['5 min', 'Practise with a game', 'Choose one game for the skill. Watch and listen. Note the children who need re-teaching.'],
+    ['5 min', 'Practice with a game', 'Choose one game for the skill. Watch and listen. Note the children who need re-teaching.'],
     ['2 min', 'Check and praise', 'Use the fun check or a quick show-me card. Praise effort. Give one clear next step.'],
     ['1 min', 'Home link', 'Say the home practice line. Send the clue words or word list home.'],
   ];

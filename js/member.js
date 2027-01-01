@@ -442,7 +442,7 @@ function viewOverview() {
     h('p', null, 'Try 5 happy minutes: tap a letter in the Letter Lab or open one game. Say the picture clue together — A is an apple, B is a bat, P is a penguin. Stop while it still feels like play.'),
     h('div', { class: 'mb-actions' },
       h('a', { class: 'btn btn--white btn--sm', href: '/parent' }, 'Open the parent guide'),
-      h('a', { class: 'btn btn--white btn--sm', href: `/teacher#manual-${prog.id}` }, 'Open program manual'),
+      h('a', { class: 'btn btn--white btn--sm', href: `/manual#parent-${prog.id}` }, 'Open program manual'),
       h('a', { class: 'btn btn--white btn--sm', href: '/assets/img/senseable-alphabet-chart-1072.webp', target: '_blank', rel: 'noopener' }, 'Print the alphabet chart')
     )
   );
@@ -731,7 +731,7 @@ function viewLearn() {
       h('b', null, `My program: ${prog.name}`),
       h('p', null, `${prog.ages}. ${prog.tagline}`)
     ),
-    h('a', { class: 'btn btn--white btn--sm', href: `/teacher#manual-${prog.id}` }, 'Program manual')
+    h('a', { class: 'btn btn--white btn--sm', href: `/manual#student-${prog.id}` }, 'Program manual')
   )];
   const tricky = trickyLetters(3);
   if (tricky.length) {
@@ -748,7 +748,7 @@ function viewLearn() {
         })
       ),
       h('div', { class: 'mb-actions' },
-        h('a', { class: 'btn btn--coral btn--sm', href: `/?game=pals&letter=${tricky[0]}#arcade` }, `▶ Practise letter ${tricky[0]}`)
+        h('a', { class: 'btn btn--coral btn--sm', href: `/?game=pals&letter=${tricky[0]}#arcade` }, `▶ Practice letter ${tricky[0]}`)
       )
     ));
   }
@@ -830,7 +830,7 @@ function viewLearn() {
     h('p', null, 'Each section matches the SenseAble program. Use the same clue words the games use: “A is an apple. B is a bat. P is a penguin.” Five happy minutes a day is plenty. Stop while it still feels like play.'),
     h('div', { class: 'mb-actions' },
       h('a', { class: 'btn btn--white btn--sm', href: '/parent' }, 'Parent guide'),
-      h('a', { class: 'btn btn--white btn--sm', href: '/teacher#manual' }, 'SenseAble Manual'),
+      h('a', { class: 'btn btn--white btn--sm', href: '/manual' }, 'SenseAble Manual'),
       h('a', { class: 'btn btn--white btn--sm', href: '/assets/img/senseable-alphabet-chart-1072.webp', target: '_blank', rel: 'noopener' }, 'Print the alphabet chart'),
       h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('lessons') }, 'Check off program lessons')
     )
@@ -892,7 +892,7 @@ function viewLessons() {
       h('b', null, `My program: ${prog.name}`),
       h('p', null, `${prog.ages}. ${prog.tagline} ${PROGRAM_LESSONS[prog.id]}.`)
     ),
-    h('a', { class: 'btn btn--white btn--sm', href: `/teacher#manual-${prog.id}` }, 'Program manual')
+    h('a', { class: 'btn btn--white btn--sm', href: `/manual#student-${prog.id}` }, 'Program manual')
   ));
 
   const nextId = (myLessons.find((l) => !done.has(l.id)) || {}).id;
@@ -986,7 +986,7 @@ function viewAccount() {
     h('div', { class: 'mb-actions' },
       role === 'student' ? h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('learn') }, 'Open my learning path') : null,
       role === 'parent' ? h('a', { class: 'btn btn--white btn--sm', href: '/#plans' }, 'See plans') : null,
-      role === 'teacher' ? h('a', { class: 'btn btn--white btn--sm', href: '/teacher#manual' }, 'Open the SenseAble Manual') : null,
+      role === 'teacher' ? h('a', { class: 'btn btn--white btn--sm', href: '/manual#teacher-basic' }, 'Open the SenseAble Manual') : null,
       role !== 'student' && u.billing ? h('button', {
         class: 'btn btn--white btn--sm', type: 'button',
         onclick: async (e) => {
@@ -1431,7 +1431,7 @@ function viewGuide() {
     h('h1', null, 'Programs & parent guide 🗺️'),
     h('p', { class: 'mb-sub' }, 'SenseAble has three programs in one path: Basic, Mid-Level and Advanced. Your child moves through them in order. Use the same clue words the games use: “A is an apple. B is a bat. P is a penguin.”'),
     h('div', { class: 'mb-actions' },
-      h('a', { class: 'btn btn--white btn--sm', href: '/teacher#manual' }, 'Read the SenseAble Manual'),
+      h('a', { class: 'btn btn--white btn--sm', href: '/manual#parent-basic' }, 'Read the SenseAble Manual'),
       h('a', { class: 'btn btn--white btn--sm', href: '/parent' }, 'Parent page'),
       h('a', { class: 'btn btn--white btn--sm', href: '/assets/img/senseable-alphabet-chart-1072.webp', target: '_blank', rel: 'noopener' }, '🖨️ Print the alphabet chart')
     )
@@ -1451,7 +1451,7 @@ function viewGuide() {
     h('h3', { class: 'mb-learn-sub' }, 'Home practice'),
     h('p', { class: 'mb-note' }, p.home),
     h('div', { class: 'mb-actions' },
-      h('a', { class: 'btn btn--white btn--sm', href: `/teacher#manual-${p.id}` }, 'Read the full program manual')
+      h('a', { class: 'btn btn--white btn--sm', href: `/manual#parent-${p.id}` }, 'Read the full program manual')
     )
   ));
   const routine = h('div', { class: 'mb-card' },
@@ -1499,7 +1499,8 @@ function viewManual() {
     h('h1', null, 'SenseAble Manual 📘'),
     h('p', { class: 'mb-sub' }, 'Three programs, one clear path. Use the same manual in class and at home. Each program has a scope and sequence, a 20-minute lesson routine, teacher scripts and mastery checks.'),
     h('div', { class: 'mb-actions' },
-      h('a', { class: 'btn btn--white btn--sm', href: '/teacher#manual' }, 'Open the full teacher manual'),
+      h('a', { class: 'btn btn--white btn--sm', href: '/manual#teacher-basic' }, '✨ Open the interactive manual'),
+      h('a', { class: 'btn btn--white btn--sm', href: '/teacher#manual' }, 'Full teacher manual'),
       h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => printNodes(PROGRAMS.map((p) => programPlanNode(p))) }, '🖨️ Print all three programs')
     )
   );
@@ -1570,7 +1571,7 @@ function viewManual() {
           h('ul', { class: 'mb-plain-list' }, ...p.support.map((s) => h('li', null, s)))
         )
       ),
-      h('h3', { class: 'mb-learn-sub' }, 'Games that practise it'),
+      h('h3', { class: 'mb-learn-sub' }, 'Games that practice it'),
       h('div', { class: 'mb-learn-chips' }, ...p.games.map((g) => {
         const meta = GAMES.find((x) => x.id === g.id);
         return h('a', { class: 'mb-game-chip', href: `/?game=${g.id}#arcade` }, `${meta ? meta.emoji : '🎮'} ${meta ? meta.title : g.id} · ${g.how}`);
@@ -1579,7 +1580,7 @@ function viewManual() {
       h('div', { class: 'mb-actions' },
         h('button', { class: 'btn btn--coral btn--sm', type: 'button', onclick: () => { setView('class'); flash('ok', `Change a student’s program to ${p.name} with Edit in My class.`); } }, `Assign ${p.short} in My class`),
         h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => printNodes([programPlanNode(p)]) }, '🖨️ Print this program plan'),
-        h('a', { class: 'btn btn--white btn--sm', href: `/teacher#manual-${p.id}` }, 'Full manual page')
+        h('a', { class: 'btn btn--white btn--sm', href: `/manual#teacher-${p.id}` }, 'Open this guide')
       )
     );
   });

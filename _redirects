@@ -4,7 +4,6 @@
 /parents /parent 301
 /parent-login /parent 301
 /student-login /student 301
-/manual /teacher#manual 301
 
 # Shop links -> the plans section
 /product/* /#plans 301

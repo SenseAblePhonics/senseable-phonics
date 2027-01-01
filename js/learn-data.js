@@ -1,6 +1,6 @@
 // SenseAble Phonics — the learning path.
 // Groups the 59 program lessons into fun sections. Each section has a short
-// teaching card, games that practise it, and a fun picture check (quiz).
+// teaching card, games that practice it, and a fun picture check (quiz).
 // The picture clues come from the SenseAble Alphabet Chart.
 
 const has = (v) => (s) => new RegExp(v, 'i').test(s || '');
