@@ -241,6 +241,15 @@ export const LESSON_ROUTINE = [
   { time: '1 min', step: 'Home link', what: 'Say the home practice line. Send the clue words or word list home.' },
 ];
 
+// Short placement rows for the printable teacher checklist.
+export const PLACEMENT_GUIDE_HINT = [
+  ['Can say fewer than 20 letter sounds, or cannot match letters to picture clues.', 'Basic · start at the beginning'],
+  ['Knows the letters but not the short vowels or blending.', 'Basic · short and long vowels'],
+  ['Blends simple words and knows short vowels, but needs blends or digraphs.', 'Mid-Level · start at the beginning'],
+  ['Reads blends and digraphs, but misses endings and longer words.', 'Advanced · start at the beginning'],
+  ['Reads two-syllable words already.', 'Advanced · Big Review, then short passages'],
+];
+
 // Starting lesson names for the placement guide, taken from the lesson list.
 export function placementGuideNames(lessons) {
   const basic = lessonsForProgram(lessons, 'basic');
