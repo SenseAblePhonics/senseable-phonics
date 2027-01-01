@@ -1,6 +1,6 @@
 // SenseAble Phonics — one lesson page. Reads the lesson from /api/lessons and
 // the content from js/lesson-content.js. Signed-in members can mark it done.
-import { $, h, confetti } from './kit.js';
+import { $, h, confetti, shuffle } from './kit.js';
 import { speak, sfx, stopSpeech, unlockAudio } from './audio.js';
 import { lessonContent } from './lesson-content.js';
 import { LEARN_SECTIONS, sectionForLesson } from './learn-data.js';
@@ -44,7 +44,7 @@ const api = async (path, opts = {}) => {
   }
 };
 
-const state = { lesson: null, lessons: [], user: null, progress: { letters: [], lessons: [], games: {} }, saving: false };
+const state = { lesson: null, lessons: [], user: null, progress: { letters: [], lessons: [], games: {} }, saving: false, practice: null };
 
 function messageCard(title, text, links) {
   return h('div', { class: 'mb-card prose' },
@@ -70,6 +70,10 @@ async function load() {
     || state.lessons.find((l) => lessonContent(l.title)) || null;
 }
 
+function cleanWord(word) {
+  return String(word || '').replace(/[^\p{L}\p{M}' -]/gu, '').replace(/\s+/g, ' ').trim();
+}
+
 function isDone() {
   return Boolean(state.lesson && (state.progress.lessons || []).includes(state.lesson.id));
 }
@@ -91,7 +95,7 @@ async function setDone(on) {
 }
 
 function wordButton(word) {
-  const clean = word.replace(/[^\p{L}\p{M}' -]/gu, '').trim();
+  const clean = cleanWord(word);
   return h('button', {
     class: 'ls-word', type: 'button', title: `Hear “${clean}”`,
     onclick: () => { unlockAudio(); speak(clean); },
@@ -99,13 +103,147 @@ function wordButton(word) {
 }
 
 function sentenceRow(text) {
-  const clean = text.replace(/[^\p{L}\p{M}' .,!?-]/gu, '').replace(/\s+/g, ' ').trim();
+  const clean = cleanWord(text) + '.';
   return h('li', null,
     h('span', null, text),
     h('button', {
       class: 'ls-hear', type: 'button', 'aria-label': `Read the sentence out loud: ${clean}`,
       onclick: () => { unlockAudio(); speak(clean, { slow: true }); },
     }, '🔊')
+  );
+}
+
+// ---------- Practice: listen and tap the word you hear ----------
+function currentPractice() {
+  const p = state.practice;
+  return p && !p.done ? p.qs[p.idx] : null;
+}
+
+function announcePractice() {
+  const q = currentPractice();
+  if (q) speak(q.clean, { rate: 0.82 });
+}
+
+function startPractice(content) {
+  const items = [];
+  const seen = new Set();
+  for (const w of content.words || []) {
+    const clean = cleanWord(w);
+    if (!clean || seen.has(clean)) continue;
+    seen.add(clean);
+    items.push({ display: w, clean });
+  }
+  if (items.length < 3) { state.practice = null; render(); return; }
+  const targets = shuffle(items).slice(0, Math.min(4, items.length));
+  const qs = targets.map((target) => {
+    const others = shuffle(items.filter((x) => x.clean !== target.clean)).slice(0, 2);
+    return { target, options: shuffle([target, ...others]) };
+  });
+  state.practice = { qs, idx: 0, score: 0, picked: null, done: false };
+  unlockAudio();
+  sfx('click');
+  render();
+  announcePractice();
+}
+
+function answerPractice(i) {
+  const p = state.practice;
+  const q = currentPractice();
+  if (!p || !q || p.picked !== null) return;
+  unlockAudio();
+  p.picked = i;
+  if (q.options[i].clean === q.target.clean) {
+    p.score += 1;
+    sfx('correct');
+    speak('Yes! ' + q.target.clean);
+  } else {
+    sfx('wrong');
+    speak('Almost. The word is ' + q.target.clean);
+  }
+  render();
+}
+
+function nextPractice() {
+  const p = state.practice;
+  if (!p) return;
+  if (p.idx + 1 >= p.qs.length) {
+    p.done = true;
+    sfx('win');
+    if (p.score === p.qs.length) confetti(document.body, 60);
+    speak(p.score === p.qs.length ? 'Perfect! You found every word!' : 'Nice work! You found ' + p.score + ' words.');
+    render();
+  } else {
+    p.idx += 1;
+    p.picked = null;
+    sfx('click');
+    render();
+    announcePractice();
+  }
+}
+
+function practiceCard(content) {
+  const p = state.practice;
+  const head = h('h2', null, '🎯 Practice');
+  const intro = h('p', { class: 'mb-sub' }, 'Listen to the word, then tap the word you hear. Four quick turns. No clock, no losing.');
+
+  if (!p) {
+    return h('div', { class: 'mb-card ls-practice' },
+      head, intro,
+      h('div', { class: 'mb-actions' },
+        h('button', {
+          class: 'btn btn--coral btn--sm', type: 'button',
+          onclick: () => startPractice(content),
+        }, '▶ Start practice')
+      )
+    );
+  }
+
+  if (p.done) {
+    const perfect = p.score === p.qs.length;
+    return h('div', { class: 'mb-card ls-practice is-done' },
+      head,
+      h('p', { class: 'ls-practice-score' }, `${perfect ? '🌟' : '⭐'} You found ${p.score} of ${p.qs.length} words.`),
+      h('div', { class: 'mb-actions' },
+        h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => startPractice(content) }, '🔁 Play again')
+      )
+    );
+  }
+
+  const q = currentPractice();
+  const picked = p.picked;
+  const rightIdx = q.options.findIndex((o) => o.clean === q.target.clean);
+  const opts = q.options.map((opt, i) => {
+    let cls = 'ls-opt';
+    if (picked !== null) {
+      if (i === rightIdx) cls += ' is-right';
+      else if (i === picked) cls += ' is-wrong';
+    }
+    return h('button', {
+      class: cls, type: 'button', disabled: picked !== null,
+      onclick: () => answerPractice(i),
+    }, opt.display);
+  });
+
+  return h('div', { class: 'mb-card ls-practice' },
+    head,
+    h('div', { class: 'ls-practice-top' },
+      h('span', { class: 'ls-practice-count' }, `Word ${p.idx + 1} of ${p.qs.length}`),
+      h('span', { class: 'ls-practice-score' }, `⭐ ${p.score}`)
+    ),
+    h('p', { class: 'ls-practice-q' }, picked === null ? 'Which word do you hear?' : (picked === rightIdx ? '🎉 Yes! That is right.' : `💛 Almost! The word is “${q.target.clean}”.`)),
+    h('div', { class: 'ls-practice-hear' },
+      h('button', {
+        class: 'ls-hear ls-hear--big', type: 'button',
+        onclick: () => { unlockAudio(); announcePractice(); },
+      }, '🔊 Hear it again')
+    ),
+    h('div', { class: 'ls-opts' }, ...opts),
+    picked !== null
+      ? h('div', { class: 'mb-actions' },
+          h('button', { class: 'btn btn--coral btn--sm', type: 'button', onclick: nextPractice },
+            p.idx + 1 >= p.qs.length ? 'See my score ⭐' : 'Next word ▶')
+        )
+      : null
   );
 }
 
@@ -122,6 +260,8 @@ function render() {
 
   const content = lessonContent(lesson.title) || {
     rule: 'Read the words and the sentences out loud. Say each sound slowly, then say the word fast.',
+    sound: '',
+    clue: '',
     words: [],
     sentences: [],
   };
@@ -134,6 +274,18 @@ function render() {
 
   document.title = `${lesson.title} — SenseAble Phonics`;
 
+  const bigSound = content.letter ? content.letter : (content.sound || lesson.title);
+  const hearSound = () => {
+    unlockAudio();
+    if (content.letter) speak(`${content.letter} says ${content.say || content.sound}. ${content.word || ''}`.trim(), { slow: true });
+    else speak(cleanWord(content.rule) + '.', { slow: true });
+  };
+  const hearClue = () => {
+    unlockAudio();
+    const word = cleanWord(content.letter ? content.word : content.clue);
+    if (word) speak(word, { slow: true });
+  };
+
   const head = h('div', { class: 'mb-card ls-head', style: `--tint:${prog.tint};--ink-c:${prog.ink}` },
     h('div', { class: 'ls-top' },
       h('a', { class: 'ls-back', href: '/member#learn' }, '← My learning path'),
@@ -141,12 +293,27 @@ function render() {
       h('span', { class: 'ls-chip' }, section ? `${section.emoji} ${section.title}` : lesson.section || '')
     ),
     h('h1', null, lesson.title),
+    h('div', { class: 'ls-teach' },
+      h('div', { class: 'ls-teach-box ls-teach-box--sound' },
+        h('span', { class: 'ls-teach-tag' }, '🔊 The sound'),
+        h('b', { class: 'ls-teach-big' }, bigSound),
+        h('button', { class: 'ls-hear', type: 'button', onclick: hearSound }, content.letter ? '🔊 Hear the sound' : '🔊 Hear the rule')
+      ),
+      h('div', { class: 'ls-teach-box ls-teach-box--clue' },
+        h('span', { class: 'ls-teach-tag' }, '🖼️ The clue'),
+        h('b', { class: 'ls-clue-text' }, content.clue || (section ? section.emoji : '🔤')),
+        h('button', { class: 'ls-hear', type: 'button', onclick: hearClue }, '🔊 Hear the clue')
+      )
+    )
+  );
+
+  const ruleCard = h('div', { class: 'mb-card ls-rulecard' },
     h('div', { class: 'ls-rule' },
       h('span', { class: 'ls-rule-tag' }, '🔑 The rule'),
       h('p', null, content.rule),
       h('button', {
         class: 'ls-hear ls-rule-hear', type: 'button', 'aria-label': 'Read the rule out loud',
-        onclick: () => { unlockAudio(); speak(content.rule.replace(/[^\p{L}\p{M}' .,!?-]/gu, ' ').replace(/\s+/g, ' ').trim(), { slow: true }); },
+        onclick: hearSound,
       }, '🔊 Hear it')
     )
   );
@@ -157,14 +324,9 @@ function render() {
     h('div', { class: 'ls-words' }, ...content.words.map(wordButton))
   );
 
-  const sentencesCard = h('div', { class: 'mb-card' },
-    h('h2', null, '📝 Sentences to read'),
-    h('p', { class: 'mb-sub' }, 'Read each sentence out loud. Tap 🔊 to hear it slowly.'),
-    h('ul', { class: 'ls-sentences' }, ...content.sentences.map(sentenceRow))
-  );
-
-  const gamesCard = h('div', { class: 'mb-card' },
-    h('h2', null, '🎮 Games that match this lesson'),
+  const practice = practiceCard(content);
+  practice.append(
+    h('h3', { class: 'ls-practice-more' }, '🎮 Play more games for this lesson'),
     h('div', { class: 'mb-quick mb-quick--learn' },
       ...games.map((id) => {
         const meta = GAMES[id];
@@ -176,6 +338,12 @@ function render() {
         );
       })
     )
+  );
+
+  const sentencesCard = h('div', { class: 'mb-card' },
+    h('h2', null, '📝 Sentences to read'),
+    h('p', { class: 'mb-sub' }, 'Read each sentence out loud. Tap 🔊 to hear it slowly.'),
+    h('ul', { class: 'ls-sentences' }, ...content.sentences.map(sentenceRow))
   );
 
   const actions = signedIn
@@ -201,11 +369,12 @@ function render() {
     actions.prepend(h('p', { class: 'ls-done-note', role: 'status' }, '⭐ Great work! This lesson is marked done.'));
   }
 
-  view.replaceChildren(head, wordsCard, sentencesCard, gamesCard, actions);
+  view.replaceChildren(head, ruleCard, wordsCard, practice, sentencesCard, actions);
 }
 
 function go() {
   stopSpeech();
+  state.practice = null;
   render();
 }
 

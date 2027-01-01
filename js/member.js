@@ -796,10 +796,13 @@ function viewLearn() {
               ...lessons.map((lesson) => {
                 const checked = done.has(lesson.id);
                 const cbId = `learn-ls-${lesson.id}`;
-                return h('label', { class: 'mb-lesson' + (checked ? ' is-done' : ''), for: cbId },
-                  h('input', { type: 'checkbox', id: cbId, checked, onchange: (e) => markLesson(lesson.id, e.target.checked) }),
-                  h('span', { class: 'mb-lesson-num' }, String(state.lessons.indexOf(lesson) + 1)),
-                  h('span', null, lesson.title)
+                return h('div', { class: 'mb-lesson' + (checked ? ' is-done' : '') },
+                  h('label', { class: 'mb-lesson-label', for: cbId },
+                    h('input', { type: 'checkbox', id: cbId, checked, onchange: (e) => markLesson(lesson.id, e.target.checked) }),
+                    h('span', { class: 'mb-lesson-num' }, String(state.lessons.indexOf(lesson) + 1)),
+                    h('span', null, lesson.title)
+                  ),
+                  h('a', { class: 'mb-lesson-open', href: `/lesson?l=${encodeURIComponent(lesson.wpId ?? lesson.id)}` }, 'Open')
                 );
               })
             ),
@@ -889,10 +892,13 @@ function viewLessons() {
           const num = idx + 1;
           const checked = done.has(lesson.id);
           const cbId = `ls-${lesson.id}`;
-          return h('label', { class: 'mb-lesson' + (checked ? ' is-done' : '') + (lesson.id === nextId ? ' is-next' : ''), for: cbId },
-            h('input', { type: 'checkbox', id: cbId, checked, onchange: (e) => markLesson(lesson.id, e.target.checked) }),
-            h('span', { class: 'mb-lesson-num' }, String(num)),
-            h('span', null, lesson.title)
+          return h('div', { class: 'mb-lesson' + (checked ? ' is-done' : '') + (lesson.id === nextId ? ' is-next' : '') },
+            h('label', { class: 'mb-lesson-label', for: cbId },
+              h('input', { type: 'checkbox', id: cbId, checked, onchange: (e) => markLesson(lesson.id, e.target.checked) }),
+              h('span', { class: 'mb-lesson-num' }, String(num)),
+              h('span', null, lesson.title)
+            ),
+            h('a', { class: 'mb-lesson-open', href: `/lesson?l=${encodeURIComponent(lesson.wpId ?? lesson.id)}` }, 'Open')
           );
         })
       )

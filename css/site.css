@@ -1447,3 +1447,29 @@ html.comfort-calm .cloud, html.comfort-calm .g-float { display: none !important;
   .tool-table th { background: #fff; }
   .tool-day { break-inside: avoid; }
 }
+
+/* ---------- Lesson page: sound, clue and practice ---------- */
+.mb-lesson-label { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; cursor: pointer; }
+.mb-lesson-open { flex: none; background: #fff; color: var(--sky-deep); font-weight: 800; font-size: .8rem; padding: 8px 14px; border-radius: 999px; box-shadow: 0 4px 10px rgba(31, 42, 87, .1); text-decoration: none; white-space: nowrap; }
+.mb-lesson-open:hover { background: var(--sky-soft); color: var(--ink); }
+.ls-teach { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.ls-teach-box { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; background: #fff; border-radius: 20px; padding: 18px 14px 16px; box-shadow: 0 6px 16px rgba(31, 42, 87, .08); }
+.ls-teach-tag { font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); }
+.ls-teach-big { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 7vw, 3.4rem); line-height: 1.05; color: var(--ink-c, var(--ink)); word-break: break-word; }
+.ls-clue-text { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.35rem, 4vw, 1.9rem); line-height: 1.2; color: var(--ink); }
+.ls-practice-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 0 6px; }
+.ls-practice-count { font-size: .82rem; font-weight: 800; color: var(--ink-soft); }
+.ls-practice-q { font-family: var(--font-display); font-weight: 800; font-size: 1.12rem; margin: 0 0 10px; }
+.ls-practice-hear { margin-bottom: 12px; }
+.ls-hear--big { font-size: .95rem; padding: 12px 18px; }
+.ls-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ls-opt { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; padding: 18px 10px; border-radius: 18px; border: 3px solid transparent; background: var(--sky-soft); color: var(--ink); cursor: pointer; transition: transform .12s ease, background .15s ease; }
+.ls-opt:hover:not(:disabled) { transform: translateY(-2px); background: #fff; border-color: var(--sky); }
+.ls-opt:disabled { cursor: default; opacity: .65; }
+.ls-opt.is-right { background: var(--mint); border-color: var(--teal); opacity: 1; }
+.ls-opt.is-wrong { background: var(--peach); border-color: var(--coral); opacity: 1; }
+.ls-practice-score { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; margin: 6px 0 10px; }
+.ls-practice-more { font-family: var(--font-display); font-weight: 800; font-size: 1rem; margin: 22px 0 10px; padding-top: 16px; border-top: 2px dashed rgba(31, 42, 87, .14); }
+.ls-rulecard { padding-top: 0; padding-bottom: 0; }
+@media (max-width: 560px) { .ls-teach { grid-template-columns: 1fr; } .ls-opts { grid-template-columns: 1fr; } }
+@media print { .ls-practice, .mb-lesson-open { display: none; } }

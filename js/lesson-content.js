@@ -41,7 +41,14 @@ LETTERS.forEach((item) => {
   const rule = item.l === 'X'
     ? 'X is at the end of box 📦. X says /ks/.'
     : `${item.l} is for ${item.word} ${item.cue}. ${item.l} says /${item.sound}/.`;
-  LESSON_CONTENT[`Letter ${item.l}`] = entry(rule, t.words, t.sentences);
+  LESSON_CONTENT[`Letter ${item.l}`] = Object.assign(entry(rule, t.words, t.sentences), {
+    sound: `/${item.sound}/`,
+    clue: `${item.cue} ${item.word}`,
+    letter: item.l,
+    cue: item.cue,
+    word: item.word,
+    say: item.say,
+  });
 });
 
 Object.assign(LESSON_CONTENT, {
@@ -187,8 +194,44 @@ Object.assign(LESSON_CONTENT, {
   ),
 });
 
+// Sound and clue for the pattern lessons (letters get theirs from the chart).
+const PATTERN_TEACH = {
+  'Soft C': { sound: '/s/', clue: 'cent 🪙' },
+  'Soft G': { sound: '/j/', clue: 'gingerbread 🍪' },
+  'Short and Long Vowels': { sound: 'ă ĕ ĭ ŏ ŭ / ā ē ī ō ū', clue: 'apple 🍎' },
+  'Short Vowels With Diacritical Marks': { sound: 'ă ĕ ĭ ŏ ŭ', clue: 'pĕn ✏️' },
+  'Long Vowel Teams': { sound: 'ee, ea, ai, oa', clue: 'tree 🌳' },
+  'Consonants': { sound: 'consonant sounds', clue: 'bat 🏏' },
+  'Consonant Blends': { sound: 'two or three sounds', clue: 'star ⭐' },
+  'The L & W Blend Families': { sound: 'bl, cl, fl, gl, pl, sl / tw, sw, dw', clue: 'flag 🚩' },
+  'The R Blend Family': { sound: 'br, cr, dr, fr, gr, pr, tr', clue: 'frog 🐸' },
+  'The S Blend Family': { sound: 'st, sp, sn, sw, sk, sl, sm', clue: 'snake 🐍' },
+  'Sc, Sk, Sl, Sm': { sound: 'sc, sk, sl, sm', clue: 'scarf 🧣' },
+  'Final L Blends': { sound: '-ld, -lf, -lk, -lp, -lt', clue: 'milk 🥛' },
+  'Final M & N Blends': { sound: '-mp, -nd, -nt, -nk', clue: 'lamp 💡' },
+  'Final T Blends': { sound: '-ct, -ft, -pt, -st', clue: 'nest 🪺' },
+  'Consonant Digraphs': { sound: 'sh, ch, th, wh, ph, gh', clue: 'ship 🚢' },
+  'Ch': { sound: '/ch/', clue: 'chair 🪑' },
+  'Digraph Review': { sound: 'sh, ch, th, wh, ph, gh', clue: 'shop 🏪' },
+  'Sh': { sound: '/sh/', clue: 'ship 🚢' },
+  'Th': { sound: '/th/', clue: 'thumb 👍' },
+  'Wh': { sound: '/wh/', clue: 'whale 🐳' },
+  'Ph': { sound: '/f/', clue: 'phone 📞' },
+  'Gh': { sound: '/f/ or silent', clue: 'night 🌙' },
+  '3-Letter Blends': { sound: 'str, spl, scr, spr, squ, thr', clue: 'string 🧵' },
+  'Silent Letter Groups': { sound: 'kn, wr, mb', clue: 'knife 🔪' },
+  'Vowel Combinations': { sound: 'au, aw, oi, oy, ou, ow, oo, igh, ew', clue: 'moon 🌙' },
+  'Consonant -le Endings': { sound: 'consonant + -le = /əl/', clue: 'table 🪑' },
+  'Suffixes & Word Endings': { sound: '-ed, -ing, -er, -est', clue: 'playing ⚽' },
+  'Ing, Ang, Ung, Ong': { sound: 'ing, ang, ung, ong', clue: 'ring 💍' },
+};
+
 export function lessonContent(title) {
-  return LESSON_CONTENT[(title || '').trim()] || null;
+  const key = (title || '').trim();
+  const base = LESSON_CONTENT[key];
+  if (!base) return null;
+  const extra = PATTERN_TEACH[key] || {};
+  return Object.assign({ sound: '', clue: '', letter: '', cue: '', word: '', say: '' }, extra, base);
 }
 
 export const LESSON_TITLES = Object.keys(LESSON_CONTENT);
