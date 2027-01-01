@@ -181,7 +181,7 @@ export const PROGRAMS = [
       {
         name: 'Unit 3 · Consonant -le endings',
         detail: 'A consonant plus -le at the end says /əl/: ta-ble, lit-tle, sim-ple.',
-        match: (l) => /^Lesson 10\b/.test(l.section || '') || /-ie ending|-le/i.test(l.title || ''),
+        match: (l) => /^Lesson 10\b/.test(l.section || '') || /-le ending/i.test(l.title || ''),
       },
       {
         name: 'Unit 4 · Suffixes and word endings',

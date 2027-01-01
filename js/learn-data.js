@@ -153,15 +153,15 @@ export function sectionForLesson(lesson) {
 
 export const LESSON_SECTION_NAMES = [
   'Lesson 1 - Alphabet',
-  'Lesson 2 - Short Vowels',
-  'Lesson 3 - Short & Long Vowels',
+  'Lesson 2 - Short & Long Vowels',
+  'Lesson 3 - Short Vowels With Diacritical Marks',
   'Lesson 4 - Long Vowel Teams',
   'Lesson 5 - Consonant Blends',
   'Lesson 6 - Consonant Digraphs',
   'Lesson 7 - 3-Letter Blends',
   'Lesson 8 - Silent Letter Groups',
   'Lesson 9 - Vowel Combinations',
-  'Lesson 10 - Consonant -Ie Endings',
+  'Lesson 10 - Consonant -le Endings',
   'Lesson 11 - Suffixes & Word Endings',
   'Lesson 12 - Review & Practice',
 ];
