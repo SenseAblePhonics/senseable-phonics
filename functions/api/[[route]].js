@@ -20,6 +20,9 @@ const LOGIN_LOCK_MIN = 15;
 const LOGIN_KEEP_MS = 24 * 60 * 60 * 1000;
 const MAX_CLASS = 60;
 const MAX_CHILDREN = 8;
+const JOIN_CODE_RE = /^[A-Z2-9]{6}$/;
+const JOIN_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const CHILD_NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M}'’ .-]{0,39}$/u;
 const PROGRAM_NAMES = { basic: 'Basic Program', mid: 'Mid-Level Program', advanced: 'Advanced Program' };
 const QUIZ_SECTIONS = ['alphabet', 'vowels', 'blends', 'digraphs', 'endings', 'review'];
 const JUNK_LESSON = /^(sample vid|vimeo|test jj)$/i;
@@ -33,6 +36,55 @@ function isTeacherRole(m) { return m.role === 'teacher' || m.role === 'admin'; }
 function isParentRole(m) { return m.role === 'parent' || m.role === 'member'; }
 function cleanProgram(v) { return Object.prototype.hasOwnProperty.call(PROGRAM_NAMES, v) ? v : 'basic'; }
 function studentEmail(username) { return `${username}@${STUDENT_EMAIL_DOMAIN}`; }
+
+function cleanClassName(v) { return String(v ?? '').replace(/\s+/g, ' ').trim(); }
+function cleanChildName(v) { return String(v ?? '').replace(/\s+/g, ' ').trim(); }
+function childNameKey(v) { return cleanChildName(v).normalize('NFKC').toLocaleLowerCase('en'); }
+function validChildName(name) { return name.length >= 1 && name.length <= 40 && CHILD_NAME_RE.test(name); }
+function cleanJoinCode(v) { return String(v ?? '').trim().toUpperCase().replace(/[\s-]+/g, ''); }
+
+function publicClass(c) {
+  return {
+    id: c.id,
+    name: c.name,
+    joinCode: c.join_code,
+    program: cleanProgram(c.program),
+    joining: Number(c.joining) !== 0,
+    createdAt: c.created_at,
+    studentCount: Number(c.student_count) || 0,
+  };
+}
+
+function randomDigits(n) {
+  const buf = new Uint32Array(n);
+  crypto.getRandomValues(buf);
+  return Array.from(buf, (x) => String(x % 10)).join('');
+}
+
+async function makeJoinCode(env) {
+  for (let tries = 0; tries < 30; tries++) {
+    const buf = new Uint32Array(6);
+    crypto.getRandomValues(buf);
+    const code = Array.from(buf, (x) => JOIN_CODE_CHARS[x % JOIN_CODE_CHARS.length]).join('');
+    const clash = await env.DB.prepare('SELECT id FROM classes WHERE join_code = ? COLLATE NOCASE').bind(code).first();
+    if (!clash) return code;
+  }
+  throw new Error('Could not make a unique class code');
+}
+
+async function uniqueStudentUsername(env, name) {
+  let stem = String(name || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
+  if (!stem) stem = 'kid';
+  if (!/^[a-z]/.test(stem)) stem = 'k' + stem;
+  for (let tries = 0; tries < 40; tries++) {
+    const candidate = (stem + randomDigits(4)).slice(0, 20);
+    const clash = await env.DB.prepare(
+      'SELECT id FROM members WHERE username = ? COLLATE NOCASE OR legacy_login = ? COLLATE NOCASE OR email = ? COLLATE NOCASE'
+    ).bind(candidate, candidate, studentEmail(candidate)).first();
+    if (!clash) return candidate;
+  }
+  throw new Error('Could not make a unique student login');
+}
 
 function publicUser(m, legacyOverride) {
   const role = roleOf(m);
@@ -61,6 +113,7 @@ function publicStudent(m) {
     program: cleanProgram(m.program),
     createdAt: m.created_at,
     lastLoginAt: m.last_login_at || null,
+    codeOnly: m.hash_scheme === 'none',
     progress: parseProgress(m.progress),
   };
 }
@@ -135,10 +188,10 @@ async function sendWelcomeEmail(env, row) {
       'Your free SenseAble teacher account is ready.',
       '',
       '1. Open your teacher dashboard: ' + site + '/member',
-      '2. Add your students (each gets a username and a 4-digit secret code).',
+      '2. Make your class and share one join code. Children join with the code and their name.',
       '3. Follow the SenseAble Manual for the Basic, Mid-Level and Advanced programs: ' + site + '/manual#teacher-basic',
       '',
-      'You can print student login cards, set each child\'s program, see progress at a glance, email progress reports to yourself and invite parents to follow their child.',
+      'You can print your class code and student login cards, set each child\'s program, see progress at a glance, email progress reports to yourself and invite parents to follow their child.',
       '',
       'SenseAble Phonics',
     ].join('\n');
@@ -147,10 +200,10 @@ async function sendWelcomeEmail(env, row) {
 <p>Your free <b>SenseAble teacher account</b> is ready.</p>
 <ol>
 <li>Open your teacher dashboard: ${emailButton(site + '/member', 'Open my class')}</li>
-<li>Add your students. Each child gets a username and a 4-digit secret code.</li>
+<li>Make your class and share one join code. Children join with the code and their name, or you can add each child with a login name and 4-digit secret code.</li>
 <li>Follow the <a href="${site}/manual#teacher-basic" style="color:#0B6EA8">SenseAble Manual</a> for the Basic, Mid-Level and Advanced programs.</li>
 </ol>
-<p>Print student login cards, set each child's program, watch progress, email reports to yourself and invite parents to follow their child.</p>`, site);
+<p>Print your class code and student login cards, set each child's program, watch progress, email reports to yourself and invite parents to follow their child.</p>`, site);
     return sendEmail(env, { to: row.email, subject: 'Welcome to your SenseAble teacher account', text, html });
   }
   const text = [
@@ -580,6 +633,138 @@ async function getStudents(context) {
   return json({ students: rows.map(publicStudent), limit, role: roleOf(adult) });
 }
 
+// ---------- Teacher class join code ----------
+
+async function getClassRow(env, teacherId) {
+  return env.DB.prepare(
+    `SELECT c.*, (SELECT COUNT(*) FROM classroom_students cs WHERE cs.teacher_id = c.teacher_id) AS student_count
+     FROM classes c WHERE c.teacher_id = ?`
+  ).bind(teacherId).first();
+}
+
+async function getClass(context) {
+  const { row: adult, error } = await getAdult(context);
+  if (error) return error;
+  if (!isTeacherRole(adult)) return err(403, 'Only teachers can make a class.');
+  const row = await getClassRow(context.env, adult.id);
+  return json({ class: row ? publicClass(row) : null });
+}
+
+async function createClass(context) {
+  const { request, env } = context;
+  const { row: adult, error } = await getAdult(context);
+  if (error) return error;
+  if (!isTeacherRole(adult)) return err(403, 'Only teachers can make a class.');
+  const body = await readJson(request);
+  if (!body) return err(400, 'Bad request body.');
+  const name = cleanClassName(body.name);
+  if (name.length < 1 || name.length > 60) return err(400, 'Please enter a class name (up to 60 characters).');
+  const existing = await env.DB.prepare('SELECT id FROM classes WHERE teacher_id = ?').bind(adult.id).first();
+  if (existing) return err(409, 'Your class already has a join code. Change its name or make a new code instead.');
+  const code = await makeJoinCode(env);
+  const now = new Date().toISOString();
+  await env.DB.prepare(
+    'INSERT INTO classes (teacher_id, name, join_code, program, created_at) VALUES (?, ?, ?, ?, ?)'
+  ).bind(adult.id, name, code, cleanProgram(body.program), now).run();
+  const row = await getClassRow(env, adult.id);
+  return json({ class: publicClass(row) });
+}
+
+async function updateClass(context) {
+  const { request, env } = context;
+  const { row: adult, error } = await getAdult(context);
+  if (error) return error;
+  if (!isTeacherRole(adult)) return err(403, 'Only teachers can make a class.');
+  const body = await readJson(request);
+  if (!body) return err(400, 'Bad request body.');
+  const current = await env.DB.prepare('SELECT * FROM classes WHERE teacher_id = ?').bind(adult.id).first();
+  if (!current) return err(404, 'Make a class first.');
+  const sets = [];
+  const binds = [];
+  if (body.name !== undefined) {
+    const name = cleanClassName(body.name);
+    if (name.length < 1 || name.length > 60) return err(400, 'Please enter a class name (up to 60 characters).');
+    sets.push('name = ?');
+    binds.push(name);
+  }
+  if (body.program !== undefined) {
+    sets.push('program = ?');
+    binds.push(cleanProgram(body.program));
+  }
+  if (body.newCode === true) {
+    sets.push('join_code = ?');
+    binds.push(await makeJoinCode(env));
+  }
+  if (body.joining !== undefined) {
+    sets.push('joining = ?');
+    binds.push(body.joining ? 1 : 0);
+  }
+  if (!sets.length) return err(400, 'Please choose a change to save.');
+  binds.push(current.id);
+  await env.DB.prepare(`UPDATE classes SET ${sets.join(', ')} WHERE id = ?`).bind(...binds).run();
+  const row = await getClassRow(env, adult.id);
+  return json({ class: publicClass(row) });
+}
+
+async function joinClass(context) {
+  const { request, env } = context;
+  // A school can share one IP, so allow several full classes plus retries.
+  if (await overLimit(context, 'classjoin', 300, 15)) return err(429, MSG_TOO_MANY);
+  const body = await readJson(request);
+  if (!body) return err(400, 'Bad request body.');
+  const code = cleanJoinCode(body.code);
+  const name = cleanChildName(body.name);
+  if (!JOIN_CODE_RE.test(code)) return err(400, 'Type the class code from your teacher. It has 6 letters and numbers, like K7M2QP.');
+  if (!validChildName(name)) return err(400, 'Type your first name or the name your teacher knows. Use letters, spaces, apostrophes, hyphens or periods, up to 40 characters.');
+  const cls = await env.DB.prepare(
+    `SELECT c.*, m.role AS teacher_role FROM classes c JOIN members m ON m.id = c.teacher_id WHERE c.join_code = ? COLLATE NOCASE`
+  ).bind(code).first();
+  if (!cls || !isTeacherRole({ role: cls.teacher_role })) {
+    return err(404, 'That class code is not right. Check it with your teacher and try again.');
+  }
+  const teacher = await env.DB.prepare('SELECT id, role FROM members WHERE id = ?').bind(cls.teacher_id).first();
+  if (!teacher || !isTeacherRole(teacher)) {
+    return err(404, 'That class code is not right. Check it with your teacher and try again.');
+  }
+  const rosterRes = await env.DB.prepare(
+    `SELECT m.id, m.name, m.username, m.email, m.legacy_login, m.role, m.program, m.plan, m.plan_status, m.plan_started_at, m.stripe_customer_id, m.hash_scheme, m.created_at
+     FROM classroom_students cs JOIN members m ON m.id = cs.student_id
+     WHERE cs.teacher_id = ? AND m.role = 'student' ORDER BY m.id ASC`
+  ).bind(teacher.id).all();
+  const roster = rosterRes.results || [];
+  const key = childNameKey(name);
+  const matches = roster.filter((s) => childNameKey(s.name) === key);
+  if (matches.length > 1) {
+    return err(409, 'More than one child in this class has that name. Ask your teacher to add a last initial to your name.');
+  }
+  let student = matches[0] || null;
+  let created = false;
+  const now = new Date().toISOString();
+  if (!student) {
+    if (Number(cls.joining) === 0) return err(403, 'This class is not taking new children now. Ask your teacher for help.');
+    if (roster.length >= MAX_CLASS) return err(400, 'This class is full. Ask your teacher for help.');
+    const username = await uniqueStudentUsername(env, name);
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO members (email, name, username, pass_hash, hash_scheme, role, program, plan, plan_status, added_by, progress, created_at)
+         VALUES (?, ?, ?, NULL, 'none', 'student', ?, 'free', 'free', ?, ?, ?)`
+      ).bind(studentEmail(username), name, username, cleanProgram(cls.program), teacher.id, JSON.stringify(EMPTY_PROGRESS), now),
+      env.DB.prepare(
+        `INSERT INTO classroom_students (teacher_id, student_id, created_at) SELECT ?, id, ? FROM members WHERE username = ? COLLATE NOCASE`
+      ).bind(teacher.id, now, username),
+    ]);
+    student = await env.DB.prepare('SELECT * FROM members WHERE username = ? COLLATE NOCASE').bind(username).first();
+    if (!student) return err(500, 'The login was not saved. Please try again.');
+    created = true;
+  }
+  await env.DB.prepare('UPDATE members SET last_login_at = ? WHERE id = ?').bind(now, student.id).run();
+  student = { ...student, last_login_at: now };
+  const clearKeys = [...new Set([student.email, student.username, student.legacy_login].filter(Boolean).map((k) => String(k).toLowerCase()))];
+  if (clearKeys.length) await env.DB.batch(clearKeys.map((k) => env.DB.prepare('DELETE FROM login_attempts WHERE login_key = ?').bind(k)));
+  const token = await createSession(env, student.id);
+  return json({ user: publicUser(student), created }, 200, { 'Set-Cookie': sessionCookie(token) });
+}
+
 async function createStudent(context) {
   const { request, env } = context;
   const { row: adult, error } = await getAdult(context);
@@ -666,6 +851,7 @@ async function purgeMembers(env, ids, { keys = [], emails = [] } = {}) {
     stmts.push(env.DB.prepare('DELETE FROM invites WHERE student_id = ? OR invited_by = ?').bind(id, id));
     stmts.push(env.DB.prepare('DELETE FROM family_links WHERE parent_id = ? OR student_id = ?').bind(id, id));
     stmts.push(env.DB.prepare('DELETE FROM classroom_students WHERE teacher_id = ? OR student_id = ?').bind(id, id));
+    stmts.push(env.DB.prepare('DELETE FROM classes WHERE teacher_id = ?').bind(id));
     stmts.push(env.DB.prepare('DELETE FROM password_resets WHERE member_id = ?').bind(id));
     stmts.push(env.DB.prepare('DELETE FROM sessions WHERE member_id = ?').bind(id));
     stmts.push(env.DB.prepare('DELETE FROM members WHERE id = ?').bind(id));
@@ -1103,6 +1289,10 @@ const ROUTES = {
   'PUT progress': putProgress,
   'GET lessons': lessons,
   'GET students': getStudents,
+  'GET class': getClass,
+  'POST class': createClass,
+  'PATCH class': updateClass,
+  'POST class/join': joinClass,
   'POST students': createStudent,
   'PATCH students': updateStudent,
   'DELETE students': removeStudent,

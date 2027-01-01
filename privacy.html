@@ -58,7 +58,7 @@
           <div class="policy-summary">
             <h2>The short version</h2>
             <ul>
-              <li><b>Children do not need an email address.</b> A parent or teacher makes the child's login with a first name, a login name and a 4 to 6 digit secret code. We store only a one-way hash of the code, never the code itself.</li>
+              <li><b>Children do not need an email address.</b> A parent or teacher makes the child's login. A child can also join their teacher's class with the class code and their name. When a secret code is set, we store only a one-way hash of it, never the code itself.</li>
               <li><b>We store only what the member area needs:</b> adult account details, child login details, class and family links, and play progress. No ads. No tracking. We never sell data.</li>
               <li><b>You can delete a child or an adult account at any time.</b> Remove one child in <b>My children</b> or <b>My class</b>. Delete a whole adult account in <b>Account</b> → <b>Delete my account</b>, or email <a href="mailto:info@senseable.com">info@senseable.com</a>.</li>
             </ul>
@@ -72,8 +72,8 @@
           <p>We collect only the data we need to run the member area, save progress and send the emails you ask for.</p>
           <ul>
             <li><b>Adult account data (parent or teacher):</b> your name, email address, account type, a one-way hash of your password, the date you joined, your last sign-in date, and your plan details (plan type, status, start date, and Stripe customer and subscription IDs). We never store your password or card number.</li>
-            <li><b>Child (student) data:</b> the child's first name or nickname, login name, a one-way hash of the 4 to 6 digit secret code, program level, play progress (letters played, lessons marked done, game scores, stars and rewards), the date the login was made, the last sign-in date, and which parent or teacher made and follows the login. Children do not give a real email address. We store an internal placeholder address (<span class="policy-code">login-name@students.senseable.local</span>) only to keep logins unique. It is never shown to families and cannot receive mail.</li>
-            <li><b>Class and family links:</b> which children belong to which parent or teacher account. When a teacher invites a parent, we store the parent's email address, a one-way hash of the invite token and the expiry date.</li>
+            <li><b>Child (student) data:</b> the child's first name or nickname, login name, a one-way hash of the 4 to 6 digit secret code when one is set, program level, play progress (letters played, lessons marked done, game scores, stars and rewards), the date the login was made, the last sign-in date, and which parent or teacher made and follows the login. Children do not give a real email address. We store an internal placeholder address (<span class="policy-code">login-name@students.senseable.local</span>) only to keep logins unique. It is never shown to families and cannot receive mail.</li>
+            <li><b>Class and family links:</b> which children belong to which parent or teacher account. If a teacher makes a class, we store the class name, the class join code, the starting program and which children joined with the code. When a teacher invites a parent, we store the parent's email address, a one-way hash of the invite token and the expiry date.</li>
             <li><b>Play data:</b> letters played, lessons marked done, game scores, stars earned, and rewards already shown. For an adult account, this includes its own progress if the account is an old member.</li>
             <li><b>Old member data:</b> if you had an account on the old SenseAble website, we moved your name, email, old username, password hash, old user ID and the amount you paid on the old site so your old sign-in keeps working.</li>
             <li><b>Waitlist data:</b> if you join the waitlist, we store your name, email address and plan choice.</li>
@@ -81,12 +81,12 @@
             <li><b>Sign-in and safety records:</b> one secure session cookie keeps you signed in; we store a one-way hash of the session token. We store one-way hashes of password reset and invite tokens. To stop guessing and spam, we keep a short record of failed sign-ins (the email or login name tried) and a short-lived one-way key built from your IP address for public forms.</li>
             <li><b>Saved on your device:</b> your browser may store Letter Lab progress, game scores and practice history, comfort settings, the manual passport and pack purchases. You can clear them in your browser settings. Deleting your account also clears saved settings and progress on this device, except paid pack purchases.</li>
           </ul>
-          <p>Children do not need to give us an email address or any other personal data. An adult (a parent, guardian or teacher) creates the child's login and looks after the account.</p>
+          <p>Children do not need to give us an email address. A parent, guardian or teacher makes the child's login and looks after the account. A child can join a teacher's class with the class code and their name. We ask a child for only a name to join and play.</p>
 
           <h2>How we use it</h2>
           <ul>
             <li>To sign you in and keep each child's progress on every device.</li>
-            <li>To show your class or family list, set each child's program, and show progress, stars and rewards.</li>
+            <li>To show your class or family list, let children join a teacher's class with the class code and their name, set each child's program, and show progress, stars and rewards.</li>
             <li>To send the emails you ask for: a welcome email when you make an account, password reset links, progress or class reports you request, and parent invitations sent by a teacher.</li>
             <li>To keep accounts safe (limit guessing and spam), show your plan, and give you support.</li>
           </ul>
@@ -105,7 +105,8 @@
           <h2 id="how-long">How long we keep it</h2>
           <ul>
             <li><b>Adult account data:</b> kept while your account is open. When you delete your account, it is removed from the live database at once.</li>
-            <li><b>Child login data and play data:</b> kept while the child's login is linked to a parent or teacher account. Remove one child or delete the adult account to delete it. Play progress saved on a device stays until you clear it in the browser.</li>
+            <li><b>Child login data and play data:</b> kept while the child's login is linked to a parent or teacher account. Remove one child or delete the adult account to delete it. Remove one child in <b>My class</b> to delete a child who joined with a class code, or delete the teacher's adult account to delete the whole class. Play progress saved on a device stays until you clear it in the browser.</li>
+            <li><b>Class join codes:</b> kept while the teacher's class is open. Deleted with the teacher's account. A teacher can stop new children joining or make a new code at any time. Children already in the class can still sign in with the code after joining stops. A new code stops the old code at once.</li>
             <li><b>Sign-in sessions:</b> kept for up to 30 days, or until you sign out. Deleted with the account.</li>
             <li><b>Password reset links:</b> expire after 30 minutes and stop working. A used link is deleted at once, and all reset links are removed with the account.</li>
             <li><b>Parent invitations:</b> expire after 7 days and stop working. Used invitations are deleted at once, and invitations linked to a deleted account or child are removed with them.</li>
@@ -124,26 +125,26 @@
             <li>Tap <b>Delete my account</b>.</li>
             <li>Type your password to confirm, then tap <b>Yes, delete everything</b>.</li>
           </ol>
-          <p>This deletes your adult account, your own play data and every child login you made. If another parent or teacher follows one of those children, their link is removed too. If you have a paid plan, we cancel it first so you are not billed again. The live database deletes the data at once and you cannot get it back. Automatic Cloudflare backups age out in 7 to 30 days.</p>
+          <p>This deletes your adult account, your own play data and every child login you made. For a teacher, it also deletes the class and its join code. If another parent or teacher follows one of those children, their link is removed too. If you have a paid plan, we cancel it first so you are not billed again. The live database deletes the data at once and you cannot get it back. Automatic Cloudflare backups age out in 7 to 30 days.</p>
           <p><b>Remove one child or student:</b> open <b>My children</b> (parent) or <b>My class</b> (teacher) and tap <b>Remove child</b> or <b>Remove student</b>. If no other parent or teacher is linked to that child, this deletes the child's login, name and play data at once. If another adult is still linked, only your link is removed and the child's login stays for them.</p>
           <p><b>If you cannot sign in, or want us to delete data:</b> email <a href="mailto:info@senseable.com">info@senseable.com</a> from the email on the account, or use the <a href="/contact">contact page</a>. Put "Delete my account" or "Delete my child's login" in the subject. Tell us the account email or the child's login name. We will confirm and delete it within 30 days, usually within 7 days. We may ask one simple question to make sure you are the parent, guardian or account holder first.</p>
           <p><b>Your other rights:</b> you can ask us to show you the data we hold about you or correct it. Email <a href="mailto:info@senseable.com">info@senseable.com</a> from the email on your account. We answer within 30 days. Some records may be kept if the law requires it.</p>
 
           <h2 id="children">Children's privacy</h2>
-          <p>SenseAble is made for children to use with a parent, guardian or teacher. A child does not make an account alone. An adult makes the account and looks after it. A child cannot delete an account. The member area tells a child to ask a parent or teacher.</p>
+          <p>SenseAble is made for children to use with a parent, guardian or teacher. A child does not make an account alone. A parent or teacher makes the account and looks after it. A teacher can make a class and share one class code. A child can then join that class with the code and their name. Share the code only with the class. A teacher can stop new children joining or make a new code if the code was shared too widely; children already in the class can still sign in. A child cannot delete an account. The member area tells a child to ask a parent or teacher.</p>
 
           <h3>What we store about a child</h3>
           <ul>
-            <li>A first name or nickname, as typed by the parent or teacher.</li>
-            <li>A login name and a secret code. We store only a one-way hash of the code, never the code itself.</li>
-            <li>The program level (Basic, Mid-Level or Advanced), the date the login was made, the last sign-in date, and which parent or teacher made and follows the login.</li>
+            <li>A first name or nickname, as typed by the parent or teacher, or by the child when joining with a class code.</li>
+            <li>A login name and, when one is set, a secret code. We store only a one-way hash of the secret code, never the code itself. A child who joins with a class code signs in with the class code and their name.</li>
+            <li>The program level (Basic, Mid-Level or Advanced), the date the login was made, the last sign-in date, which parent or teacher made and follows the login, and the class joined with a class code.</li>
             <li>Play data: letters played, lessons marked done, game scores, stars and rewards.</li>
             <li>No real email address, no phone number, no photos, no home address and no location. The login uses an internal placeholder address that cannot receive mail. A child never gets email from us.</li>
           </ul>
 
           <h3>How long we keep a child's data</h3>
           <ul>
-            <li>We keep the child's login and play data while a parent or teacher account stays linked to it.</li>
+            <li>We keep the child's login and play data while a parent or teacher account stays linked to it. We keep a teacher's class code while the class is open; it is deleted with the teacher's account.</li>
             <li>A parent or teacher can remove one child at any time in the member area (<b>My children</b> for parents, <b>My class</b> for teachers). If no other parent or teacher is linked to the child, removal deletes the child's login, name and play data at once. If another parent or teacher is still linked, the child's login stays for them and only your link is removed.</li>
             <li>When an adult deletes their account, we delete the adult account, its play data and every child login that adult made. If another parent or teacher follows one of those children, their link is removed too. This happens at once in the live database; automatic Cloudflare backups age out in 7 to 30 days.</li>
             <li>If we close the Website, we will delete member data or tell you how to ask for a copy first.</li>

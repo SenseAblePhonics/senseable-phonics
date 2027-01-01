@@ -1777,3 +1777,36 @@ html.comfort-calm .cloud, html.comfort-calm .g-float { display: none !important;
 .ws-rule-line { display: flex; align-items: center; gap: 10px; }
 .ws-rule-line p { margin: 0; }
 .ws-sym { flex: none; width: 56px; height: 56px; object-fit: contain; background: #fff; border: 2px solid #D6E2F0; border-radius: 12px; padding: 3px; box-sizing: border-box; }
+
+/* ---------- Class join code (teacher class screen and student login) ---------- */
+.mb-class-setup { border: 3px solid #FFE08A; background: linear-gradient(180deg, #FFFDF3 0%, #FFFFFF 100%); }
+.mb-class-card { border: 3px solid #FFE08A; background: linear-gradient(180deg, #FFFDF3 0%, #FFFFFF 100%); }
+.mb-class-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+.mb-class-top > div:first-child { flex: 1 1 260px; min-width: 0; }
+.mb-class-kicker { display: inline-block; font-weight: 800; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--sky-deep); margin-bottom: 4px; }
+.mb-class-code-box { flex: 0 0 auto; background: #fff; border: 3px dashed #F2C14E; border-radius: 22px; padding: 14px 22px; text-align: center; box-shadow: 0 8px 18px rgba(31, 42, 87, .08); }
+.mb-class-code-label { display: block; font-weight: 800; font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 4px; }
+.mb-join-code { display: block; font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1; letter-spacing: .16em; color: var(--ink); overflow-wrap: anywhere; }
+.mb-class-actions { margin-top: 14px; }
+.mb-class-note { margin-top: 12px; border-radius: 14px; padding: 10px 14px; background: #FFF7E6; font-weight: 700; font-size: .92rem; color: var(--ink-2); line-height: 1.5; }
+.mb-class-settings { margin-top: 14px; border-top: 1.5px dashed rgba(31, 42, 87, .14); padding-top: 8px; }
+.mb-class-settings summary { cursor: pointer; font-family: var(--font-display); font-weight: 800; color: var(--ink-2); padding: 6px 0; min-height: 44px; display: flex; align-items: center; }
+.mb-class-settings .mb-edit-form { margin-top: 10px; }
+.mb-class-code-box.is-paused { border-color: #C9D6E5; background: #F7FAFF; box-shadow: none; }
+.mb-class-code-box.is-paused .mb-join-code { color: var(--ink-soft); }
+.mb-class-toggle { margin-top: 16px; padding-top: 12px; border-top: 1.5px dashed rgba(31, 42, 87, .12); display: grid; gap: 8px; justify-items: start; }
+.mb-class-toggle .mb-sub { margin-bottom: 0; }
+.mb-class-rotate { margin-top: 16px; padding-top: 12px; border-top: 1.5px dashed rgba(31, 42, 87, .12); display: grid; gap: 8px; justify-items: start; }
+.mb-class-rotate .mb-sub { margin-bottom: 0; }
+.student-tabs { display: flex; width: 100%; margin-bottom: 18px; }
+.student-tabs button { flex: 1; min-height: 44px; }
+.student-form input#stClassCode { text-transform: uppercase; letter-spacing: .12em; font-weight: 800; }
+.pl-card-tip { margin: 0 0 8px; font-weight: 800; font-size: .84rem; color: var(--ink-soft); }
+.pl-join-code { font-family: var(--font-display); font-weight: 800; font-size: 2.2rem; line-height: 1; letter-spacing: .14em; text-align: center; background: #fff; border-radius: 14px; padding: 12px 10px; margin: 0 0 10px; color: var(--ink); overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .mb-class-top { align-items: stretch; }
+  .mb-class-code-box { width: 100%; }
+}
+@media (max-width: 760px) {
+  .student-login-grid .student-card { order: -1; }
+}

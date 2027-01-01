@@ -63,15 +63,34 @@ function input(id, attrs = {}) {
   return h('input', { id, name: id, ...attrs });
 }
 
-// ---------- Student sign in (username + 4–6 digit secret code) ----------
+// ---------- Student sign in (class code + name, or login card) ----------
 function mountStudent(host) {
   const box = statusBoxes();
+  const params = new URLSearchParams(location.search);
+  const codeFromUrl = String(params.get('class') || params.get('code') || '').trim().toUpperCase().replace(/[\s-]+/g, '');
+
+  const tabClass = h('button', { type: 'button', role: 'tab', id: 'stTabClass', 'aria-controls': 'stClassForm', 'aria-selected': 'true' }, 'Class code');
+  const tabCard = h('button', { type: 'button', role: 'tab', id: 'stTabCard', 'aria-controls': 'stLoginForm', 'aria-selected': 'false' }, 'Login card');
+  const tabs = h('div', { class: 'auth-tabs student-tabs', role: 'tablist', 'aria-label': 'Choose how to sign in' }, tabClass, tabCard);
+
+  // Join a teacher's class with one code and a name.
+  const classCode = input('stClassCode', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '12', placeholder: 'K7M2QP', required: true });
+  const className = input('stClassName', { type: 'text', autocomplete: 'off', autocapitalize: 'words', maxlength: '40', placeholder: 'Maya', required: true });
+  const classBtn = h('button', { class: 'btn btn--coral btn--block btn--lg', type: 'submit' }, '▶ Let’s play!');
+  const classForm = h('form', { id: 'stClassForm', class: 'student-form', role: 'tabpanel', 'aria-labelledby': 'stTabClass', novalidate: true },
+    h('div', { class: 'student-form-row' },
+      field('stClassCode', 'Class code', classCode, 'The 6 letters and numbers from your teacher.'),
+      field('stClassName', 'Your name', className, 'The name your teacher knows.')
+    ),
+    classBtn,
+    h('p', { class: 'auth-help' }, 'Ask your teacher if you do not know the class code. Have a login card? Tap Login card.')
+  );
+
+  // Sign in with a printed login card (login name + secret code).
   const user = input('stUser', { type: 'text', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', maxlength: '20', placeholder: 'maya', required: true });
   const pin = input('stPin', { type: 'password', inputmode: 'numeric', pattern: '[0-9]*', autocomplete: 'current-password', maxlength: '6', placeholder: '4 numbers', required: true });
-  const btn = h('button', { class: 'btn btn--coral btn--block btn--lg', type: 'submit' }, '▶ Let’s play!');
-
-  const form = h('form', { class: 'student-form', novalidate: true },
-    box.err, box.ok,
+  const btn = h('button', { class: 'btn btn--coral btn--block btn--lg', type: 'submit', id: 'stLoginBtn' }, '▶ Let’s play!');
+  const cardForm = h('form', { id: 'stLoginForm', class: 'student-form', role: 'tabpanel', 'aria-labelledby': 'stTabCard', hidden: true, novalidate: true },
     h('div', { class: 'student-form-row' },
       field('stUser', 'Your name', user, 'The name on your login card.'),
       field('stPin', 'Secret code', pin, 'Your 4 numbers.')
@@ -80,7 +99,36 @@ function mountStudent(host) {
     h('p', { class: 'auth-help' }, 'Tip: you can tap the eye in your browser to check your code. Ask a grown-up if it does not work.')
   );
 
-  form.addEventListener('submit', async (e) => {
+  let tab = 'class';
+  function renderTabs() {
+    const isClass = tab === 'class';
+    tabClass.setAttribute('aria-selected', String(isClass));
+    tabCard.setAttribute('aria-selected', String(!isClass));
+    classForm.hidden = !isClass;
+    cardForm.hidden = isClass;
+    box.clear();
+  }
+  tabClass.addEventListener('click', () => { tab = 'class'; renderTabs(); });
+  tabCard.addEventListener('click', () => { tab = 'card'; renderTabs(); });
+
+  classForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    box.clear();
+    const code = classCode.value.trim().toUpperCase().replace(/[\s-]+/g, '');
+    const name = className.value.trim().replace(/\s+/g, ' ');
+    if (!/^[A-Z2-9]{6}$/.test(code)) return box.error('Type the class code from your teacher. It has 6 letters and numbers, like K7M2QP.');
+    if (!name) return box.error('Type your name.');
+    classBtn.disabled = true; classBtn.textContent = 'Joining…';
+    const res = await api('class/join', { method: 'POST', body: { code, name } });
+    classBtn.disabled = false; classBtn.textContent = '▶ Let’s play!';
+    if (!res.ok) {
+      box.error(res.status === 404 ? 'That class code is not right. Check it with your teacher and try again.' : (res.data.error || 'Something went wrong. Please try again.'));
+      return;
+    }
+    location.href = '/member';
+  });
+
+  cardForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     box.clear();
     const name = user.value.trim().toLowerCase();
@@ -97,10 +145,12 @@ function mountStudent(host) {
     location.href = '/member';
   });
 
-  host.replaceChildren(form);
+  host.replaceChildren(tabs, box.err, box.ok, classForm, cardForm);
   showSignedInBanner(host);
-  const first = new URLSearchParams(location.search).get('user');
-  if (first) user.value = first;
+  const first = params.get('user');
+  if (first) { user.value = first; tab = 'card'; }
+  if (codeFromUrl) classCode.value = codeFromUrl;
+  renderTabs();
 }
 
 // ---------- Parent and teacher sign in / create account ----------

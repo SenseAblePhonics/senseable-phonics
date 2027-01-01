@@ -78,6 +78,16 @@ CREATE TABLE IF NOT EXISTS invites (
   expires_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS classes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  teacher_id INTEGER NOT NULL UNIQUE REFERENCES members(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  join_code TEXT NOT NULL UNIQUE COLLATE NOCASE, -- 6 characters children type to join
+  program TEXT NOT NULL DEFAULT 'basic',        -- starting program for new children
+  joining INTEGER NOT NULL DEFAULT 1,           -- 1 = new children can join, 0 = sign-in only
+  created_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_sessions_member ON sessions(member_id);
 CREATE INDEX IF NOT EXISTS idx_password_resets_member ON password_resets(member_id);
 CREATE INDEX IF NOT EXISTS idx_members_legacy_login ON members(legacy_login COLLATE NOCASE);

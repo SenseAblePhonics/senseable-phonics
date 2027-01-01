@@ -242,6 +242,103 @@ if (tok2) {
   await call('POST', '/api/logout');
 }
 
+// ---------- Teacher class join code ----------
+const classTeacherEmail = `class-teacher-${stamp}@example.com`;
+const ctSignup = await call('POST', '/api/signup', { name: 'Class Teacher', email: classTeacherEmail, password, role: 'teacher' });
+check('class flow: teacher signs up 200', ctSignup.status === 200 && ctSignup.data.user.role === 'teacher', ctSignup);
+const noClass = await call('GET', '/api/class');
+check('class flow: no class at first', noClass.status === 200 && noClass.data.class === null, noClass);
+const classNoName = await call('POST', '/api/class', { name: '', program: 'basic' });
+check('class flow: class needs a name 400', classNoName.status === 400, classNoName);
+const classMade = await call('POST', '/api/class', { name: 'Room 12', program: 'mid' });
+const classInfo = classMade.data && classMade.data.class;
+check('class flow: teacher makes class with 6-char code', classMade.status === 200 && classInfo && classInfo.name === 'Room 12' && classInfo.program === 'mid' && /^[A-Z2-9]{6}$/.test(classInfo.joinCode) && classInfo.studentCount === 0, classMade);
+const classAgain = await call('POST', '/api/class', { name: 'Room 13' });
+check('class flow: second class 409', classAgain.status === 409, classAgain);
+await call('POST', '/api/logout');
+
+if (inviteToken) {
+  const parentClassLogin = await call('POST', '/api/login', { email: parentEmail, password });
+  const parentClass = await call('GET', '/api/class');
+  check('class flow: parent cannot use class codes 403', parentClassLogin.status === 200 && parentClass.status === 403, parentClass);
+  const parentMakeClass = await call('POST', '/api/class', { name: 'Nope' });
+  check('class flow: parent cannot make a class 403', parentMakeClass.status === 403, parentMakeClass);
+  await call('POST', '/api/logout');
+}
+
+const codeTypo = classInfo.joinCode.slice(0, 5) + (classInfo.joinCode[5] === '2' ? '3' : '2');
+const joinBadFormat = await call('POST', '/api/class/join', { code: 'ABC', name: 'Maya' });
+check('class flow: join bad code format 400 and shows a valid example', joinBadFormat.status === 400 && /K7M2QP/.test(joinBadFormat.data.error || ''), joinBadFormat);
+const joinBadName = await call('POST', '/api/class/join', { code: classInfo.joinCode, name: '<script>!' });
+check('class flow: join bad name 400', joinBadName.status === 400, joinBadName);
+const joinWrong = await call('POST', '/api/class/join', { code: codeTypo, name: 'Maya' });
+check('class flow: join wrong code 404', joinWrong.status === 404, joinWrong);
+const joinMissingName = await call('POST', '/api/class/join', { code: classInfo.joinCode, name: '   ' });
+check('class flow: join missing name 400', joinMissingName.status === 400, joinMissingName);
+const codeSpaced = ' ' + classInfo.joinCode.slice(0, 3).toLowerCase() + '-' + classInfo.joinCode.slice(3).toLowerCase() + ' ';
+const joinOne = await call('POST', '/api/class/join', { code: codeSpaced, name: 'Maya' });
+const firstChild = joinOne.data && joinOne.data.user;
+check('class flow: child joins with code and name', joinOne.status === 200 && firstChild && firstChild.role === 'student' && firstChild.name === 'Maya' && firstChild.program === 'mid' && firstChild.email === '' && joinOne.data.created === true && cookie !== '', joinOne);
+check('class flow: child gets a safe login name', /^[a-z][a-z0-9]{2,19}$/.test(firstChild && firstChild.username), firstChild && firstChild.username);
+const childMe = await call('GET', '/api/me');
+check('class flow: joined child is signed in', childMe.status === 200 && childMe.data.user.id === firstChild.id, childMe);
+const childGetClass = await call('GET', '/api/class');
+check('class flow: student cannot see class code 403', childGetClass.status === 403, childGetClass);
+const childMakeClass = await call('POST', '/api/class', { name: 'Nope' });
+check('class flow: student cannot make a class 403', childMakeClass.status === 403, childMakeClass);
+await call('POST', '/api/logout');
+const joinAgain = await call('POST', '/api/class/join', { code: classInfo.joinCode, name: '  maya  ' });
+check('class flow: same name signs in to same child', joinAgain.status === 200 && joinAgain.data.created === false && joinAgain.data.user.id === firstChild.id && joinAgain.data.user.username === firstChild.username, joinAgain);
+await call('POST', '/api/logout');
+const joinTwo = await call('POST', '/api/class/join', { code: classInfo.joinCode, name: 'Jay' });
+check('class flow: second child joins', joinTwo.status === 200 && joinTwo.data.created === true && joinTwo.data.user.id !== firstChild.id, joinTwo);
+await call('POST', '/api/logout');
+
+const ctLogin = await call('POST', '/api/login', { email: classTeacherEmail, password });
+check('class flow: class teacher login 200', ctLogin.status === 200, ctLogin);
+const ctClass = await call('GET', '/api/class');
+check('class flow: class shows two students and code', ctClass.status === 200 && ctClass.data.class.studentCount === 2 && ctClass.data.class.joinCode === classInfo.joinCode, ctClass);
+const ctStudents = await call('GET', '/api/students');
+check('class flow: teacher sees joined children', ctStudents.status === 200 && ctStudents.data.students.length === 2 && ctStudents.data.students.some((s) => s.name === 'Maya' && s.codeOnly === true) && ctStudents.data.students.some((s) => s.name === 'Jay' && s.codeOnly === true), ctStudents);
+const classPatch = await call('PATCH', '/api/class', { name: 'Room 12 Reading', program: 'advanced' });
+check('class flow: teacher renames class and program', classPatch.status === 200 && classPatch.data.class.name === 'Room 12 Reading' && classPatch.data.class.program === 'advanced', classPatch);
+const classRotate = await call('PATCH', '/api/class', { newCode: true });
+const newCode = classRotate.data && classRotate.data.class && classRotate.data.class.joinCode;
+check('class flow: new code is different 6 chars', classRotate.status === 200 && /^[A-Z2-9]{6}$/.test(newCode) && newCode !== classInfo.joinCode, classRotate);
+const oldCodeJoin = await call('POST', '/api/class/join', { code: classInfo.joinCode, name: 'Old Code Kid' });
+check('class flow: old code stops working 404', oldCodeJoin.status === 404, oldCodeJoin);
+const dupManualUser = `m2${stamp}`.slice(0, 20);
+const dupManual = await call('POST', '/api/students', { name: 'Maya', username: dupManualUser, pin: '4821', program: 'basic' });
+check('class flow: teacher adds a second child named Maya', dupManual.status === 200, dupManual);
+const dupJoin = await call('POST', '/api/class/join', { code: newCode, name: 'MAYA' });
+check('class flow: duplicate name asks teacher for help 409', dupJoin.status === 409 && /more than one child/i.test(dupJoin.data.error || ''), dupJoin);
+await call('POST', '/api/logout');
+const newJoin = await call('POST', '/api/class/join', { code: newCode, name: 'New Kid' });
+check('class flow: new code works and uses new class program', newJoin.status === 200 && newJoin.data.created === true && newJoin.data.user.program === 'advanced', newJoin);
+await call('POST', '/api/logout');
+const ctLogin2 = await call('POST', '/api/login', { email: classTeacherEmail, password });
+check('class flow: class teacher login again 200', ctLogin2.status === 200, ctLogin2);
+const stopJoining = await call('PATCH', '/api/class', { joining: false });
+check('class flow: teacher stops new children joining', stopJoining.status === 200 && stopJoining.data.class.joining === false, stopJoining);
+const blockedJoin = await call('POST', '/api/class/join', { code: newCode, name: 'Blocked Kid' });
+check('class flow: new child blocked when joining is off 403', blockedJoin.status === 403 && /not taking new children/i.test(blockedJoin.data.error || ''), blockedJoin);
+const existingJoinOff = await call('POST', '/api/class/join', { code: newCode, name: 'New Kid' });
+check('class flow: existing child still signs in when joining is off', existingJoinOff.status === 200 && existingJoinOff.data.created === false && existingJoinOff.data.user.name === 'New Kid', existingJoinOff);
+await call('POST', '/api/logout');
+const ctLogin3 = await call('POST', '/api/login', { email: classTeacherEmail, password });
+check('class flow: class teacher login third time 200', ctLogin3.status === 200, ctLogin3);
+const openJoining = await call('PATCH', '/api/class', { joining: true });
+check('class flow: teacher allows new children again', openJoining.status === 200 && openJoining.data.class.joining === true, openJoining);
+const allowedJoin = await call('POST', '/api/class/join', { code: newCode, name: 'Allowed Kid' });
+check('class flow: new child can join after joining is on', allowedJoin.status === 200 && allowedJoin.data.created === true, allowedJoin);
+await call('POST', '/api/logout');
+const ctLogin4 = await call('POST', '/api/login', { email: classTeacherEmail, password });
+check('class flow: class teacher login fourth time 200', ctLogin4.status === 200, ctLogin4);
+const ctDel = await call('DELETE', '/api/account', { confirm: true, password });
+check('class flow: teacher deletes account and class 200', ctDel.status === 200 && ctDel.data.ok === true && cookie === '', ctDel);
+const joinDeleted = await call('POST', '/api/class/join', { code: newCode, name: 'After Delete' });
+check('class flow: class code stops after teacher deletes 404', joinDeleted.status === 404, joinDeleted);
+
 // ---------- Deleting an adult account and its data ----------
 // Uses the throw-away accounts made above, so no extra signups are needed.
 const kidSelfDelLogin = await call('POST', '/api/login', { email: studentUser, password: '9152' });

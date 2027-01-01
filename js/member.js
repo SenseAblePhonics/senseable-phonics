@@ -53,6 +53,8 @@ const state = {
   students: [],
   studentsLoaded: false,
   studentsLimit: 8,
+  classInfo: null,
+  classLoaded: false,
   pins: {},
   inviteLinks: {},
   editId: null,
@@ -192,6 +194,16 @@ async function syncLocalLetters() {
   else state.progress.letters = merged;
 }
 
+async function loadClass(force = false) {
+  if (roleKey() !== 'teacher') { state.classInfo = null; return; }
+  if (state.classLoaded && !force) return;
+  const res = await api('class');
+  if (res.ok) {
+    state.classInfo = res.data.class || null;
+    state.classLoaded = true;
+  }
+}
+
 async function loadLessons() {
   if (state.lessons.length) return;
   const res = await api('lessons');
@@ -233,6 +245,7 @@ async function enterApp() {
     if (role === 'student') await syncLocalLetters();
     await loadLessons();
     if (role !== 'student') await loadStudents(true);
+    if (role === 'teacher') await loadClass(true);
   } catch (e) { /* dashboard still renders with whatever we have */ }
   bootView.hidden = true;
   authView.hidden = true;
@@ -1007,7 +1020,7 @@ function viewAccount() {
   );
 
   const noteText = role === 'student'
-    ? 'Your teacher or parent looks after your account. Ask them if you need a new secret code. To remove this login, ask your parent or teacher; they can delete it in My children or My class.'
+    ? 'Your teacher or parent looks after your account. Use your class code and name to sign in again. Ask your teacher or parent if you need help or a new secret code. To remove this login, ask your parent or teacher; they can delete it in My children or My class.'
     : role === 'teacher'
       ? 'Teacher accounts are free during our launch. Need a whole-school plan or more students? Email info@senseable.com and we will help you set up. To update your name or email, use the contact page.'
       : 'Use Manage or cancel my plan to change or cancel a paid plan, or email info@senseable.com. To update your name or email, use the contact page.';
@@ -1142,6 +1155,24 @@ function printNodes(nodes) {
 function loginCardNode(student) {
   const prog = programById(student.program || 'basic');
   const pin = state.pins[student.id];
+  const cls = state.classInfo;
+  const useClassCode = !!(cls && student.codeOnly);
+  const rows = useClassCode
+    ? [
+        h('p', { class: 'pl-card-tip' }, 'Tap Class code. Then type:'),
+        h('dl', { class: 'pl-card-rows' },
+          h('dt', null, 'Class code'), h('dd', null, cls.joinCode),
+          h('dt', null, 'Your name'), h('dd', null, student.name || '—')
+        ),
+        h('p', { class: 'pl-card-foot' }, 'Type the class code, then your name. Ask your teacher for help.')
+      ]
+    : [
+        h('dl', { class: 'pl-card-rows' },
+          h('dt', null, 'Your name'), h('dd', null, student.username || '—'),
+          h('dt', null, 'Secret code'), h('dd', null, pin || '________')
+        ),
+        h('p', { class: 'pl-card-foot' }, 'Keep this card safe. Ask your teacher or parent for help.')
+      ];
   return h('article', { class: 'pl-card', style: `--tint:${prog.tint};--ink-c:${prog.ink}` },
     h('div', { class: 'pl-card-flag' }, 'SenseAble Phonics · Login card'),
     h('div', { class: 'pl-card-head' },
@@ -1152,24 +1183,57 @@ function loginCardNode(student) {
       )
     ),
     h('p', { class: 'pl-card-site' }, 'Go to ', h('b', null, 'senseable.com/student')),
-    h('dl', { class: 'pl-card-rows' },
-      h('dt', null, 'Your name'), h('dd', null, student.username || '—'),
-      h('dt', null, 'Secret code'), h('dd', null, pin || '________')
-    ),
-    h('p', { class: 'pl-card-foot' }, 'Keep this card safe. Ask your teacher or parent for help.')
+    ...rows
   );
 }
 
 function printOneCard(student) {
-  if (!state.pins[student.id]) flash('ok', 'Tip: use Edit → New secret code to print the code on the card. You can also write it in by hand.');
+  const usesClassCode = !!(state.classInfo && student.codeOnly);
+  if (!state.pins[student.id] && !usesClassCode) flash('ok', 'Tip: use Edit → New secret code to print the code on the card. You can also write it in by hand.');
   printNodes([h('div', { class: 'pl-sheet pl-sheet--one' }, loginCardNode(student))]);
 }
 
 function printAllCards() {
   if (!state.students.length) return;
-  const missing = state.students.filter((s) => !state.pins[s.id]).length;
+  const missing = state.students.filter((s) => !state.pins[s.id] && !(state.classInfo && s.codeOnly)).length;
   if (missing) flash('ok', `${missing} card(s) show a blank line for the code. Use Edit → New secret code to print the code, or write it in by hand.`);
   printNodes([h('div', { class: 'pl-sheet' }, ...state.students.map(loginCardNode))]);
+}
+
+function printClassCard() {
+  const c = state.classInfo;
+  if (!c) return;
+  const prog = programById(c.program || 'basic');
+  printNodes([h('div', { class: 'pl-sheet pl-sheet--one' },
+    h('article', { class: 'pl-card pl-card--class', style: `--tint:${prog.tint};--ink-c:${prog.ink}` },
+      h('div', { class: 'pl-card-flag' }, 'SenseAble Phonics · Class join code'),
+      h('div', { class: 'pl-card-head' },
+        h('img', { src: '/assets/img/owl-mascot-192.webp', width: 192, height: 192, alt: '' }),
+        h('div', null,
+          h('h2', null, c.name || 'My class'),
+          h('span', { class: 'pl-card-prog' }, `${prog.emoji} ${prog.name}`)
+        )
+      ),
+      h('p', { class: 'pl-card-site' }, 'Go to ', h('b', null, 'senseable.com/student')),
+      h('p', { class: 'pl-card-tip' }, 'Tap Class code. Then type:'),
+      h('div', { class: 'pl-join-code' }, c.joinCode),
+      h('dl', { class: 'pl-card-rows' },
+        h('dt', null, 'Step 1'), h('dd', null, 'Type this class code.'),
+        h('dt', null, 'Step 2'), h('dd', null, 'Type your name.'),
+        h('dt', null, 'Step 3'), h('dd', null, 'Tap Let’s play!')
+      ),
+      h('p', { class: 'pl-card-foot' }, 'Share this code only with your class. Ask your teacher for help.')
+    )
+  )]);
+}
+
+async function copyClassText(text, okMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    flash('ok', okMsg);
+  } catch (e) {
+    flash('ok', 'Select the text and copy it.');
+  }
 }
 
 // ---------- Parent and teacher tools ----------
@@ -1358,6 +1422,163 @@ function studentCard(student, mode) {
   );
 }
 
+function createClassForm() {
+  const nameIn = h('input', { id: 'classNewName', type: 'text', maxlength: '60', autocomplete: 'off', placeholder: 'Room 12 or Year 1 Sunflowers', required: true });
+  const progSel = h('select', { id: 'classNewProgram' }, ...PROGRAMS.map((p) => h('option', { value: p.id }, `${p.emoji} ${p.name}`)));
+  return h('div', { class: 'mb-card mb-class-setup' },
+    h('h2', null, 'Make your class'),
+    h('p', { class: 'mb-sub' }, 'Give your class a name and get one join code to share. Children go to senseable.com/student, tap Class code, and type the code and their name. No email is needed for children.'),
+    h('form', { class: 'mb-add-form', novalidate: true, onsubmit: async (e) => {
+      e.preventDefault();
+      const name = nameIn.value.trim();
+      if (!name) return flash('error', 'Please enter a class name.');
+      if (name.length > 60) return flash('error', 'Please keep the class name under 60 characters.');
+      let res;
+      try {
+        res = await api('class', { method: 'POST', body: { name, program: progSel.value } });
+      } catch (err) {
+        return flash('error', 'Could not reach the server. Check your connection and try again.');
+      }
+      if (!res.ok) return flash('error', res.data.error || 'Could not make the class. Please try again.');
+      state.classInfo = res.data.class;
+      state.classLoaded = true;
+      flash('ok', `${res.data.class.name} is ready. Class code: ${res.data.class.joinCode}.`);
+      renderView();
+    } },
+      h('div', { class: 'mb-form-grid' },
+        fld('classNewName', 'Class name', nameIn),
+        fld('classNewProgram', 'Program for new children', progSel, 'Each child can be changed later with Edit.')
+      ),
+      h('div', { class: 'mb-actions' },
+        h('button', { class: 'btn btn--coral', type: 'submit' }, 'Make my class')
+      )
+    )
+  );
+}
+
+function classSettings(c) {
+  const nameIn = h('input', { id: 'classEditName', type: 'text', maxlength: '60', value: c.name || '', autocomplete: 'off', required: true });
+  const progSel = h('select', { id: 'classEditProgram' }, ...PROGRAMS.map((p) => h('option', { value: p.id, selected: p.id === (c.program || 'basic') }, `${p.emoji} ${p.name}`)));
+  return h('details', { class: 'mb-class-settings' },
+    h('summary', null, 'Class settings'),
+    h('form', { class: 'mb-edit-form', novalidate: true, onsubmit: async (e) => {
+      e.preventDefault();
+      const name = nameIn.value.trim();
+      if (!name) return flash('error', 'Please enter a class name.');
+      if (name.length > 60) return flash('error', 'Please keep the class name under 60 characters.');
+      let res;
+      try {
+        res = await api('class', { method: 'PATCH', body: { name, program: progSel.value } });
+      } catch (err) {
+        return flash('error', 'Could not reach the server. Check your connection and try again.');
+      }
+      if (!res.ok) return flash('error', res.data.error || 'Could not save the class details.');
+      state.classInfo = res.data.class;
+      flash('ok', 'Class details saved.');
+      renderView();
+    } },
+      h('div', { class: 'mb-form-grid' },
+        fld('classEditName', 'Class name', nameIn),
+        fld('classEditProgram', 'Program for new children', progSel, 'Children already in your class keep their own program. You can change it with Edit.')
+      ),
+      h('div', { class: 'mb-actions' },
+        h('button', { class: 'btn btn--coral btn--sm', type: 'submit' }, 'Save class details')
+      )
+    ),
+    h('div', { class: 'mb-class-toggle' },
+      h('p', { class: 'mb-sub' }, c.joining === false
+        ? 'Joining is off. Children already in your class can still sign in with the class code and their name.'
+        : 'Joining is on. Children with the code can join your class with their name.'),
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: async (e) => {
+        const btn = e.currentTarget;
+        if (btn.disabled) return;
+        const next = c.joining === false;
+        if (!next && !window.confirm('Stop new children joining? Children already in your class can still sign in with the code and their name.')) return;
+        btn.disabled = true;
+        let res;
+        try {
+          res = await api('class', { method: 'PATCH', body: { joining: next } });
+        } catch (err) {
+          btn.disabled = false;
+          return flash('error', 'Could not reach the server. Check your connection and try again.');
+        }
+        btn.disabled = false;
+        if (!res.ok) return flash('error', res.data.error || 'Could not change joining.');
+        state.classInfo = res.data.class;
+        flash('ok', next ? 'Joining is on. New children can join with the code and their name.' : 'Joining is off. Children already in your class can still sign in.');
+        renderView();
+      } }, c.joining === false ? 'Allow new children to join' : 'Stop new children joining')
+    ),
+    h('div', { class: 'mb-class-rotate' },
+      h('p', { class: 'mb-sub' }, 'Make a new code if the old code was shared too widely. The old code stops working at once. Children already in your class stay in the list.'),
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: async (e) => {
+        const btn = e.currentTarget;
+        if (btn.disabled) return;
+        if (!window.confirm('Make a new class code? The old code stops working at once. Children already in your class stay in the list.')) return;
+        btn.disabled = true;
+        let res;
+        try {
+          res = await api('class', { method: 'PATCH', body: { newCode: true } });
+        } catch (err) {
+          btn.disabled = false;
+          return flash('error', 'Could not reach the server. Check your connection and try again.');
+        }
+        btn.disabled = false;
+        if (!res.ok) return flash('error', res.data.error || 'Could not make a new code.');
+        state.classInfo = res.data.class;
+        flash('ok', `New class code: ${res.data.class.joinCode}. Share it with your class.`);
+        renderView();
+      } }, 'Make a new code')
+    )
+  );
+}
+
+function classJoinCard(c) {
+  const code = c.joinCode;
+  const link = `${location.origin}/student?class=${encodeURIComponent(code)}`;
+  const prog = programById(c.program || 'basic');
+  const closed = c.joining === false;
+  return h('section', { class: 'mb-card mb-class-card', id: 'classJoinCard', 'aria-labelledby': 'classCardTitle' },
+    h('div', { class: 'mb-class-top' },
+      h('div', null,
+        h('span', { class: 'mb-class-kicker' }, closed ? '🏫 Class join code · joining paused' : '🏫 Class join code'),
+        h('h2', { id: 'classCardTitle' }, c.name),
+        h('p', { class: 'mb-sub' }, closed
+          ? 'New children cannot join right now. Children already in your class can still sign in with this code and their name. Open joining again in Class settings.'
+          : `One code for your whole class. Children go to senseable.com/student, tap Class code, and type this code and their name. New children start in ${prog.emoji} ${prog.name}.`)
+      ),
+      h('div', { class: 'mb-class-code-box' + (closed ? ' is-paused' : '') },
+        h('span', { class: 'mb-class-code-label' }, closed ? 'Class code · joining paused' : 'Class code'),
+        h('b', { class: 'mb-join-code', id: 'classJoinCode' }, code)
+      )
+    ),
+    h('div', { class: 'mb-actions mb-class-actions' },
+      h('button', { class: 'btn btn--coral btn--sm', type: 'button', onclick: () => copyClassText(code, 'Class code copied.') }, '📋 Copy code'),
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => copyClassText(link, 'Join link copied.') }, '🔗 Copy join link'),
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => printClassCard() }, '🖨️ Print class code'),
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: async (e) => {
+        const btn = e.currentTarget;
+        if (btn.disabled) return;
+        btn.disabled = true;
+        btn.textContent = 'Refreshing…';
+        try {
+          await Promise.all([loadStudents(true), loadClass(true)]);
+          flash('ok', 'Class list updated.');
+          renderView();
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = '🔄 Refresh class';
+          flash('error', 'Could not reach the server. Check your connection and try again.');
+        }
+      } }, '🔄 Refresh class')
+    ),
+    h('p', { class: 'mb-class-note' }, h('b', null, closed ? 'Joining is off. ' : 'Share the code only with your class. '), closed
+      ? 'Children already in your class can still sign in with this code and their name. Open joining again or make a new code in Class settings.'
+      : 'Anyone with the code can sign in as a child in your class or join with a new name. You can stop new children joining or make a new code at any time. If two children have the same name, add a last initial with Edit so each can sign in.'),
+    classSettings(c)
+  );
+}
+
 function addStudentCard(mode) {
   const isTeacher = mode === 'teacher';
   const prefix = isTeacher ? 't' : 'p';
@@ -1390,9 +1611,11 @@ function addStudentCard(mode) {
       flash('ok', `${res.data.student.name} is added. Login name: ${res.data.student.username} · secret code: ${pin}. Print the login card below.`);
       renderView();
     } },
-      h('h2', null, isTeacher ? 'Add a student' : 'Add a child'),
+      h('h2', null, isTeacher ? (state.classInfo ? 'Add a student with a login card' : 'Add a student') : 'Add a child'),
       h('p', { class: 'mb-sub' }, isTeacher
-        ? 'Make a login name and a 4-digit secret code. Children sign in at senseable.com/student — no email needed for kids.'
+        ? (state.classInfo
+          ? 'Want one login card for a child? Make a login name and a 4-digit secret code. Children sign in at senseable.com/student with their card. Children with the class code do not need this step.'
+          : 'Make a login name and a 4-digit secret code. Children sign in at senseable.com/student — no email needed for kids.')
         : 'Make a login name and a 4-digit secret code your child can remember. Children sign in at senseable.com/student — no email needed for kids.'),
       full ? h('p', { class: 'mb-note' }, `You reached the limit of ${state.studentsLimit} ${isTeacher ? 'students' : 'children'} for this account.`) : [
         h('div', { class: 'mb-form-grid' },
@@ -1414,12 +1637,13 @@ function adultRoster(mode) {
   const list = state.students;
   const totalStars = list.reduce((n, s) => n + studentStats(s).stars, 0);
   const totalLessons = list.reduce((n, s) => n + studentStats(s).lessonsDone, 0);
+  const classCard = isTeacher ? (state.classInfo ? classJoinCard(state.classInfo) : createClassForm()) : null;
   const head = h('div', { class: 'mb-card mb-adult-head' },
     h('div', { class: 'mb-adult-head-top' },
       h('div', null,
         h('h1', null, isTeacher ? 'My class 🏫' : 'My children 👧'),
         h('p', { class: 'mb-sub', style: 'margin-bottom:8px' }, isTeacher
-          ? `${list.length} of ${state.studentsLimit} students. Add a student, pick a program, print login cards and watch progress.`
+          ? `${list.length} of ${state.studentsLimit} students${state.classInfo ? ` in ${state.classInfo.name}` : ''}. ${state.classInfo ? 'Share one code, pick programs, print cards and watch progress.' : 'Make your class for one join code, or add students one by one.'}`
           : `${list.length} of ${state.studentsLimit} children. Add a child, pick a program and print their login card.`)
       ),
       list.length ? h('div', { class: 'mb-actions', style: 'margin-top:0' },
@@ -1433,14 +1657,18 @@ function adultRoster(mode) {
       h('div', { class: 'mb-stat', style: '--tint:#FFF3D6' }, h('b', null, String(totalStars)), h('span', null, 'check stars earned'))
     ) : null
   );
-  const empty = !list.length ? h('div', { class: 'mb-card mb-empty' },
-    h('span', { class: 'mb-empty-emoji', 'aria-hidden': 'true' }, isTeacher ? '🏫' : '👧'),
-    h('h2', null, isTeacher ? 'Add your first student' : 'Add your first child'),
-    h('p', { class: 'mb-sub', style: 'margin-bottom:0' }, isTeacher
-      ? 'Make a login name and a 4-digit secret code for each child. They sign in at senseable.com/student — no email needed for kids.'
-      : 'Make a login name and a 4-digit secret code for your child. They sign in at senseable.com/student — no email needed for kids.')
-  ) : null;
-  mbMain.replaceChildren(...[head, empty, ...list.map((s) => studentCard(s, mode)), addStudentCard(mode)].filter(Boolean));
+  const empty = !list.length ? (isTeacher
+    ? (state.classInfo ? h('div', { class: 'mb-card mb-empty' },
+        h('span', { class: 'mb-empty-emoji', 'aria-hidden': 'true' }, '🧒'),
+        h('h2', null, 'Waiting for children to join'),
+        h('p', { class: 'mb-sub', style: 'margin-bottom:0' }, 'Share the class code above. Children who join with the code and their name show up here. Tap Refresh class to see them.')
+      ) : null)
+    : h('div', { class: 'mb-card mb-empty' },
+        h('span', { class: 'mb-empty-emoji', 'aria-hidden': 'true' }, '👧'),
+        h('h2', null, 'Add your first child'),
+        h('p', { class: 'mb-sub', style: 'margin-bottom:0' }, 'Make a login name and a 4-digit secret code for your child. They sign in at senseable.com/student — no email needed for kids.')
+      )) : null;
+  mbMain.replaceChildren(...[head, classCard, empty, ...list.map((s) => studentCard(s, mode)), addStudentCard(mode)].filter(Boolean));
 }
 
 function viewChildren() { adultRoster('parent'); }
@@ -1640,6 +1868,8 @@ function resetSessionState() {
   state.progress = { letters: [], lessons: [], games: {} };
   state.students = [];
   state.studentsLoaded = false;
+  state.classInfo = null;
+  state.classLoaded = false;
   state.pins = {};
   state.inviteLinks = {};
   state.editId = null;

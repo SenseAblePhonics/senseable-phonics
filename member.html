@@ -50,7 +50,7 @@
           <a class="auth-door auth-door--student" href="/student" style="--tint:#FFF3C8;--ink-c:#7A4A00">
             <span aria-hidden="true">🧒</span>
             <b>Student login</b>
-            <small>Username + secret code</small>
+            <small>Class code or login card</small>
           </a>
           <a class="auth-door auth-door--parent" href="/parent" style="--tint:#FFE3EE;--ink-c:#9C2457">
             <span aria-hidden="true">👨‍👩‍👧</span>
@@ -90,7 +90,7 @@
               <input id="siPass" name="password" type="password" autocomplete="current-password" required />
             </div>
             <button class="btn btn--coral btn--block" type="submit" id="siSubmit">Sign in</button>
-            <p class="auth-help">Forgot your password? <button type="button" class="link-btn" id="forgotLink">Reset it by email</button></p>
+            <p class="auth-help">Forgot your password? <button type="button" class="link-btn" id="forgotLink">Reset it by email</button> · Children with a class code sign in at <a href="/student">Student login</a>.</p>
           </form>
 
           <form id="forgotForm" hidden novalidate>
@@ -125,7 +125,7 @@
                 <option value="parent" selected>Parent — add children and track progress</option>
                 <option value="teacher">Teacher — class list, manual and reports</option>
               </select>
-              <span class="hint">Children sign in at <a href="/student">the student login</a> with a username and secret code.</span>
+              <span class="hint">Children join at <a href="/student">the student login</a> with a class code and their name, or with a login name and secret code.</span>
             </div>
             <div class="field">
               <label for="suName">Your name</label>
