@@ -129,6 +129,7 @@ function packCard(pack) {
 }
 
 function render() {
+  view.classList.remove('mb-loading');
   const nodes = [];
 
   if (state.notice) {

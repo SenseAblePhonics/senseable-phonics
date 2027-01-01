@@ -124,6 +124,7 @@ function loginCards() {
 }
 
 function render() {
+  if (view) view.classList.remove('mb-loading');
   view.replaceChildren(
     h('p', { class: 'ws-count no-print' }, '5 printable tools. Print one or print them all, then copy for your class.'),
     lessonPlan(), parentLetter(), classChart(), placement(), loginCards()

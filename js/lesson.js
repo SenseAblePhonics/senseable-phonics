@@ -254,6 +254,7 @@ function practiceCard(content) {
 }
 
 function render() {
+  view.classList.remove('mb-loading');
   const lesson = state.lesson;
   if (!lesson) {
     view.replaceChildren(messageCard(

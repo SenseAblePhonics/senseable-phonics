@@ -28,6 +28,7 @@ function sheet(title, content, index) {
 }
 
 function render() {
+  view.classList.remove('mb-loading');
   const sheets = [];
   LESSON_TITLES.forEach((title, i) => {
     const content = lessonContent(title);

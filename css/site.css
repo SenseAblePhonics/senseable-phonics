@@ -1398,6 +1398,7 @@ html.comfort-calm .cloud, html.comfort-calm .g-float { display: none !important;
   background: #fff; color: var(--ink); border: 2.5px solid var(--ink); border-radius: 24px;
   padding: 18px 18px 14px; box-shadow: 8px 8px 0 var(--ink);
   display: flex; flex-direction: column; gap: 12px;
+  max-height: calc(100vh - 104px); max-height: calc(100dvh - 104px); overflow-y: auto; overscroll-behavior: contain;
 }
 .comfort-panel[hidden] { display: none; }
 .comfort-panel h2 { font-size: 1.2rem; }
@@ -1442,10 +1443,25 @@ html.comfort-calm .cloud, html.comfort-calm .g-float { display: none !important;
 .tool-card { border: 2px dashed rgba(31, 42, 87, .45); border-radius: 16px; padding: 12px 14px; display: grid; gap: 4px; font-weight: 700; font-size: .92rem; break-inside: avoid; }
 .tool-card-brand { font-family: var(--font-display); font-weight: 800; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); }
 @media (max-width: 760px) { .tool-week { grid-template-columns: 1fr 1fr; } .tool-cards { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .tool-table { font-size: .82rem; } .tool-table th, .tool-table td { padding: 6px; } .tool-table td:first-child { width: 28%; } }
 @media print {
+  body.tt-page .page-head { display: none !important; }
+  body.tt-page .ws-subpage { padding-top: 0 !important; }
+  body.tt-page .tool-sheet { padding: 10mm 12mm; }
   .tool-sheet { break-after: page; page-break-after: always; }
+  .tool-sheet:last-child { break-after: auto; page-break-after: auto; }
+  .tool-sub { margin-bottom: 8px; }
+  .tool-meta { margin-bottom: 6px; gap: 4px 22px; }
+  .tool-week { grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 6px 0 10px; }
+  .tool-day { min-height: 138px; padding: 7px 8px; break-inside: avoid; }
+  .tool-day .ws-line { height: 13px; }
+  .tool-table { font-size: .82rem; }
+  .tool-table th, .tool-table td { padding: 4px 8px; }
   .tool-table th { background: #fff; }
-  .tool-day { break-inside: avoid; }
+  .tool-cards { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .tool-card { padding: 8px 12px; gap: 2px; font-size: .84rem; }
+  .tool-card .tool-big { font-size: 1rem; }
+  .tool-card-brand { font-size: .7rem; }
 }
 
 /* ---------- Lesson page: sound, clue and practice ---------- */
