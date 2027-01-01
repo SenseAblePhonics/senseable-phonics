@@ -1038,7 +1038,7 @@ function viewAccount() {
   }
   // Delete my account (adults only; children ask a parent or teacher).
   let danger = null;
-  if (role !== 'student') {
+  if (role !== 'student' && u.role !== 'admin') {
     const deleteBtn = h('button', {
       class: 'btn btn--danger btn--sm', type: 'button', id: 'deleteAccountBtn',
       onclick: () => { deleteBtn.hidden = true; confirmBox.hidden = false; errLine.hidden = true; },
@@ -1050,6 +1050,7 @@ function viewAccount() {
         ? 'This deletes your teacher account, your play data and every student login you made.'
         : 'This deletes your parent account, your play data and every child login you made.'),
       (u.planStatus === 'active' || u.billing) ? h('p', null, 'Your paid plan is cancelled first, so you are not billed again.') : null,
+      h('p', null, 'Printable packs you bought stay on this device. Saved comfort settings on this device are cleared.'),
       errLine,
       h('div', { class: 'mb-actions' },
         h('button', {
@@ -1069,16 +1070,10 @@ function viewAccount() {
               return;
             }
             try {
-              Object.keys(localStorage).filter((k) => k.startsWith('sa_')).forEach((k) => localStorage.removeItem(k));
+              // Clear saved settings on this device, but keep packs the family paid for.
+              Object.keys(localStorage).filter((k) => k.startsWith('sa_') && k !== 'sa_packs_v1').forEach((k) => localStorage.removeItem(k));
             } catch (err) {}
-            state.user = null;
-            state.progress = { letters: [], lessons: [], games: {} };
-            state.students = [];
-            state.studentsLoaded = false;
-            state.pins = {};
-            state.inviteLinks = {};
-            state.editId = null;
-            state.inviteOpenId = null;
+            resetSessionState();
             history.replaceState(null, '', '/member');
             showAuth('signin');
             authOk.textContent = 'Your account and data were deleted. We are sorry to see you go.';
@@ -1619,8 +1614,7 @@ async function markLesson(id, on) {
   renderView();
 }
 
-async function signOut() {
-  try { await api('logout', { method: 'POST' }); } catch (e) {}
+function resetSessionState() {
   state.user = null;
   state.progress = { letters: [], lessons: [], games: {} };
   state.students = [];
@@ -1629,6 +1623,11 @@ async function signOut() {
   state.inviteLinks = {};
   state.editId = null;
   state.inviteOpenId = null;
+}
+
+async function signOut() {
+  try { await api('logout', { method: 'POST' }); } catch (e) {}
+  resetSessionState();
   history.replaceState(null, '', '/member');
   showAuth('signin');
   authOk.textContent = 'You are signed out. See you soon!';

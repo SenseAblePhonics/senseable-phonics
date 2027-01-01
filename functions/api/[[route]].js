@@ -642,6 +642,29 @@ async function updateStudent(context) {
   return json({ student: publicStudent(updated) });
 }
 
+// Deletes members and every row linked to them, in one D1 batch.
+// keys = emails, usernames or legacy logins to clear from sign-in attempts.
+// emails = adult emails to clear from the waitlist.
+async function purgeMembers(env, ids, { keys = [], emails = [] } = {}) {
+  const list = [...new Set((ids || []).map(Number).filter((n) => Number.isInteger(n) && n > 0))];
+  const stmts = [];
+  for (const id of list) {
+    stmts.push(env.DB.prepare('DELETE FROM invites WHERE student_id = ? OR invited_by = ?').bind(id, id));
+    stmts.push(env.DB.prepare('DELETE FROM family_links WHERE parent_id = ? OR student_id = ?').bind(id, id));
+    stmts.push(env.DB.prepare('DELETE FROM classroom_students WHERE teacher_id = ? OR student_id = ?').bind(id, id));
+    stmts.push(env.DB.prepare('DELETE FROM password_resets WHERE member_id = ?').bind(id));
+    stmts.push(env.DB.prepare('DELETE FROM sessions WHERE member_id = ?').bind(id));
+    stmts.push(env.DB.prepare('DELETE FROM members WHERE id = ?').bind(id));
+  }
+  for (const key of new Set((keys || []).map((k) => String(k || '').trim().toLowerCase()).filter(Boolean))) {
+    stmts.push(env.DB.prepare('DELETE FROM login_attempts WHERE login_key = ?').bind(key));
+  }
+  for (const email of new Set((emails || []).map((e) => String(e || '').trim()).filter(Boolean))) {
+    stmts.push(env.DB.prepare('DELETE FROM waitlist WHERE email = ? COLLATE NOCASE').bind(email));
+  }
+  if (stmts.length) await env.DB.batch(stmts);
+}
+
 async function removeStudent(context) {
   const { request, env } = context;
   const { row: adult, error } = await getAdult(context);
@@ -651,6 +674,7 @@ async function removeStudent(context) {
   const id = Number(body.id);
   if (!Number.isInteger(id) || id < 1) return err(400, 'Please pick a student.');
   if (!(await canManageStudent(env, adult, id))) return err(403, 'That student is not in your list.');
+  const student = await env.DB.prepare('SELECT id, username, legacy_login FROM members WHERE id = ?').bind(id).first();
   const { table, col } = linkTableFor(adult);
   await env.DB.prepare(`DELETE FROM ${table} WHERE ${col} = ? AND student_id = ?`).bind(adult.id, id).run();
   const still = await env.DB.prepare(
@@ -658,13 +682,7 @@ async function removeStudent(context) {
   ).bind(id, id).first();
   let deleted = false;
   if (!still) {
-    await env.DB.batch([
-      env.DB.prepare('DELETE FROM invites WHERE student_id = ?').bind(id),
-      env.DB.prepare('DELETE FROM classroom_students WHERE student_id = ?').bind(id),
-      env.DB.prepare('DELETE FROM family_links WHERE student_id = ?').bind(id),
-      env.DB.prepare('DELETE FROM sessions WHERE member_id = ?').bind(id),
-      env.DB.prepare("DELETE FROM members WHERE id = ? AND role = 'student'").bind(id),
-    ]);
+    await purgeMembers(env, [id], { keys: [student && student.username, student && student.legacy_login] });
     deleted = true;
   }
   return json({ ok: true, deleted });
@@ -1007,23 +1025,25 @@ async function packSession(context) {
   }
 }
 
-// Deletes the signed-in account and its data. An adult account also deletes
-// every child login it made. A paid Stripe plan is cancelled first.
+// Deletes the signed-in adult account and its data. An adult account also
+// deletes every child login it made. A paid Stripe plan is cancelled first.
 async function deleteAccount(context) {
   const { request, env } = context;
   const row = await getSessionMember(context);
   if (!row) return err(401, 'Please sign in.');
+  if (row.role === 'student') return err(403, 'Student logins are removed by a parent or teacher. Ask them to remove it in My children or My class.');
   if (row.role === 'admin') return err(400, 'Admin accounts cannot be deleted here. Please email info@senseable.com.');
   const body = await readJson(request);
   if (!body || body.confirm !== true) return err(400, 'Please confirm that you want to delete your account.');
 
-  const secret = env.STRIPE_SECRET_KEY || '';
-  if (row.stripe_subscription_id && secret) {
+  if (row.stripe_subscription_id) {
+    const secret = env.STRIPE_SECRET_KEY || '';
+    if (!secret) return err(503, 'Your paid plan must be cancelled first. Please email info@senseable.com and we will cancel it and delete your account.');
     try {
       await stripeCancel(secret, row.stripe_subscription_id);
     } catch (e) {
       const msg = String(e && e.message ? e.message : '');
-      if (!/no such subscription|already|not active|canceled|cancelled/i.test(msg)) {
+      if (!/no such subscription|already cancel|has been canceled|has already been cancelled|not active/i.test(msg)) {
         console.error('account delete cancel error:', msg);
         return err(502, 'We could not cancel your paid plan automatically. Please email info@senseable.com and we will cancel it and delete your account.');
       }
@@ -1031,25 +1051,12 @@ async function deleteAccount(context) {
   }
 
   // Children made by this account are deleted with it.
-  const kids = await env.DB.prepare('SELECT id FROM members WHERE added_by = ?').bind(row.id).all();
-  const ids = [row.id, ...((kids.results || []).map((k) => Number(k.id)).filter((n) => n && n !== row.id))];
-  const stmts = [];
-  for (const id of ids) {
-    stmts.push(env.DB.prepare('DELETE FROM invites WHERE student_id = ? OR invited_by = ?').bind(id, id));
-    stmts.push(env.DB.prepare('DELETE FROM family_links WHERE parent_id = ? OR student_id = ?').bind(id, id));
-    stmts.push(env.DB.prepare('DELETE FROM classroom_students WHERE teacher_id = ? OR student_id = ?').bind(id, id));
-    stmts.push(env.DB.prepare('DELETE FROM password_resets WHERE member_id = ?').bind(id));
-    stmts.push(env.DB.prepare('DELETE FROM sessions WHERE member_id = ?').bind(id));
-    stmts.push(env.DB.prepare('DELETE FROM members WHERE id = ?').bind(id));
-  }
-  if (row.role !== 'student' && row.email) {
-    stmts.push(env.DB.prepare('DELETE FROM waitlist WHERE email = ? COLLATE NOCASE').bind(String(row.email)));
-    stmts.push(env.DB.prepare('DELETE FROM login_attempts WHERE login_key = ?').bind(String(row.email).toLowerCase()));
-  }
-  if (row.username) {
-    stmts.push(env.DB.prepare('DELETE FROM login_attempts WHERE login_key = ?').bind(String(row.username).toLowerCase()));
-  }
-  await env.DB.batch(stmts);
+  const kids = await env.DB.prepare('SELECT id, email, username, legacy_login FROM members WHERE added_by = ? AND id != ?').bind(row.id, row.id).all();
+  const kidRows = kids.results || [];
+  const ids = [row.id, ...kidRows.map((k) => Number(k.id))];
+  const keys = [row.username, row.legacy_login, ...kidRows.flatMap((k) => [k.username, k.legacy_login])];
+  const emails = [row.email];
+  await purgeMembers(env, ids, { keys, emails });
   return json({ ok: true }, 200, { 'Set-Cookie': clearSessionCookie() });
 }
 
