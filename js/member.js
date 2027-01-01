@@ -393,7 +393,7 @@ function viewOverview() {
           h('h3', null, nextLesson.title),
           nextLesson.section ? h('p', { class: 'mb-next-sec' }, nextLesson.section) : null,
           h('div', { class: 'mb-next-lesson-actions' },
-            h('button', { class: 'btn btn--teal btn--sm', type: 'button', onclick: () => openNextLesson(nextLesson.id) }, 'Open lesson'),
+            h('button', { class: 'btn btn--teal btn--sm', type: 'button', onclick: () => openLessonPage(nextLesson.id) }, 'Open lesson'),
             h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => markLesson(nextLesson.id, true) }, 'Mark done')
           )
         )
@@ -564,12 +564,10 @@ function viewRewards() {
   mbMain.replaceChildren(head, stickerBook, badgeCard, certCard);
 }
 
-function openNextLesson(id) {
-  setView('lessons');
-  const input = document.getElementById(`ls-${id}`);
-  const row = input && input.closest('.mb-lesson');
-  if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  if (input) input.focus({ preventScroll: true });
+function openLessonPage(id) {
+  const lesson = state.lessons.find((l) => l.id === id);
+  const key = lesson && lesson.wpId != null ? lesson.wpId : id;
+  location.href = `/lesson?l=${encodeURIComponent(key)}`;
 }
 
 // ---------- Learn: sections, games and fun checks ----------
