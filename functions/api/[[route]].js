@@ -90,11 +90,12 @@ function emailButton(url, label) {
   return `<a href="${esc(url)}" style="display:inline-block;background:#C9431F;color:#ffffff;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:999px;margin:6px 0">${esc(label)}</a>`;
 }
 
-function emailShell(title, inner) {
+function emailShell(title, inner, site = 'https://senseable.com') {
+  const host = String(site).replace(/^https?:\/\//, '').replace(/\/$/, '');
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#1F2A57;max-width:560px;background:#FFFFFF;border:4px solid #FFC53D;border-radius:18px;padding:24px">
 <h1 style="font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:1.25;color:#1F2A57;margin:0 0 12px">${esc(title)}</h1>
 ${inner}
-<p style="margin-top:22px;font-size:13px;color:#5D688F">SenseAble Phonics · <a href="https://senseable.com" style="color:#0B6EA8">senseable.com</a></p>
+<p style="margin-top:22px;font-size:13px;color:#5D688F">SenseAble Phonics · <a href="${esc(site)}" style="color:#0B6EA8">${esc(host)}</a></p>
 </div>`;
 }
 
@@ -125,7 +126,7 @@ async function sendWelcomeEmail(env, row) {
 <li>Add your students. Each child gets a username and a 4-digit secret code.</li>
 <li>Follow the <a href="${site}/teacher#manual" style="color:#0B6EA8">SenseAble Manual</a> for the Basic, Mid-Level and Advanced programs.</li>
 </ol>
-<p>Print student login cards, set each child's program, watch progress, email reports to yourself and invite parents to follow their child.</p>`);
+<p>Print student login cards, set each child's program, watch progress, email reports to yourself and invite parents to follow their child.</p>`, site);
     return sendEmail(env, { to: row.email, subject: 'Welcome to your SenseAble teacher account', text, html });
   }
   const text = [
@@ -149,7 +150,7 @@ async function sendWelcomeEmail(env, row) {
 <li>Add your child with a username and a 4-digit secret code (no email needed for kids).</li>
 <li>Pick the Basic, Mid-Level or Advanced program and play 5 happy minutes a day.</li>
 </ol>
-<p><a href="${site}/assets/img/senseable-alphabet-chart-1072.webp" style="color:#0B6EA8">Print the SenseAble alphabet chart</a></p>`);
+<p><a href="${site}/assets/img/senseable-alphabet-chart-1072.webp" style="color:#0B6EA8">Print the SenseAble alphabet chart</a></p>`, site);
   return sendEmail(env, { to: row.email, subject: 'Welcome to SenseAble Phonics!', text, html });
 }
 
@@ -459,7 +460,7 @@ async function forgot(context) {
     'If you did not ask for this, you can ignore this email. Your password will not change.',
     '',
     'SenseAble Phonics',
-    'https://senseable.com',
+    cfg.site,
   ].join('\n');
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#1F2A57;max-width:520px">
 <p>Hi ${first.replace(/[<>&]/g, '')},</p>
@@ -467,7 +468,7 @@ async function forgot(context) {
 <p><a href="${link}" style="display:inline-block;background:#C9431F;color:#ffffff;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:999px">Make a new password</a></p>
 <p>Or copy this link into your browser:<br><a href="${link}">${link}</a></p>
 <p>The link works for ${RESET_MINUTES} minutes and only once. If you did not ask for this, you can ignore this email. Your password will not change.</p>
-<p>SenseAble Phonics<br><a href="https://senseable.com">senseable.com</a></p>
+<p>SenseAble Phonics<br><a href="${cfg.site}">${cfg.site.replace(/^https?:\/\//, '')}</a></p>
 </div>`;
 
   const sent = await sendEmail(env, { to: row.email, subject: 'Make a new SenseAble password', text, html });
@@ -687,7 +688,7 @@ async function inviteParent(context) {
 <p><b>${esc(teacherName)}</b> invited you to follow <b>${esc(studentName)}</b>'s phonics progress on SenseAble.</p>
 <p>Open this link and sign in (or make a free parent account) with this email address:</p>
 <p>${emailButton(link, 'Follow ' + studentName + ' on SenseAble')}</p>
-<p>The link works for ${INVITE_DAYS} days.</p>`);
+<p>The link works for ${INVITE_DAYS} days.</p>`, cfg.site);
     const sent = await sendEmail(env, { to: email, subject: `${teacherName} invited you to follow ${studentName} on SenseAble Phonics`, text, html });
     emailed = Boolean(sent.ok);
   }
@@ -784,7 +785,7 @@ async function emailReport(context) {
     to: adult.email,
     subject,
     text: lines.join('\n'),
-    html: emailShell(isTeacherRole(adult) ? 'Your class progress report' : 'Your child’s progress report', htmlBits.join('\n')),
+    html: emailShell(isTeacherRole(adult) ? 'Your class progress report' : 'Your child’s progress report', htmlBits.join('\n'), cfg.site),
   });
   if (!sent.ok) return err(502, 'We could not send the email just now. Please try again in a minute.');
   return json({ ok: true, to: adult.email, count: students.length });
