@@ -1003,7 +1003,7 @@ function viewAccount() {
   );
 
   const noteText = role === 'student'
-    ? 'Your teacher or parent looks after your account. Ask them if you need a new secret code.'
+    ? 'Your teacher or parent looks after your account. Ask them if you need a new secret code. To remove this login, ask your parent or teacher; they can delete it in My children or My class.'
     : role === 'teacher'
       ? 'Teacher accounts are free during our launch. Need a whole-school plan or more students? Email info@senseable.com and we will help you set up. To change your plan or details, use the contact page.'
       : 'To change or cancel your plan, or to update your payment details, email us at info@senseable.com or use the contact page. We will take care of it.';
@@ -1014,7 +1014,9 @@ function viewAccount() {
       noteText, ' ',
       h('a', { href: 'mailto:info@senseable.com', style: 'color:var(--sky-deep)' }, 'info@senseable.com'),
       ' · ',
-      h('a', { href: '/contact', style: 'color:var(--sky-deep)' }, 'contact page')
+      h('a', { href: '/contact', style: 'color:var(--sky-deep)' }, 'contact page'),
+      ' · ',
+      h('a', { href: '/privacy', style: 'color:var(--sky-deep)' }, 'privacy policy')
     )
   );
 
@@ -1034,7 +1036,73 @@ function viewAccount() {
       }, 'Refresh now')
     );
   }
-  mbMain.replaceChildren(...(paid ? [paid] : []), card, notes);
+  // Delete my account (adults only; children ask a parent or teacher).
+  let danger = null;
+  if (role !== 'student') {
+    const deleteBtn = h('button', {
+      class: 'btn btn--danger btn--sm', type: 'button', id: 'deleteAccountBtn',
+      onclick: () => { deleteBtn.hidden = true; confirmBox.hidden = false; errLine.hidden = true; },
+    }, 'Delete my account');
+    const errLine = h('p', { class: 'mb-danger-err', role: 'alert', hidden: true });
+    const confirmBox = h('div', { class: 'mb-danger-confirm', hidden: true },
+      h('p', null, h('b', null, 'Are you sure? This cannot be undone.')),
+      h('p', null, role === 'teacher'
+        ? 'This deletes your teacher account, your play data and every student login you made.'
+        : 'This deletes your parent account, your play data and every child login you made.'),
+      (u.planStatus === 'active' || u.billing) ? h('p', null, 'Your paid plan is cancelled first, so you are not billed again.') : null,
+      errLine,
+      h('div', { class: 'mb-actions' },
+        h('button', {
+          class: 'btn btn--danger btn--sm', type: 'button', id: 'confirmDeleteBtn',
+          onclick: async (e) => {
+            const b = e.currentTarget;
+            if (b.disabled) return;
+            b.disabled = true;
+            b.textContent = 'Deleting…';
+            errLine.hidden = true;
+            const res = await api('account', { method: 'DELETE', body: { confirm: true } });
+            if (!res.ok) {
+              b.disabled = false;
+              b.textContent = 'Yes, delete everything';
+              errLine.textContent = res.data.error || 'We could not delete the account. Please try again, or email info@senseable.com.';
+              errLine.hidden = false;
+              return;
+            }
+            try {
+              Object.keys(localStorage).filter((k) => k.startsWith('sa_')).forEach((k) => localStorage.removeItem(k));
+            } catch (err) {}
+            state.user = null;
+            state.progress = { letters: [], lessons: [], games: {} };
+            state.students = [];
+            state.studentsLoaded = false;
+            state.pins = {};
+            state.inviteLinks = {};
+            state.editId = null;
+            state.inviteOpenId = null;
+            history.replaceState(null, '', '/member');
+            showAuth('signin');
+            authOk.textContent = 'Your account and data were deleted. We are sorry to see you go.';
+            authOk.classList.add('show');
+          },
+        }, 'Yes, delete everything'),
+        h('button', {
+          class: 'btn btn--white btn--sm', type: 'button',
+          onclick: () => { confirmBox.hidden = true; deleteBtn.hidden = false; errLine.hidden = true; },
+        }, 'No, keep my account')
+      )
+    );
+    danger = h('div', { class: 'mb-card mb-danger-zone' },
+      h('h2', null, 'Delete my account'),
+      h('p', { class: 'mb-sub' }, role === 'teacher'
+        ? 'Delete your account, your data and the student logins you made.'
+        : 'Delete your account, your data and the child logins you made.'),
+      h('p', null, 'This removes your name, email, password, play data and the child logins you made. This happens at once and you cannot get them back. Read the ', h('a', { href: '/privacy#children', style: 'color:var(--sky-deep)' }, 'child privacy section'), ' first.'),
+      deleteBtn,
+      confirmBox
+    );
+  }
+
+  mbMain.replaceChildren(...(paid ? [paid] : []), card, notes, ...(danger ? [danger] : []));
   $('#signOutBtn2')?.addEventListener('click', signOut);
 }
 

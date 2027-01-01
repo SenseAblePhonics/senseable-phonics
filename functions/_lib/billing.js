@@ -50,6 +50,20 @@ export async function stripeGet(secret, path) {
   return data;
 }
 
+// Cancels a Stripe subscription (used when an account is deleted).
+export async function stripeCancel(secret, subId) {
+  const res = await fetch('https://api.stripe.com/v1/subscriptions/' + encodeURIComponent(subId), {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${secret}` },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = (data && data.error && data.error.message) || `Stripe error ${res.status}`;
+    throw new Error(msg);
+  }
+  return data;
+}
+
 function hexEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
   let diff = 0;

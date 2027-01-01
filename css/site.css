@@ -1509,3 +1509,14 @@ html.comfort-calm .cloud, html.comfort-calm .g-float { display: none !important;
 /* ---------- Sight word lessons card ---------- */
 .mb-sight-level { margin-top: 6px; }
 .mb-sight-level .mb-learn-sub { margin-bottom: 8px; }
+
+/* ---------- Delete my account ---------- */
+.btn--danger { background: #D64545; color: #fff; box-shadow: 0 5px 0 #A82F2F; }
+.btn--danger:hover { background: #BF3A3A; }
+.btn--danger:disabled { opacity: .65; cursor: default; }
+.mb-danger-zone { border: 2px solid #F3C4C4; background: #FFF8F8; }
+.mb-danger-zone h2 { color: #A82F2F; }
+.mb-danger-zone .btn[hidden] { display: none; }
+.mb-danger-confirm { margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: #fff; border: 2px solid #F3C4C4; display: grid; gap: 8px; font-weight: 700; }
+.mb-danger-confirm[hidden] { display: none; }
+.mb-danger-err { color: #B42318; font-weight: 800; }

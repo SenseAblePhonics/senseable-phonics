@@ -3,7 +3,7 @@
 import { json, err, getCookie, sessionCookie, clearSessionCookie, SESSION_COOKIE, SESSION_DAYS, randomToken, sha256Hex } from '../_lib/http.js';
 import { hashPassword, verifyPassword } from '../_lib/auth.js';
 import { phpassVerify } from '../_lib/phpass.js';
-import { billingConfig, stripePost, stripeGet, verifyStripeSignature } from '../_lib/billing.js';
+import { billingConfig, stripePost, stripeGet, stripeCancel, verifyStripeSignature } from '../_lib/billing.js';
 import { emailConfig, sendEmail } from '../_lib/email.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -1007,6 +1007,52 @@ async function packSession(context) {
   }
 }
 
+// Deletes the signed-in account and its data. An adult account also deletes
+// every child login it made. A paid Stripe plan is cancelled first.
+async function deleteAccount(context) {
+  const { request, env } = context;
+  const row = await getSessionMember(context);
+  if (!row) return err(401, 'Please sign in.');
+  if (row.role === 'admin') return err(400, 'Admin accounts cannot be deleted here. Please email info@senseable.com.');
+  const body = await readJson(request);
+  if (!body || body.confirm !== true) return err(400, 'Please confirm that you want to delete your account.');
+
+  const secret = env.STRIPE_SECRET_KEY || '';
+  if (row.stripe_subscription_id && secret) {
+    try {
+      await stripeCancel(secret, row.stripe_subscription_id);
+    } catch (e) {
+      const msg = String(e && e.message ? e.message : '');
+      if (!/no such subscription|already|not active|canceled|cancelled/i.test(msg)) {
+        console.error('account delete cancel error:', msg);
+        return err(502, 'We could not cancel your paid plan automatically. Please email info@senseable.com and we will cancel it and delete your account.');
+      }
+    }
+  }
+
+  // Children made by this account are deleted with it.
+  const kids = await env.DB.prepare('SELECT id FROM members WHERE added_by = ?').bind(row.id).all();
+  const ids = [row.id, ...((kids.results || []).map((k) => Number(k.id)).filter((n) => n && n !== row.id))];
+  const stmts = [];
+  for (const id of ids) {
+    stmts.push(env.DB.prepare('DELETE FROM invites WHERE student_id = ? OR invited_by = ?').bind(id, id));
+    stmts.push(env.DB.prepare('DELETE FROM family_links WHERE parent_id = ? OR student_id = ?').bind(id, id));
+    stmts.push(env.DB.prepare('DELETE FROM classroom_students WHERE teacher_id = ? OR student_id = ?').bind(id, id));
+    stmts.push(env.DB.prepare('DELETE FROM password_resets WHERE member_id = ?').bind(id));
+    stmts.push(env.DB.prepare('DELETE FROM sessions WHERE member_id = ?').bind(id));
+    stmts.push(env.DB.prepare('DELETE FROM members WHERE id = ?').bind(id));
+  }
+  if (row.role !== 'student' && row.email) {
+    stmts.push(env.DB.prepare('DELETE FROM waitlist WHERE email = ? COLLATE NOCASE').bind(String(row.email)));
+    stmts.push(env.DB.prepare('DELETE FROM login_attempts WHERE login_key = ?').bind(String(row.email).toLowerCase()));
+  }
+  if (row.username) {
+    stmts.push(env.DB.prepare('DELETE FROM login_attempts WHERE login_key = ?').bind(String(row.username).toLowerCase()));
+  }
+  await env.DB.batch(stmts);
+  return json({ ok: true }, 200, { 'Set-Cookie': clearSessionCookie() });
+}
+
 // Light check: 200 with signedIn true/false, so a signed-out page logs no 401.
 async function check(context) {
   const m = await getSessionMember(context);
@@ -1020,6 +1066,7 @@ const ROUTES = {
   'POST signup': signup,
   'POST login': login,
   'POST logout': logout,
+  'DELETE account': deleteAccount,
   'GET me': me,
   'GET progress': getProgress,
   'PUT progress': putProgress,
