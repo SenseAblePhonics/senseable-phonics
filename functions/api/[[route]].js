@@ -3,7 +3,7 @@
 import { json, err, getCookie, sessionCookie, clearSessionCookie, SESSION_COOKIE, SESSION_DAYS, randomToken, sha256Hex } from '../_lib/http.js';
 import { hashPassword, verifyPassword } from '../_lib/auth.js';
 import { phpassVerify } from '../_lib/phpass.js';
-import { billingConfig, stripePost, verifyStripeSignature } from '../_lib/billing.js';
+import { billingConfig, stripePost, stripeGet, verifyStripeSignature } from '../_lib/billing.js';
 import { emailConfig, sendEmail } from '../_lib/email.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -952,6 +952,61 @@ async function stripeWebhook(context) {
   return json({ received: true });
 }
 
+// One-time printable packs. The price is set here, not in the browser.
+const PACK_PRICES = {
+  'short-vowels': { name: 'Short Vowels Pack', amount: 499 },
+  'digraphs': { name: 'Digraphs Pack', amount: 499 },
+  'sight-words': { name: 'Sight Words Pack', amount: 399 },
+  'handwriting': { name: 'Handwriting Pack', amount: 599 },
+};
+
+// Opens a Stripe Checkout page for one printable pack (one-time payment).
+async function packCheckout(context) {
+  const { request, env } = context;
+  const secret = env.STRIPE_SECRET_KEY || '';
+  if (!secret) return err(503, 'Payments are not open yet. Please try again soon.');
+  const body = await readJson(request);
+  const id = body && typeof body.pack === 'string' ? body.pack : '';
+  const pack = PACK_PRICES[id];
+  if (!pack) return err(400, 'Please pick a pack.');
+  const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
+  try {
+    const session = await stripePost(secret, 'checkout/sessions', {
+      mode: 'payment',
+      'line_items[0][price_data][currency]': 'usd',
+      'line_items[0][price_data][product_data][name]': `SenseAble Phonics - ${pack.name} (printable)`,
+      'line_items[0][price_data][unit_amount]': String(pack.amount),
+      'line_items[0][quantity]': '1',
+      'metadata[pack]': id,
+      allow_promotion_codes: 'true',
+      success_url: `${site}/packs?thanks=1&pack=${id}&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${site}/packs?cancel=1#packs`,
+    });
+    if (!session || !session.url) return err(502, 'The payment page did not open. Please try again.');
+    return json({ url: session.url });
+  } catch (e) {
+    console.error('pack checkout error:', e && e.message ? e.message : e);
+    return err(502, 'The payment page is not ready right now. Please try again in a minute.');
+  }
+}
+
+// Checks a pack payment after Stripe sends the buyer back to /packs.
+async function packSession(context) {
+  const { request, env } = context;
+  const secret = env.STRIPE_SECRET_KEY || '';
+  if (!secret) return err(503, 'Payments are not open yet.');
+  const sid = new URL(request.url).searchParams.get('session_id') || '';
+  if (!/^cs_[A-Za-z0-9_]+$/.test(sid)) return err(400, 'Bad payment reference.');
+  try {
+    const session = await stripeGet(secret, 'checkout/sessions/' + encodeURIComponent(sid));
+    const pack = (session && session.metadata && session.metadata.pack) || null;
+    return json({ paid: Boolean(session && session.payment_status === 'paid' && pack), pack });
+  } catch (e) {
+    console.error('pack session error:', e && e.message ? e.message : e);
+    return err(502, 'We could not check the payment right now.');
+  }
+}
+
 // Light check: 200 with signedIn true/false, so a signed-out page logs no 401.
 async function check(context) {
   const m = await getSessionMember(context);
@@ -980,6 +1035,8 @@ const ROUTES = {
   'GET billing': billing,
   'POST waitlist': waitlist,
   'POST checkout': checkout,
+  'POST pack-checkout': packCheckout,
+  'GET pack-session': packSession,
   'POST portal': portal,
   'POST stripe-webhook': stripeWebhook,
   'POST forgot': forgot,

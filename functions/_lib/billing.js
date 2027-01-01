@@ -38,6 +38,18 @@ export async function stripePost(secret, path, params) {
   return data;
 }
 
+export async function stripeGet(secret, path) {
+  const res = await fetch('https://api.stripe.com/v1/' + path, {
+    headers: { Authorization: `Bearer ${secret}` },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = (data && data.error && data.error.message) || `Stripe error ${res.status}`;
+    throw new Error(msg);
+  }
+  return data;
+}
+
 function hexEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
   let diff = 0;
