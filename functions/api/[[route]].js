@@ -84,6 +84,7 @@ const GAME_NAMES = {
   asteroids: 'Star Letters', pals: 'Sound Pals', catcher: 'Letter Catcher', memory: 'Memory Match',
   builders: 'Block Builders', bubbles: 'Bubble Pop', blend: 'Blend It', trace: 'Trace & Race',
   rhyme: 'Rhyme Time', safari: 'Sound Safari', breaker: 'Letter Breaker', sightwords: 'Sight Word Flyer',
+  missing: 'Missing Letter', syllables: 'Syllable Clap',
 };
 
 // Best score for each arcade game the child has played, from progress.games.

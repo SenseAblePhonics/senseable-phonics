@@ -12,7 +12,19 @@ const listed = new Set([...scriptSrc.matchAll(/'sha256-([^']+)'/g)].map((m) => m
 
 const missing = [];
 const used = new Set();
-const pages = readdirSync(root).filter((f) => f.endsWith('.html'));
+function htmlPages(dir, prefix = '') {
+  const out = [];
+  for (const f of readdirSync(dir, { withFileTypes: true })) {
+    if (f.name.startsWith('.')) continue;
+    if (f.isDirectory()) {
+      if (prefix === '' && f.name === 'blog') out.push(...htmlPages(join(dir, f.name), 'blog/'));
+      continue;
+    }
+    if (f.name.endsWith('.html')) out.push(prefix + f.name);
+  }
+  return out;
+}
+const pages = htmlPages(root);
 for (const page of pages) {
   const html = readFileSync(join(root, page), 'utf8');
   const re = /<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi;

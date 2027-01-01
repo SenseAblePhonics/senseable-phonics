@@ -139,7 +139,19 @@ const headersPath = join(outDir, '_headers');
 if (!existsSync(headersPath)) throw new Error(`sync-lessons: missing _headers in ${outDir}`);
 let headers = readFileSync(headersPath, 'utf8');
 const hashes = new Set();
-for (const page of readdirSync(outDir).filter((f) => f.endsWith('.html'))) {
+function builtPages(dir, prefix = '') {
+  const out = [];
+  for (const f of readdirSync(dir, { withFileTypes: true })) {
+    if (f.name.startsWith('.')) continue;
+    if (f.isDirectory()) {
+      if (prefix === '' && f.name === 'blog') out.push(...builtPages(join(dir, f.name), 'blog/'));
+      continue;
+    }
+    if (f.name.endsWith('.html')) out.push(prefix + f.name);
+  }
+  return out;
+}
+for (const page of builtPages(outDir)) {
   const html = readFileSync(join(outDir, page), 'utf8');
   const re = /<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi;
   let m;

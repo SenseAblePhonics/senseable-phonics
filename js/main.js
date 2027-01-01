@@ -17,6 +17,8 @@ const LOADERS = {
   safari: () => import('./games/safari.js'),
   breaker: () => import('./games/breaker.js'),
   sightwords: () => import('./games/sightwords.js'),
+  missing: () => import('./games/missing.js'),
+  syllables: () => import('./games/syllables.js'),
 };
 
 const TITLES = {
@@ -32,6 +34,8 @@ const TITLES = {
   safari: 'Sound Safari',
   breaker: 'Letter Breaker',
   sightwords: 'Sight Word Flyer',
+  missing: 'Missing Letter',
+  syllables: 'Syllable Clap',
 };
 
 const modal = $('#gameModal');

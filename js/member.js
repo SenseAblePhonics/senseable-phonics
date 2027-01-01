@@ -20,6 +20,8 @@ const GAMES = [
   { id: 'safari', title: 'Sound Safari', emoji: '🦁', type: '2D', skill: 'First sounds' },
   { id: 'breaker', title: 'Letter Breaker', emoji: '⛏️', type: '2D', skill: 'Letters' },
   { id: 'sightwords', title: 'Sight Word Flyer', emoji: '🪁', type: '2D', skill: 'Sight words' },
+  { id: 'missing', title: 'Missing Letter', emoji: '🔤', type: '2D', skill: 'Word building' },
+  { id: 'syllables', title: 'Syllable Clap', emoji: '👏', type: '2D', skill: 'Syllables' },
 ];
 
 // Letter groups: finish a group to win its badge.
@@ -417,7 +419,7 @@ function viewOverview() {
   const stats = h('div', { class: 'mb-stats' },
     h('div', { class: 'mb-stat', style: '--tint:#EAF5FF' }, h('b', null, `${letters.length}/26`), h('span', null, 'letters played')),
     h('div', { class: 'mb-stat', style: '--tint:#DFF8EC' }, h('b', null, `${doneLessons}`), h('span', null, `of ${total} lessons done`)),
-    h('div', { class: 'mb-stat', style: '--tint:#FFF3D6' }, h('b', null, '12'), h('span', null, 'games to play')),
+    h('div', { class: 'mb-stat', style: '--tint:#FFF3D6' }, h('b', null, String(GAMES.length)), h('span', null, 'games to play')),
     h('div', { class: 'mb-stat', style: `--tint:${prog.tint}` }, h('b', { style: 'font-size:1.45rem;line-height:1.3' }, `${prog.emoji} ${prog.short}`), h('span', null, 'my program'))
   );
 
@@ -457,7 +459,7 @@ function viewOverview() {
       )
     ),
     h('div', { class: 'mb-actions' },
-      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('games') }, 'All 12 games')
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('games') }, `All ${GAMES.length} games`)
     )
   );
 
@@ -902,7 +904,7 @@ function viewLessons() {
 
 function viewGames() {
   const head = h('div', { class: 'mb-card' },
-    h('h2', null, 'All 12 games'),
+    h('h2', null, `All ${GAMES.length} games`),
     h('p', { class: 'mb-sub' }, 'Every game opens in the arcade on the home page. No download needed. Your best score shows under each game you have played while signed in.')
   );
   const games = state.progress.games || {};

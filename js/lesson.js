@@ -19,6 +19,8 @@ const GAMES = {
   safari: ['🦁', 'Sound Safari', 'first sounds'],
   breaker: ['⛏️', 'Letter Breaker', 'letters'],
   sightwords: ['🪁', 'Sight Word Flyer', 'sight words'],
+  missing: ['🔤', 'Missing Letter', 'word building'],
+  syllables: ['👏', 'Syllable Clap', 'syllables'],
 };
 
 const view = $('#lessonView');
@@ -183,6 +185,7 @@ function render() {
           type: 'button', disabled: state.saving,
           onclick: () => setDone(!done),
         }, done ? '✓ Done! Tap to undo' : '✅ Mark done'),
+        h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => window.print() }, '🖨️ Print this lesson'),
         h('a', { class: 'btn btn--white btn--sm', href: '/member#lessons' }, 'All my lessons'),
         h('a', { class: 'btn btn--white btn--sm', href: '/member#learn' }, 'My learning path')
       )

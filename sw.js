@@ -10,6 +10,9 @@ const OFFLINE_URL = '/offline.html';
 const CORE = [
   '/',
   '/learn',
+  '/blog',
+  '/phonics-games',
+  '/worksheets',
   '/lesson',
   '/offline.html',
   '/manifest.webmanifest',
@@ -38,6 +41,7 @@ const CORE = [
   '/js/join.js',
   '/js/lesson.js',
   '/js/lesson-content.js',
+  '/js/worksheets.js',
   '/js/games/asteroids.js',
   '/js/games/blend.js',
   '/js/games/breaker.js',
@@ -49,6 +53,8 @@ const CORE = [
   '/js/games/rhyme.js',
   '/js/games/safari.js',
   '/js/games/sightwords.js',
+  '/js/games/missing.js',
+  '/js/games/syllables.js',
   '/js/games/trace.js'
 ];
 
