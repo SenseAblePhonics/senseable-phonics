@@ -4,7 +4,7 @@ import { $, $$, h, LETTERS, confetti } from './kit.js';
 import { LEARN_SECTIONS, sectionForLesson, QUIZ_ROUND } from './learn-data.js';
 import { speak, sfx, stopSpeech, unlockAudio } from './audio.js';
 import { trickyLetters } from './learning.js';
-import { PROGRAMS, PROGRAM_LESSONS, programById, programForLesson, lessonsForProgram, unitsWithLessons, LEARN_TO_PROGRAM, LESSON_ROUTINE, PLACEMENT_GUIDE } from './manual-data.js';
+import { PROGRAMS, PROGRAM_LESSONS, programById, programForLesson, lessonsForProgram, unitsWithLessons, LEARN_TO_PROGRAM, LESSON_ROUTINE, placementGuide } from './manual-data.js';
 
 const LETTERS_KEY = 'sa_letters_v1';
 const GAMES = [
@@ -1411,7 +1411,7 @@ function viewManual() {
     h('h2', null, 'Where should a student start?'),
     h('p', { class: 'mb-sub' }, 'Answer these questions about one child. Then set their program with Edit in My class.'),
     h('div', { class: 'mb-placement' },
-      ...PLACEMENT_GUIDE.map((row) => {
+      ...placementGuide(state.lessons).map((row) => {
         const p = programById(row.place);
         return h('div', { class: 'mb-placement-row' },
           h('span', { class: 'mb-placement-q' }, row.test),

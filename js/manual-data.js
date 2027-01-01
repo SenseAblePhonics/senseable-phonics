@@ -241,13 +241,31 @@ export const LESSON_ROUTINE = [
   { time: '1 min', step: 'Home link', what: 'Say the home practice line. Send the clue words or word list home.' },
 ];
 
-export const PLACEMENT_GUIDE = [
-  { test: 'Can the child say fewer than 20 letter sounds, or not match letters to picture clues?', place: 'basic', text: 'Start at the beginning: Basic Program, Lesson 1.' },
-  { test: 'Does the child know letters but not the short vowels or blending?', place: 'basic', text: 'Basic Program, start with Short and Long Vowels.' },
-  { test: 'Can the child blend simple words and knows short vowels, but needs blends or digraphs?', place: 'mid', text: 'Mid-Level Program, start with Long Vowel Teams.' },
-  { test: 'Can the child read blends and digraphs, but misses endings and longer words?', place: 'advanced', text: 'Advanced Program, start with Silent Letter Groups.' },
-  { test: 'Can the child read two-syllable words already?', place: 'advanced', text: 'Advanced Program and Big Review, then build fluency with short passages.' },
-];
+// Starting lesson names for the placement guide, taken from the lesson list.
+export function placementGuideNames(lessons) {
+  const basic = lessonsForProgram(lessons, 'basic');
+  const mid = lessonsForProgram(lessons, 'mid');
+  const adv = lessonsForProgram(lessons, 'advanced');
+  const vowels = basic.find((l) => /^Lesson 2\b/.test(l.section || '')) || basic.find((l) => /short and long/i.test(l.title));
+  return {
+    basicFirst: basic[0] ? basic[0].title : '',
+    basicVowels: vowels ? vowels.title : '',
+    midFirst: mid[0] ? mid[0].title : '',
+    advFirst: adv[0] ? adv[0].title : '',
+  };
+}
+
+// Placement guide for the member manual. Lesson names fill in from the lesson list.
+export function placementGuide(lessons) {
+  const n = placementGuideNames(lessons || []);
+  return [
+    { test: 'Can the child say fewer than 20 letter sounds, or not match letters to picture clues?', place: 'basic', text: n.basicFirst ? `Start at the beginning: Basic Program, ${n.basicFirst}.` : 'Start at the beginning: Basic Program, Lesson 1.' },
+    { test: 'Does the child know letters but not the short vowels or blending?', place: 'basic', text: n.basicVowels ? `Basic Program, start with ${n.basicVowels}.` : 'Basic Program, start with Short and Long Vowels.' },
+    { test: 'Can the child blend simple words and knows short vowels, but needs blends or digraphs?', place: 'mid', text: n.midFirst ? `Mid-Level Program, start with ${n.midFirst}.` : 'Mid-Level Program, start with Long Vowel Teams.' },
+    { test: 'Can the child read blends and digraphs, but misses endings and longer words?', place: 'advanced', text: n.advFirst ? `Advanced Program, start with ${n.advFirst}.` : 'Advanced Program, start with Silent Letter Groups.' },
+    { test: 'Can the child read two-syllable words already?', place: 'advanced', text: 'Advanced Program and Big Review, then build fluency with short passages.' },
+  ];
+}
 
 const JUNK_LESSON = /^(sample vid|vimeo|test jj)$/i;
 

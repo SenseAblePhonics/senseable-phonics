@@ -1,9 +1,11 @@
-// Fill lesson counts and lesson names in the built pages from the lesson data.
+// Fill lesson counts and lesson names in the built pages from the lesson data,
+// plus the section, game, program and letter counts.
 // Source of truth: db/lessons.sql, grouped by the same code the site uses
-// (js/manual-data.js for programs and units, js/learn-data.js for Learn sections,
-// js/kit.js for the picture clue words).
+// (js/manual-data.js for programs, units and the placement guide,
+// js/learn-data.js for Learn sections, js/kit.js for letters and clue words,
+// js/games/*.js for the arcade games).
 //
-// It replaces {{LESSON_...}} tokens in index.html, learn.html and teacher.html,
+// It replaces {{...}} tokens in index.html, learn.html and teacher.html,
 // then rewrites the inline-script hashes in <outDir>/_headers, because a count in
 // JSON-LD changes the script hash when the lesson list changes.
 //
@@ -27,8 +29,8 @@ try {
   for (const rel of ['js/kit.js', 'js/manual-data.js', 'js/learn-data.js']) {
     copyFileSync(join(root, rel), join(tmp, rel.split('/').pop().replace(/\.js$/, '.mjs')));
   }
-  var { LETTER_BY_CHAR } = await import(pathToFileURL(join(tmp, 'kit.mjs')).href);
-  var { PROGRAMS, programForLesson, unitsWithLessons, lessonsForProgram } = await import(pathToFileURL(join(tmp, 'manual-data.mjs')).href);
+  var { LETTERS, LETTER_BY_CHAR } = await import(pathToFileURL(join(tmp, 'kit.mjs')).href);
+  var { PROGRAMS, programForLesson, unitsWithLessons, lessonsForProgram, placementGuideNames } = await import(pathToFileURL(join(tmp, 'manual-data.mjs')).href);
   var { LEARN_SECTIONS, sectionForLesson } = await import(pathToFileURL(join(tmp, 'learn-data.mjs')).href);
 } finally {
   rmSync(tmp, { recursive: true, force: true });
@@ -66,10 +68,27 @@ tokens.LESSON_TOTAL = String(programLessons.length);
 tokens.LESSON_BASIC = String(count('basic'));
 tokens.LESSON_MID = String(count('mid'));
 tokens.LESSON_ADV = String(count('advanced'));
-tokens.LESSON_BASIC_FIRST = byProgram.basic[0] ? byProgram.basic[0].title : '';
-tokens.LESSON_BASIC_VOWELS = (byProgram.basic.find((l) => /^Lesson 2\b/.test(l.section || '')) || byProgram.basic.find((l) => /short and long/i.test(l.title)) || {}).title || '';
-tokens.LESSON_MID_FIRST = byProgram.mid[0] ? byProgram.mid[0].title : '';
-tokens.LESSON_ADV_FIRST = byProgram.advanced[0] ? byProgram.advanced[0].title : '';
+const placementNames = placementGuideNames(lessons);
+tokens.LESSON_BASIC_FIRST = placementNames.basicFirst;
+tokens.LESSON_BASIC_VOWELS = placementNames.basicVowels;
+tokens.LESSON_MID_FIRST = placementNames.midFirst;
+tokens.LESSON_ADV_FIRST = placementNames.advFirst;
+
+// Counts for the home, Learn and Teacher pages, from the same data the site uses.
+const numWord = (n) => (['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'][n] || String(n));
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const gameCount = readdirSync(join(root, 'js/games')).filter((f) => f.endsWith('.js')).length;
+const sectionCount = LEARN_SECTIONS.length;
+const programCount = PROGRAMS.length;
+const letterCount = LETTERS.length;
+tokens.COUNT_SECTIONS = String(sectionCount);
+tokens.WORD_SECTIONS_CAP = cap(numWord(sectionCount));
+tokens.COUNT_GAMES = String(gameCount);
+tokens.WORD_GAMES_CAP = cap(numWord(gameCount));
+tokens.COUNT_PROGRAMS = String(programCount);
+tokens.WORD_PROGRAMS = numWord(programCount);
+tokens.WORD_PROGRAMS_CAP = cap(numWord(programCount));
+tokens.COUNT_LETTERS = String(letterCount);
 
 // Learn-path sections: titles and the lesson names inside each section.
 for (const s of LEARN_SECTIONS) {
@@ -104,12 +123,12 @@ for (const page of PAGES) {
   const file = join(outDir, page);
   if (!existsSync(file)) throw new Error(`sync-lessons: missing page ${page} in ${outDir}`);
   const before = readFileSync(file, 'utf8');
-  const after = before.replace(/\{\{(LESSON_[A-Z0-9_]+)\}\}/g, (all, name) => {
+  const after = before.replace(/\{\{([A-Z][A-Z0-9_]+)\}\}/g, (all, name) => {
     if (!(name in tokens)) throw new Error(`${page}: unknown token {{${name}}}`);
     used.add(name);
     return tokens[name];
   });
-  if (/\{\{LESSON_[A-Z0-9_]+\}\}/.test(after)) throw new Error(`${page}: a {{LESSON_...}} token was left unfilled`);
+  if (/\{\{[A-Z][A-Z0-9_]+\}\}/.test(after)) throw new Error(`${page}: a token was left unfilled`);
   writeFileSync(file, after);
 }
 const unused = Object.keys(tokens).filter((k) => !used.has(k));
@@ -136,4 +155,4 @@ headers = headers.replace(/(script-src\s+)([^;\n]*)/, (all, lead, body) => {
 });
 if (changed) writeFileSync(headersPath, headers);
 
-console.log(`Lessons synced: ${tokens.LESSON_TOTAL} total (${tokens.LESSON_BASIC} Basic, ${tokens.LESSON_MID} Mid-Level, ${tokens.LESSON_ADV} Advanced) into ${PAGES.join(', ')}${changed ? '; CSP hashes updated' : ''}.`);
+console.log(`Lessons synced: ${tokens.LESSON_TOTAL} total (${tokens.LESSON_BASIC} Basic, ${tokens.LESSON_MID} Mid-Level, ${tokens.LESSON_ADV} Advanced), ${tokens.COUNT_SECTIONS} sections, ${tokens.COUNT_GAMES} games, ${tokens.COUNT_PROGRAMS} programs, ${tokens.COUNT_LETTERS} letters into ${PAGES.join(', ')}${changed ? '; CSP hashes updated' : ''}.`);

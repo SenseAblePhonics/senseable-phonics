@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SenseAble Phonics — Reading games that feel like play</title>
-  <meta name="description" content="Play-first phonics games for ages 3 to 8, built on reading science. 12 free games, the SenseAble Manual for teachers, and parent and student logins that save progress." />
+  <meta name="description" content="Play-first phonics games for ages 3 to 8, built on reading science. {{COUNT_GAMES}} free games, the SenseAble Manual for teachers, and parent and student logins that save progress." />
   <meta name="theme-color" content="#EAF5FF" />
   <meta property="og:title" content="SenseAble Phonics — Reading games that feel like play" />
-  <meta property="og:description" content="12 play-first reading games for ages 3 to 8, built on reading science. Free to play, with a member area for progress and lessons." />
+  <meta property="og:description" content="{{COUNT_GAMES}} play-first reading games for ages 3 to 8, built on reading science. Free to play, with a member area for progress and lessons." />
   <meta property="og:image" content="https://senseable.com/assets/img/share-card.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
@@ -78,7 +78,7 @@
         <div class="hero-copy">
           <span class="hero-pill"><i aria-hidden="true"></i> Reading games for ages 3–8</span>
           <h1>Reading clicks when it feels like <mark>play</mark>.</h1>
-          <p class="lead">Twelve joyful games teach real phonics with the picture clues from the SenseAble program: letter sounds, blending, rhyme, sight words and handwriting. Play free in the browser. Parents, teachers and students each have a login that keeps every letter, lesson and star in one happy place.</p>
+          <p class="lead">{{WORD_GAMES_CAP}} joyful games teach real phonics with the picture clues from the SenseAble program: letter sounds, blending, rhyme, sight words and handwriting. Play free in the browser. Parents, teachers and students each have a login that keeps every letter, lesson and star in one happy place.</p>
           <div class="hero-actions">
             <a class="btn btn--coral" href="#arcade">Play free games</a>
             <a class="btn btn--white" href="/parent">Parent &amp; teacher login</a>
@@ -90,17 +90,17 @@
             <a href="/teacher#manual">📘 SenseAble Manual</a>
           </div>
           <div class="hero-facts">
-            <div><b>12 games</b><span>3D worlds and 2D favorites</span></div>
-            <div><b>26 letters</b><span>SenseAble picture clues</span></div>
-            <div><b>3 programs</b><span>Basic · Mid-Level · Advanced</span></div>
-            <div><b>{{LESSON_TOTAL}} lessons</b><span>across three programs</span></div>
+            <div><b>{{COUNT_GAMES}} games</b><span>3D worlds and 2D favorites</span></div>
+            <div><b>{{COUNT_LETTERS}} letters</b><span>SenseAble picture clues</span></div>
+            <div><b>{{COUNT_PROGRAMS}} programs</b><span>Basic · Mid-Level · Advanced</span></div>
+            <div><b>{{LESSON_TOTAL}} lessons</b><span>across {{WORD_PROGRAMS}} programs</span></div>
           </div>
         </div>
         <div class="hero-art">
           <div class="hero-photo">
             <img src="assets/img/hero-kids-800.webp" srcset="assets/img/hero-kids-480.webp 480w, assets/img/hero-kids-800.webp 800w, assets/img/hero-kids-1248.webp 1248w" sizes="(max-width: 920px) 92vw, 560px" width="1248" height="674" alt="Two happy kids stack letter blocks A B C with a wise owl teacher reading a book, in a bright clay-toy playroom under a rainbow" fetchpriority="high" />
           </div>
-          <span class="hero-chip hero-chip--two"><span class="hero-chip-emoji" aria-hidden="true">🎮</span> <span><b>12</b> free games</span></span>
+          <span class="hero-chip hero-chip--two"><span class="hero-chip-emoji" aria-hidden="true">🎮</span> <span><b>{{COUNT_GAMES}}</b> free games</span></span>
           <span class="hero-chip hero-chip--one"><span class="hero-chip-emoji" aria-hidden="true">📚</span> Built on <b>reading science</b></span>
         </div>
       </div>
@@ -122,11 +122,11 @@
         <div class="arcade-top">
           <div class="sec-head">
             <span class="kicker kicker--sun">The arcade</span>
-            <h2>Twelve games. Zero boring drills.</h2>
+            <h2>{{WORD_GAMES_CAP}} games. Zero boring drills.</h2>
             <p class="sec-lead">3D worlds and fast 2D classics. Every game hides a real reading skill inside the fun. Pick one and play. No sign-up needed.</p>
           </div>
           <div class="chips" id="gameFilters" role="group" aria-label="Filter games by type">
-            <button class="chip" type="button" data-filter="all" aria-pressed="true">All 12</button>
+            <button class="chip" type="button" data-filter="all" aria-pressed="true">All {{COUNT_GAMES}}</button>
             <button class="chip" type="button" data-filter="3D" aria-pressed="false">3D</button>
             <button class="chip" type="button" data-filter="2D" aria-pressed="false">2D</button>
           </div>
@@ -280,9 +280,9 @@
         <div>
           <span class="kicker kicker--grape">For teachers</span>
           <h2>Teach phonics with the SenseAble Manual.</h2>
-          <p class="sec-lead">Three ready programs group the program lessons into one clear path. Each program gives you a scope and sequence, a 20-minute lesson routine, teacher scripts, games, picture checks and a mastery rule that tells you when to move on.</p>
+          <p class="sec-lead">{{WORD_PROGRAMS_CAP}} ready programs group the program lessons into one clear path. Each program gives you a scope and sequence, a 20-minute lesson routine, teacher scripts, games, picture checks and a mastery rule that tells you when to move on.</p>
           <ul class="pillars pillars--teacher">
-            <li class="pillar"><div class="pillar-icon" style="--tint:#FFF3D6" aria-hidden="true">🌱</div><div><h3>Basic · Ages 3–5</h3><p>All 26 letters, soft c and soft g, short and long vowels, and first blending.</p></div></li>
+            <li class="pillar"><div class="pillar-icon" style="--tint:#FFF3D6" aria-hidden="true">🌱</div><div><h3>Basic · Ages 3–5</h3><p>All {{COUNT_LETTERS}} letters, soft c and soft g, short and long vowels, and first blending.</p></div></li>
             <li class="pillar"><div class="pillar-icon" style="--tint:#DFF8EC" aria-hidden="true">🧩</div><div><h3>Mid-Level · Ages 5–7</h3><p>Long vowel teams, L, R, S and final blends, three-letter blends and digraphs.</p></div></li>
             <li class="pillar"><div class="pillar-icon" style="--tint:#ECE7FF" aria-hidden="true">🏆</div><div><h3>Advanced · Ages 6–8+</h3><p>Silent letters, vowel combinations, consonant -le endings and suffixes.</p></div></li>
           </ul>
@@ -300,7 +300,7 @@
       <div class="wrap">
         <div class="sec-head">
           <span class="kicker kicker--sun">The learning path</span>
-          <h2>Six fun sections. Games and checks in each one.</h2>
+          <h2>{{WORD_SECTIONS_CAP}} fun sections. Games and checks in each one.</h2>
           <p class="sec-lead">Follow the SenseAble lessons in order. Read the picture clue, play the games for that section, then take a fun picture check. A perfect check wins 3 stars, saved in your member area.</p>
         </div>
         <div class="learn-grid">
@@ -351,8 +351,8 @@
           <p class="sec-lead">Parents add their children. Teachers add their class. Students sign in with a username and a 4-digit secret code — no email needed for kids. Everything your child has played follows them, on any device.</p>
           <ul class="member-list">
             <li><i aria-hidden="true">✓</i><span><b>Three roles, one safe place.</b> Parent login, teacher login and a kid-friendly student login with no email address.</span></li>
-            <li><i aria-hidden="true">✓</i><span><b>A learning path with stars.</b> Six fun sections from the SenseAble lessons, each with games and a picture check.</span></li>
-            <li><i aria-hidden="true">✓</i><span><b>All three programs.</b> Basic, Mid-Level and Advanced lessons with a checklist you tick off as you go.</span></li>
+            <li><i aria-hidden="true">✓</i><span><b>A learning path with stars.</b> {{WORD_SECTIONS_CAP}} fun sections from the SenseAble lessons, each with games and a picture check.</span></li>
+            <li><i aria-hidden="true">✓</i><span><b>All {{WORD_PROGRAMS}} programs.</b> Basic, Mid-Level and Advanced lessons with a checklist you tick off as you go.</span></li>
             <li><i aria-hidden="true">✓</i><span><b>Printable login cards and reports.</b> Print a card for each child and get progress reports by email.</span></li>
             <li><i aria-hidden="true">✓</i><span><b>Your old account still works.</b> Existing SenseAble members can sign in with their old email or username.</span></li>
           </ul>
@@ -390,8 +390,8 @@
             <p class="sec-lead">Every letter uses the picture clue from the SenseAble program. A is an apple. B is a bat. D is a duck. Tap a letter to open its game. Each new letter adds a sticker to your bar.</p>
           </div>
           <div class="lab-progress">
-            <div class="lab-progress-label"><span>Sticker jar</span><span id="labCount">0 of 26</span></div>
-            <div class="lab-progress-bar" role="progressbar" aria-label="Letters played" aria-valuemin="0" aria-valuemax="26" aria-valuenow="0" id="labBar"><span style="width:0%"></span></div>
+            <div class="lab-progress-label"><span>Sticker jar</span><span id="labCount">0 of {{COUNT_LETTERS}}</span></div>
+            <div class="lab-progress-bar" role="progressbar" aria-label="Letters played" aria-valuemin="0" aria-valuemax="{{COUNT_LETTERS}}" aria-valuenow="0" id="labBar"><span style="width:0%"></span></div>
           </div>
         </div>
         <div class="letter-grid" id="letterGrid"></div>
@@ -461,7 +461,7 @@
         <div class="sec-head">
           <span class="kicker kicker--grape">Plans</span>
           <h2>One simple price.</h2>
-          <p class="sec-lead">Every letter, every game, every lesson and all three programs. Cancel any time. Free parent and teacher accounts are free for good.</p>
+          <p class="sec-lead">Every letter, every game, every lesson and all {{WORD_PROGRAMS}} programs. Cancel any time. Free parent and teacher accounts are free for good.</p>
         </div>
         <div class="plans">
           <div class="plan">
@@ -469,8 +469,8 @@
             <p class="plan-sub">Billed each month</p>
             <p class="plan-price">$9.98<span>/month</span></p>
             <ul class="plan-list">
-              <li>All 26 letters and 12 games</li>
-              <li>All three programs: Basic, Mid-Level and Advanced</li>
+              <li>All {{COUNT_LETTERS}} letters and {{COUNT_GAMES}} games</li>
+              <li>All {{WORD_PROGRAMS}} programs: Basic, Mid-Level and Advanced</li>
               <li>Member area with progress tracking</li>
               <li>The SenseAble Manual for parents</li>
               <li>Phone, tablet and computer</li>
@@ -494,7 +494,7 @@
           </div>
         </div>
         <p class="pricing-wait" id="planWait">New paid signups are not open yet. Choose a plan to join the waitlist — we will email you as soon as payment opens.</p>
-        <p class="pricing-note"><b>Do you pay separately for Basic, Mid-Level and Advanced?</b> No. One price includes all three programs and the SenseAble Manual. They are one path, so children move from Basic to Mid-Level to Advanced at their own pace. Free teacher accounts include the class list and the manual — <a href="/teacher">see the teacher hub</a>. Classroom and school plans are quoted separately: <a href="/contact">contact us</a>.</p>
+        <p class="pricing-note"><b>Do you pay separately for Basic, Mid-Level and Advanced?</b> No. One price includes all {{WORD_PROGRAMS}} programs and the SenseAble Manual. They are one path, so children move from Basic to Mid-Level to Advanced at their own pace. Free teacher accounts include the class list and the manual — <a href="/teacher">see the teacher hub</a>. Classroom and school plans are quoted separately: <a href="/contact">contact us</a>.</p>
         <p class="pricing-note">Already a member with SenseAble? <a href="/member" style="color:var(--sky-deep)">Sign in with your old details</a> — your plan is already on your account. 30-day money-back guarantee on every plan.</p>
       </div>
     </section>
@@ -531,7 +531,7 @@
       <div class="wrap cta-inner">
         <div>
           <h2>Start with one letter today.</h2>
-          <p>Play the free games now. A free parent or teacher account saves progress, and one price unlocks all three programs: Basic, Mid-Level and Advanced.</p>
+          <p>Play the free games now. A free parent or teacher account saves progress, and one price unlocks all {{WORD_PROGRAMS}} programs: Basic, Mid-Level and Advanced.</p>
           <div class="hero-actions">
             <a class="btn btn--ink" href="#arcade">Play free games</a>
             <a class="btn btn--white" href="/member#signup">Create free account</a>
