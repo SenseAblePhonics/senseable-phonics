@@ -28,6 +28,7 @@ const CORE = [
   '/assets/img/icon-192.png',
   '/assets/img/icon-512.png',
   '/js/offline.js',
+  '/js/comfort.js',
   '/js/kit.js',
   '/js/audio.js',
   '/js/main.js',
