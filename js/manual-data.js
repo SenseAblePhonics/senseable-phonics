@@ -256,6 +256,7 @@ export function programForLesson(lesson) {
   const sec = lesson.section || '';
   const title = (lesson.title || '').trim();
   if (JUNK_LESSON.test(title)) return null;
+  if (/^Lesson 12\b/.test(sec)) return null;
   if (/^Lesson (1|2|3)\b/.test(sec)) return 'basic';
   if (/^Lesson (4|5|6|7)\b/.test(sec)) return 'mid';
   if (/^Lesson (8|9|10|11)\b/.test(sec)) return 'advanced';

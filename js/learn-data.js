@@ -115,6 +115,7 @@ const JUNK = /^(sample vid|vimeo|test jj)$/i;
 // Put one lesson into its learning section. Returns the section id.
 export function sectionForLesson(lesson) {
   if (JUNK.test((lesson.title || '').trim())) return 'review';
+  if (/^Lesson 12\b/.test(lesson.section || '')) return 'review';
   for (const s of LEARN_SECTIONS) {
     if (s.id === 'review') continue;
     if (s.match(lesson)) return s.id;
@@ -134,4 +135,5 @@ export const LESSON_SECTION_NAMES = [
   'Lesson 9 - Vowel Combinations',
   'Lesson 10 - Consonant -Ie Endings',
   'Lesson 11 - Suffixes & Word Endings',
+  'Lesson 12 - Review & Practice',
 ];
