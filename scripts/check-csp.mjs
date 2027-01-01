@@ -1,9 +1,10 @@
 // Checks that every inline <script> in the root HTML pages has its sha256 hash in _headers CSP.
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
-const root = process.cwd();
+// Pass a folder to check built pages, e.g. `node scripts/check-csp.mjs dist`.
+const root = resolve(process.argv[2] || process.cwd());
 const headers = readFileSync(join(root, '_headers'), 'utf8');
 const cspLine = headers.split('\n').find((l) => /Content-Security-Policy:/i.test(l)) || '';
 const scriptSrc = (cspLine.match(/script-src([^;]*)/) || ['', ''])[1];

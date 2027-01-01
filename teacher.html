@@ -30,7 +30,7 @@
       {
         "@type": "Course",
         "name": "SenseAble Phonics Teacher Program: Basic, Mid-Level and Advanced",
-        "description": "A complete phonics teacher manual with three programs, 54 teaching lessons, a 20-minute lesson routine, teacher scripts, games, checks and progress tools.",
+        "description": "A complete phonics teacher manual with three programs, {{LESSON_TOTAL}} teaching lessons, a 20-minute lesson routine, teacher scripts, games, checks and progress tools.",
         "inLanguage": "en",
         "url": "https://senseable.com/teacher",
         "provider": { "@type": "EducationalOrganization", "name": "SenseAble Phonics", "url": "https://senseable.com/" },
@@ -127,7 +127,7 @@
           </div>
           <div class="hero-facts">
             <div><b>3 programs</b><span>Basic · Mid-Level · Advanced</span></div>
-            <div><b>54 lessons</b><span>in one clear scope and sequence</span></div>
+            <div><b>{{LESSON_TOTAL}} lessons</b><span>in one clear scope and sequence</span></div>
             <div><b>20 minutes</b><span>per small-group lesson</span></div>
           </div>
         </div>
@@ -267,7 +267,7 @@
         </div>
 
         <div class="manual-intro prose">
-          <p><b>How the manual works.</b> The SenseAble lessons are grouped into three programs: 30 in Basic, 19 in Mid-Level and 5 in Advanced, for 54 teaching lessons in all. Each program gives you a scope and sequence, a 20-minute lesson routine, teacher scripts, games that practise the skill, picture checks and a mastery rule that tells you when to move on. Read the placement guide first, then teach one program at a time.</p>
+          <p><b>How the manual works.</b> The SenseAble lessons are grouped into three programs: {{LESSON_BASIC}} in Basic, {{LESSON_MID}} in Mid-Level and {{LESSON_ADV}} in Advanced, for {{LESSON_TOTAL}} teaching lessons in all. Each program gives you a scope and sequence, a 20-minute lesson routine, teacher scripts, games that practise the skill, picture checks and a mastery rule that tells you when to move on. Read the placement guide first, then teach one program at a time.</p>
           <p><b>The picture clues.</b> Every letter has one picture clue from the SenseAble Alphabet Chart: A is an apple, B is a bat, D is a duck, P is a penguin. Use the same clue words in every lesson so the child stores the letter, the sound and the clue together. <a href="/assets/img/senseable-alphabet-chart-1072.webp" target="_blank" rel="noopener">Open the printable chart</a>.</p>
           <div class="manual-tools no-print">
             <a class="btn btn--coral btn--sm" href="#login">Create a free teacher account</a>
@@ -285,10 +285,10 @@
                 <tr><th scope="col">What the child can do</th><th scope="col">Start here</th></tr>
               </thead>
               <tbody>
-                <tr><td>Can say fewer than 20 letter sounds, or cannot match letters to picture clues.</td><td><span class="prog-badge prog-badge--basic">Basic</span> Lesson 1: Letter A and the alphabet clues.</td></tr>
-                <tr><td>Knows the letters but not the short vowels or blending.</td><td><span class="prog-badge prog-badge--basic">Basic</span> Start with Short and Long Vowels.</td></tr>
-                <tr><td>Blends simple words and knows short vowels, but needs blends or digraphs.</td><td><span class="prog-badge prog-badge--mid">Mid-Level</span> Start with Long Vowel Teams.</td></tr>
-                <tr><td>Reads blends and digraphs, but misses endings and longer words.</td><td><span class="prog-badge prog-badge--adv">Advanced</span> Start with Silent Letter Groups.</td></tr>
+                <tr><td>Can say fewer than 20 letter sounds, or cannot match letters to picture clues.</td><td><span class="prog-badge prog-badge--basic">Basic</span> Lesson 1: {{LESSON_BASIC_FIRST}} and the alphabet clues.</td></tr>
+                <tr><td>Knows the letters but not the short vowels or blending.</td><td><span class="prog-badge prog-badge--basic">Basic</span> Start with {{LESSON_BASIC_VOWELS}}.</td></tr>
+                <tr><td>Blends simple words and knows short vowels, but needs blends or digraphs.</td><td><span class="prog-badge prog-badge--mid">Mid-Level</span> Start with {{LESSON_MID_FIRST}}.</td></tr>
+                <tr><td>Reads blends and digraphs, but misses endings and longer words.</td><td><span class="prog-badge prog-badge--adv">Advanced</span> Start with {{LESSON_ADV_FIRST}}.</td></tr>
                 <tr><td>Reads two-syllable words already.</td><td><span class="prog-badge prog-badge--adv">Advanced</span> Use the review and Big Review, then build fluency with short passages.</td></tr>
               </tbody>
             </table>
@@ -345,14 +345,12 @@
           <div class="manual-unit">
             <b>Unit 1 · The alphabet and picture clues</b>
             <p>Teach 4 to 5 letters a week. Show the letter, the clue picture and say: “A is an apple. A says /ă/.” Include Soft C (cent) and Soft G (gingerbread).</p>
-            <div class="manual-chips">
-              <span>Letter A · apple</span><span>Letter B · bat</span><span>Letter C · cookie</span><span>Letter D · duck</span><span>Letter E · egg</span><span>Letter F · fish</span><span>Letter G · ghost</span><span>Letter H · horse</span><span>Letter I · itch</span><span>Letter J · jumping jack</span><span>Letter K · kicking</span><span>Letter L · lamp</span><span>Letter M · mountain</span><span>Letter N · nose</span><span>Letter O · octopus</span><span>Letter P · penguin</span><span>Letter Q · queen</span><span>Letter R · rooster</span><span>Letter S · snake</span><span>Letter T · telephone</span><span>Letter U · up</span><span>Letter V · vase</span><span>Letter W · water</span><span>Letter X · box</span><span>Letter Y · yellow</span><span>Letter Z · zebra</span><span>Soft C</span><span>Soft G</span>
-            </div>
+            <div class="manual-chips">{{LESSON_CHIPS_BASIC_0}}</div>
           </div>
           <div class="manual-unit">
             <b>Unit 2 · Short and long vowels</b>
             <p>Use the vowel marks on the SenseAble chart. Short vowels: ă apple, ĕ egg, ĭ itch, ŏ octopus, ŭ up. Long vowels say their own name. Then blend first words.</p>
-            <div class="manual-chips"><span>Short and Long Vowels</span><span>Short Vowels With Diacritical Marks</span></div>
+            <div class="manual-chips">{{LESSON_CHIPS_BASIC_1}}</div>
           </div>
 
           <h4>Teacher says</h4>
@@ -437,17 +435,17 @@
           <div class="manual-unit">
             <b>Unit 1 · Long vowel teams</b>
             <p>Two vowels can work as a team to make one long sound: ee in tree, ai in rain, oa in boat.</p>
-            <div class="manual-chips"><span>Long Vowel Teams</span></div>
+            <div class="manual-chips">{{LESSON_CHIPS_MID_0}}</div>
           </div>
           <div class="manual-unit">
             <b>Unit 2 · Consonant blends</b>
             <p>Blends keep both sounds: st in star, fr in frog. Include L, R and S families, final blends and three-letter blends such as str and spl.</p>
-            <div class="manual-chips"><span>Consonants</span><span>Consonant Blends</span><span>3-Letter Blends</span><span>The L &amp; W Blend Families</span><span>The R Blend Family</span><span>The S Blend Family</span><span>Final L Blends</span><span>Final M &amp; N Blends</span><span>Final T Blends</span><span>Sc, Sk, Sl, Sm</span></div>
+            <div class="manual-chips">{{LESSON_CHIPS_MID_1}}</div>
           </div>
           <div class="manual-unit">
             <b>Unit 3 · Consonant digraphs</b>
             <p>Two letters make one new sound: sh, ch, th, wh, ph and gh. Say one sound, not two letters.</p>
-            <div class="manual-chips"><span>Consonant Digraphs</span><span>Ch</span><span>Ch, Sh, Th, Wh</span><span>Gh</span><span>Th</span><span>Sh</span><span>Ph</span><span>Wh</span></div>
+            <div class="manual-chips">{{LESSON_CHIPS_MID_2}}</div>
           </div>
 
           <h4>Teacher says</h4>
@@ -533,22 +531,22 @@
           <div class="manual-unit">
             <b>Unit 1 · Silent letter groups</b>
             <p>One letter hides. k-n says /n/ in knife. w-r says /r/ in write.</p>
-            <div class="manual-chips"><span>Silent Letter Groups</span></div>
+            <div class="manual-chips">{{LESSON_CHIPS_ADVANCED_0}}</div>
           </div>
           <div class="manual-unit">
             <b>Unit 2 · Vowel combinations</b>
             <p>Vowels can make new sounds together: au, aw, oi, oy, ou, ow, oo, igh, ew.</p>
-            <div class="manual-chips"><span>Vowel Combinations</span></div>
+            <div class="manual-chips">{{LESSON_CHIPS_ADVANCED_1}}</div>
           </div>
           <div class="manual-unit">
             <b>Unit 3 · Consonant -le endings</b>
             <p>A consonant plus -le at the end says /əl/: ta-ble, lit-tle, sim-ple.</p>
-            <div class="manual-chips"><span>Consonant -le Endings</span></div>
+            <div class="manual-chips">{{LESSON_CHIPS_ADVANCED_2}}</div>
           </div>
           <div class="manual-unit">
             <b>Unit 4 · Suffixes and word endings</b>
             <p>Endings change a word: jump → jumping, play → played. Match -ing, -ang, -ung and -ong too.</p>
-            <div class="manual-chips"><span>Suffixes &amp; Word Endings</span><span>Ing, Ang, Ung, Ong</span></div>
+            <div class="manual-chips">{{LESSON_CHIPS_ADVANCED_3}}</div>
           </div>
 
           <h4>Teacher says</h4>

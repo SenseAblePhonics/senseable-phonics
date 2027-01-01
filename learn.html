@@ -30,7 +30,7 @@
       {
         "@type": "Course",
         "name": "SenseAble Phonics: learn to read",
-        "description": "A play-first phonics course for ages 3 to 7 with six learning sections, 54 teaching lessons, 12 games and fun picture checks.",
+        "description": "A play-first phonics course for ages 3 to 7 with six learning sections, {{LESSON_TOTAL}} teaching lessons, 12 games and fun picture checks.",
         "inLanguage": "en",
         "url": "https://senseable.com/learn",
         "provider": {
@@ -39,12 +39,12 @@
           "url": "https://senseable.com/"
         },
         "hasCourseInstance": [
-          { "@type": "CourseInstance", "name": "The Alphabet & Picture Clues", "courseMode": "online", "url": "https://senseable.com/learn#alphabet" },
-          { "@type": "CourseInstance", "name": "Vowels: Short, Long & Teams", "courseMode": "online", "url": "https://senseable.com/learn#vowels" },
-          { "@type": "CourseInstance", "name": "Consonant Blends", "courseMode": "online", "url": "https://senseable.com/learn#blends" },
-          { "@type": "CourseInstance", "name": "Digraphs: sh, ch, th, wh, ph", "courseMode": "online", "url": "https://senseable.com/learn#digraphs" },
-          { "@type": "CourseInstance", "name": "Silent Letters & Word Endings", "courseMode": "online", "url": "https://senseable.com/learn#endings" },
-          { "@type": "CourseInstance", "name": "Big Review", "courseMode": "online", "url": "https://senseable.com/learn#review" }
+          { "@type": "CourseInstance", "name": "{{LESSON_SECTION_ALPHABET_JSON}}", "courseMode": "online", "url": "https://senseable.com/learn#alphabet" },
+          { "@type": "CourseInstance", "name": "{{LESSON_SECTION_VOWELS_JSON}}", "courseMode": "online", "url": "https://senseable.com/learn#vowels" },
+          { "@type": "CourseInstance", "name": "{{LESSON_SECTION_BLENDS_JSON}}", "courseMode": "online", "url": "https://senseable.com/learn#blends" },
+          { "@type": "CourseInstance", "name": "{{LESSON_SECTION_DIGRAPHS_JSON}}", "courseMode": "online", "url": "https://senseable.com/learn#digraphs" },
+          { "@type": "CourseInstance", "name": "{{LESSON_SECTION_ENDINGS_JSON}}", "courseMode": "online", "url": "https://senseable.com/learn#endings" },
+          { "@type": "CourseInstance", "name": "{{LESSON_SECTION_REVIEW_JSON}}", "courseMode": "online", "url": "https://senseable.com/learn#review" }
         ]
       },
       {
@@ -131,12 +131,12 @@
             <div class="mb-learn-sec-head">
               <span class="mb-learn-emoji" aria-hidden="true">🔤</span>
               <div class="mb-learn-sec-title">
-                <h2>The Alphabet &amp; Picture Clues</h2>
+                <h2>{{LESSON_SECTION_ALPHABET_TITLE}}</h2>
                 <p class="mb-sub">Every letter has a sound and a picture clue. A is an apple. B is a bat. Learn one clue for each letter and its sound.</p>
               </div>
             </div>
             <div class="mb-learn-chips"><span>Letters A to Z</span><span>Soft c and soft g</span><span>Letter sounds</span></div>
-            <p class="mb-sub">All 26 letters, plus Soft C and soft G. The picture clues come from the SenseAble Alphabet Chart, used by Jeanne Northup for more than 50 years.</p>
+            <p class="mb-sub">Lessons: {{LESSON_LEARN_ALPHABET_NAMES}}. The picture clues come from the SenseAble Alphabet Chart, used by Jeanne Northup for more than 50 years.</p>
             <div class="mb-actions">
               <a class="btn btn--white btn--sm" href="/?game=pals#arcade">Play Sound Pals</a>
               <a class="btn btn--white btn--sm" href="/?game=catcher#arcade">Play Letter Catcher</a>
@@ -149,12 +149,12 @@
             <div class="mb-learn-sec-head">
               <span class="mb-learn-emoji" aria-hidden="true">🎈</span>
               <div class="mb-learn-sec-title">
-                <h2>Vowels: Short, Long &amp; Teams</h2>
+                <h2>{{LESSON_SECTION_VOWELS_TITLE}}</h2>
                 <p class="mb-sub">Vowels are open-mouth sounds: a, e, i, o, u. They can be short like apple, or long like cake. Two vowels together make a team, like ee in tree.</p>
               </div>
             </div>
             <div class="mb-learn-chips"><span>Short vowels ă ĕ ĭ ŏ ŭ</span><span>Long vowels ā ē ī ō ū</span><span>Vowel teams like ee, oa, ai</span></div>
-            <p class="mb-sub">Lessons: Short and Long Vowels, Short Vowels With Diacritical Marks, Long Vowel Teams and Vowel Combinations.</p>
+            <p class="mb-sub">Lessons: {{LESSON_LEARN_VOWELS_NAMES}}.</p>
             <div class="mb-actions">
               <a class="btn btn--white btn--sm" href="/?game=blend#arcade">Play Blend It</a>
               <a class="btn btn--white btn--sm" href="/?game=rhyme#arcade">Play Rhyme Time</a>
@@ -166,12 +166,12 @@
             <div class="mb-learn-sec-head">
               <span class="mb-learn-emoji" aria-hidden="true">🧩</span>
               <div class="mb-learn-sec-title">
-                <h2>Consonant Blends</h2>
+                <h2>{{LESSON_SECTION_BLENDS_TITLE}}</h2>
                 <p class="mb-sub">Blends are two or three consonants that keep their own sounds. Say s-t quickly and you hear star. Say f-r and you hear frog.</p>
               </div>
             </div>
             <div class="mb-learn-chips"><span>L, R and S blends</span><span>Three-letter blends like str, spl</span><span>Final blends like -nd, -mp</span></div>
-            <p class="mb-sub">Lessons: Consonants, Consonant Blends, 3-Letter Blends, The L &amp; W Blend Families, The R Blend Family, Final L Blends, Final M &amp; N Blends, The S Blend Family, Final T Blends, and Sc, Sk, Sl, Sm.</p>
+            <p class="mb-sub">Lessons: {{LESSON_LEARN_BLENDS_NAMES}}.</p>
             <div class="mb-actions">
               <a class="btn btn--white btn--sm" href="/?game=blend#arcade">Play Blend It</a>
               <a class="btn btn--white btn--sm" href="/?game=builders#arcade">Play Block Builders</a>
@@ -183,12 +183,12 @@
             <div class="mb-learn-sec-head">
               <span class="mb-learn-emoji" aria-hidden="true">🔊</span>
               <div class="mb-learn-sec-title">
-                <h2>Digraphs: sh, ch, th, wh, ph</h2>
+                <h2>{{LESSON_SECTION_DIGRAPHS_TITLE}}</h2>
                 <p class="mb-sub">Two letters can join to make one new sound. s and h together say sh, like ship. t and h say th, like thumb.</p>
               </div>
             </div>
             <div class="mb-learn-chips"><span>sh, ch, th, wh, ph, gh</span><span>One sound from two letters</span><span>Say it, hear it, find it</span></div>
-            <p class="mb-sub">Lessons: Consonant Digraphs, Ch, Ch, Sh, Th, Wh, Ph and Gh.</p>
+            <p class="mb-sub">Lessons: {{LESSON_LEARN_DIGRAPHS_NAMES}}.</p>
             <div class="mb-actions">
               <a class="btn btn--white btn--sm" href="/?game=sightwords#arcade">Play Sight Word Flyer</a>
               <a class="btn btn--white btn--sm" href="/?game=blend#arcade">Play Blend It</a>
@@ -200,12 +200,12 @@
             <div class="mb-learn-sec-head">
               <span class="mb-learn-emoji" aria-hidden="true">🌱</span>
               <div class="mb-learn-sec-title">
-                <h2>Silent Letters &amp; Word Endings</h2>
+                <h2>{{LESSON_SECTION_ENDINGS_TITLE}}</h2>
                 <p class="mb-sub">Some letters hide, like the k in knife. Endings change a word: jump becomes jumping, play becomes played. Listen for the ending.</p>
               </div>
             </div>
             <div class="mb-learn-chips"><span>Silent letter groups</span><span>Endings like -ing, -ang, -ong</span><span>Consonant -le and suffixes</span></div>
-            <p class="mb-sub">Lessons: Silent Letter Groups, Consonant -le Endings, Suffixes &amp; Word Endings, and Ing, Ang, Ung, Ong.</p>
+            <p class="mb-sub">Lessons: {{LESSON_LEARN_ENDINGS_NAMES}}.</p>
             <div class="mb-actions">
               <a class="btn btn--white btn--sm" href="/?game=builders#arcade">Play Block Builders</a>
               <a class="btn btn--white btn--sm" href="/?game=sightwords#arcade">Play Sight Word Flyer</a>
@@ -216,7 +216,7 @@
             <div class="mb-learn-sec-head">
               <span class="mb-learn-emoji" aria-hidden="true">🏆</span>
               <div class="mb-learn-sec-title">
-                <h2>Big Review</h2>
+                <h2>{{LESSON_SECTION_REVIEW_TITLE}}</h2>
                 <p class="mb-sub">You learned the clues, the vowels, the blends and the digraphs. Mix them all up and show what you know. You are a reader!</p>
               </div>
             </div>
