@@ -1,7 +1,7 @@
 // SenseAble Phonics — member area controller.
 // Talks to /api/me, /api/login, /api/signup, /api/logout, /api/progress, /api/lessons.
 import { $, $$, h, LETTERS, confetti } from './kit.js';
-import { LEARN_SECTIONS, sectionForLesson } from './learn-data.js';
+import { LEARN_SECTIONS, sectionForLesson, QUIZ_ROUND } from './learn-data.js';
 import { speak, sfx, stopSpeech, unlockAudio } from './audio.js';
 import { trickyLetters } from './learning.js';
 import { PROGRAMS, PROGRAM_LESSONS, programById, programForLesson, lessonsForProgram, unitsWithLessons, LEARN_TO_PROGRAM, LESSON_ROUTINE, PLACEMENT_GUIDE } from './manual-data.js';
@@ -575,9 +575,15 @@ function starRow(n, max = 3) {
   );
 }
 
-// Build a quiz with the answer choices in a new random order each time.
+// Build a quiz: pick QUIZ_ROUND questions from the section bank at random, then
+// put the answer choices in a new random order too. A second try is a new mix.
 function makeQuiz(section) {
-  const qs = section.quiz.map((q) => {
+  const bank = section.quiz.slice();
+  for (let i = bank.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [bank[i], bank[j]] = [bank[j], bank[i]];
+  }
+  const qs = bank.slice(0, Math.min(QUIZ_ROUND, bank.length)).map((q) => {
     const idx = q.options.map((_, i) => i);
     for (let i = idx.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -755,7 +761,7 @@ function viewLearn() {
         ),
         h('div', { class: 'mb-learn-best' },
           starRow(best.stars),
-          h('small', null, best.best ? `best: ${best.best} of ${s.quiz.length}` : 'no check yet')
+          h('small', null, best.best ? `best: ${best.best} of ${QUIZ_ROUND}` : 'no check yet')
         )
       ),
       h('div', { class: 'mb-learn-chips' },
@@ -785,12 +791,12 @@ function viewLearn() {
           class: 'btn btn--coral btn--sm', type: 'button',
           onclick: () => {
             state.quiz = makeQuiz(s);
-            unlockAudio(); sfx('click'); speak(s.quiz[0].say || s.quiz[0].prompt);
+            unlockAudio(); sfx('click'); speak(state.quiz.qs[0].say || state.quiz.qs[0].prompt);
             viewLearn();
             document.querySelector('.mb-quiz')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
           },
         }, best.stars ? '⭐ Play the fun check again' : '✅ Take the fun check'),
-        h('span', { class: 'mb-learn-quiz-meta' }, `${s.quiz.length} fun questions · pictures · ${best.stars ? `${best.stars} of 3 stars` : 'win 3 stars'}`)
+        h('span', { class: 'mb-learn-quiz-meta' }, `${QUIZ_ROUND} fun questions from a bank of ${s.quiz.length} · pictures · ${best.stars ? `${best.stars} of 3 stars` : 'new mix every time'}`)
       )
     );
     nodes.push(card);

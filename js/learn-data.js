@@ -5,6 +5,10 @@
 
 const has = (v) => (s) => new RegExp(v, 'i').test(s || '');
 
+// Each fun check picks this many questions at random from the section's bank,
+// so a second try is a new mix.
+export const QUIZ_ROUND = 4;
+
 export const LEARN_SECTIONS = [
   {
     id: 'alphabet',
@@ -21,6 +25,10 @@ export const LEARN_SECTIONS = [
       { prompt: 'Which letter makes the sound mmm, like mountain?', say: 'Which letter makes the sound mmm, like mountain?', options: ['M', 'S', 'T'], answer: 0 },
       { prompt: 'B is for…?', say: 'B is for what?', options: ['🏏 bat', '🦆 duck', '🐟 fish'], answer: 0 },
       { prompt: 'Which letter starts the word queen? 👑', say: 'Which letter starts the word queen?', options: ['Q', 'K', 'C'], answer: 0 },
+      { prompt: 'Which picture starts with the letter A?', say: 'Which picture starts with the letter A?', options: ['🍎 apple', '🏏 bat', '🐧 penguin'], answer: 0 },
+      { prompt: 'Which letter makes the sound sss, like snake?', say: 'Which letter makes the sound sss, like snake?', options: ['S', 'M', 'T'], answer: 0 },
+      { prompt: 'D is for…?', say: 'D is for what?', options: ['🦆 duck', '🐟 fish', '⛰️ mountain'], answer: 0 },
+      { prompt: 'Which picture starts with the letter P?', say: 'Which picture starts with the letter P?', options: ['🐧 penguin', '🍎 apple', '💡 lamp'], answer: 0 },
     ],
   },
   {
@@ -38,6 +46,10 @@ export const LEARN_SECTIONS = [
       { prompt: 'Which vowel team says ee, like tree? 🌳', say: 'Which vowel team says ee, like tree?', options: ['ee', 'oa', 'oo'], answer: 0 },
       { prompt: 'Which word has the long o sound?', say: 'Which word has the long o vowel sound?', options: ['boat ⛵', 'box 📦', 'bug 🐛'], answer: 0 },
       { prompt: 'Which word starts with the short u sound, like up? 🙌', say: 'Which word starts with the short u sound, like up?', options: ['umbrella ☂️', 'egg 🥚', 'octopus 🐙'], answer: 0 },
+      { prompt: 'Which word has the short i sound, like itch?', say: 'Which word has the short i sound, like itch?', options: ['sit', 'site', 'seat'], answer: 0 },
+      { prompt: 'Which vowel team says ai, like rain?', say: 'Which vowel team says a i, like rain?', options: ['ai', 'oa', 'ee'], answer: 0 },
+      { prompt: 'Which word has the long a sound?', say: 'Which word has the long a sound?', options: ['cake 🎂', 'cat 🐱', 'cup 🥤'], answer: 0 },
+      { prompt: 'Which vowel is in the word octopus?', say: 'Which vowel is in the word octopus?', options: ['o', 'a', 'e'], answer: 0 },
     ],
   },
   {
@@ -55,6 +67,10 @@ export const LEARN_SECTIONS = [
       { prompt: 'Blend c, a, t. What word do you make?', say: 'Blend c, a, t. What word do you make?', options: ['cat 🐱', 'cap 🧢', 'car 🚗'], answer: 0 },
       { prompt: 'Which blend starts the word frog? 🐸', say: 'Which blend starts the word frog?', options: ['fr', 'sl', 'gl'], answer: 0 },
       { prompt: 'Which word starts with the blend sl?', say: 'Which word starts with the blend s l?', options: ['slide 🛝', 'ship 🚢', 'trip 🚌'], answer: 0 },
+      { prompt: 'Which blend starts the word tree? 🌳', say: 'Which blend starts the word tree?', options: ['tr', 'dr', 'pr'], answer: 0 },
+      { prompt: 'Blend s, u, n. What word do you make?', say: 'Blend s, u, n. What word do you make?', options: ['sun ☀️', 'bus 🚌', 'run 🏃'], answer: 0 },
+      { prompt: 'Which blend starts the word clock?', say: 'Which blend starts the word clock?', options: ['cl', 'fl', 'gl'], answer: 0 },
+      { prompt: 'Which word starts with the blend gr?', say: 'Which word starts with the blend g r?', options: ['green 🟢', 'ship 🚢', 'fish 🐟'], answer: 0 },
     ],
   },
   {
@@ -72,6 +88,10 @@ export const LEARN_SECTIONS = [
       { prompt: 'Which digraph starts the word thumb? 👍', say: 'Which digraph starts the word thumb?', options: ['th', 'sh', 'wh'], answer: 0 },
       { prompt: 'Which picture starts with ch?', say: 'Which picture starts with the sound ch?', options: ['🪑 chair', '👟 shoe', '🐳 whale'], answer: 0 },
       { prompt: 'Which digraph starts the word phone? 📞', say: 'Which digraph starts the word phone?', options: ['ph', 'gh', 'sh'], answer: 0 },
+      { prompt: 'Which digraph starts the word whale? 🐳', say: 'Which digraph starts the word whale?', options: ['wh', 'th', 'ch'], answer: 0 },
+      { prompt: 'Which digraph starts the word shoe? 👟', say: 'Which digraph starts the word shoe?', options: ['sh', 'ch', 'th'], answer: 0 },
+      { prompt: 'Which digraph starts the word ghost? 👻', say: 'Which digraph starts the word ghost?', options: ['gh', 'ph', 'wh'], answer: 0 },
+      { prompt: 'Which word starts with th?', say: 'Which word starts with t h?', options: ['three 3️⃣', 'shoe 👟', 'whale 🐳'], answer: 0 },
     ],
   },
   {
@@ -89,6 +109,10 @@ export const LEARN_SECTIONS = [
       { prompt: 'Which word has a silent letter?', say: 'Which word has a silent letter?', options: ['knife 🔪', 'cat 🐱', 'dog 🐶'], answer: 0 },
       { prompt: 'Add ing to play. What word do you make?', say: 'Add i n g to play. What word do you make?', options: ['playing ⚽', 'played', 'plays'], answer: 0 },
       { prompt: 'Which word ends with le, like table?', say: 'Which word ends with l e, like table?', options: ['table 🪑', 'tab', 'tabl'], answer: 0 },
+      { prompt: 'Which word has a silent letter at the start?', say: 'Which word has a silent letter at the start?', options: ['write ✍️', 'cat 🐱', 'sun ☀️'], answer: 0 },
+      { prompt: 'Add ed to jump. What word do you make?', say: 'Add e d to jump. What word do you make?', options: ['jumped', 'jumping', 'jumps'], answer: 0 },
+      { prompt: 'Which word ends with ang?', say: 'Which word ends with a n g?', options: ['sang 🎵', 'sing', 'song'], answer: 0 },
+      { prompt: 'Which letter is silent in knee?', say: 'Which letter is silent in knee?', options: ['k', 'n', 'e'], answer: 0 },
     ],
   },
   {
@@ -106,6 +130,10 @@ export const LEARN_SECTIONS = [
       { prompt: 'Which blend starts the word trip? 🚌', say: 'Which blend starts the word trip?', options: ['tr', 'st', 'bl'], answer: 0 },
       { prompt: 'Which digraph starts the word whale? 🐳', say: 'Which digraph starts the word whale?', options: ['wh', 'th', 'ch'], answer: 0 },
       { prompt: 'Which word rhymes with cat?', say: 'Which word rhymes with cat?', options: ['hat 🎩', 'dog 🐶', 'sun ☀️'], answer: 0 },
+      { prompt: 'Which letter starts the word fish?', say: 'Which letter starts the word fish?', options: ['F', 'S', 'T'], answer: 0 },
+      { prompt: 'Which blend starts the word slide? 🛝', say: 'Which blend starts the word slide?', options: ['sl', 'st', 'sh'], answer: 0 },
+      { prompt: 'Which word has the short e sound, like egg?', say: 'Which word has the short e sound, like egg?', options: ['bed 🛏️', 'cake 🎂', 'boat ⛵'], answer: 0 },
+      { prompt: 'Which digraph starts the word chair? 🪑', say: 'Which digraph starts the word chair?', options: ['ch', 'sh', 'th'], answer: 0 },
     ],
   },
 ];

@@ -170,9 +170,13 @@ planAnnual.addEventListener('change', render);
 (async function init() {
   if (params.get('billing') === 'cancel') showOk('Payment was cancelled. Nothing was charged. You can try again when you are ready.');
   try {
-    const results = await Promise.all([api('billing'), api('me')]);
+    const results = await Promise.all([api('billing'), api('check')]);
     state.payments = Boolean(results[0].ok && results[0].data.payments);
-    if (results[1].ok && results[1].data.user) state.user = results[1].data.user;
+    // Ask /api/check first, so a signed-out visit logs no failed request.
+    if (results[1].ok && results[1].data.signedIn) {
+      const me = await api('me');
+      if (me.ok && me.data.user) state.user = me.data.user;
+    }
   } catch (e) { /* stay in waitlist mode */ }
   if (state.payments && state.user && params.get('billing') === 'success') {
     showOk('Thank you! Your payment went through. Your plan can take a few seconds to show on your member page.');
