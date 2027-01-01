@@ -98,7 +98,7 @@ function placement() {
   ));
   return sheet('Placement checklist', 'Ask these questions about one child. Use the first row that fits. When in doubt, start one step earlier.', [
     h('div', { class: 'tool-meta' }, h('p', null, 'Child: ______________________________   Date: ______________')),
-    h('table', { class: 'tool-table' },
+    h('table', { class: 'tool-table tool-table--placement' },
       h('thead', null, h('tr', null, h('th', null, 'Tick'), h('th', null, 'What the child can do'), h('th', null, 'Start here'))),
       h('tbody', null, ...rows.map((tr) => h('tr', null, h('td', null, '☐'), tr.children[0], tr.children[1])))
     ),
@@ -124,7 +124,7 @@ function loginCards() {
 }
 
 function render() {
-  if (view) view.classList.remove('mb-loading');
+  view.classList.remove('mb-loading');
   view.replaceChildren(
     h('p', { class: 'ws-count no-print' }, '5 printable tools. Print one or print them all, then copy for your class.'),
     lessonPlan(), parentLetter(), classChart(), placement(), loginCards()
