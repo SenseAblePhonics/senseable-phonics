@@ -6,10 +6,13 @@ export function billingConfig(env) {
   const secret = env.STRIPE_SECRET_KEY || '';
   const monthly = env.STRIPE_PRICE_MONTHLY || '';
   const annual = env.STRIPE_PRICE_ANNUAL || '';
+  // All four must be set. Without the webhook secret, a payment could be taken
+  // but the member's plan would never turn on.
+  const webhookSecret = env.STRIPE_WEBHOOK_SECRET || '';
   return {
-    enabled: Boolean(secret && monthly && annual),
+    enabled: Boolean(secret && monthly && annual && webhookSecret),
     secret,
-    webhookSecret: env.STRIPE_WEBHOOK_SECRET || '',
+    webhookSecret,
     prices: { monthly, annual },
   };
 }

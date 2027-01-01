@@ -46,6 +46,7 @@ function publicUser(m, legacyOverride) {
     plan: m.plan,
     planStatus: m.plan_status,
     planStartedAt: m.plan_started_at || null,
+    billing: Boolean(m.stripe_customer_id),
     joined: m.created_at,
     legacy: legacyOverride !== undefined ? legacyOverride : m.hash_scheme === 'phpass',
   };
@@ -851,6 +852,28 @@ async function checkout(context) {
   }
 }
 
+// Opens the Stripe billing portal so a member can update their card or cancel.
+async function portal(context) {
+  const { request, env } = context;
+  const cfg = billingConfig(env);
+  if (!cfg.enabled) return err(503, 'Paid plans are not open yet.');
+  const row = await getSessionMember(context);
+  if (!row) return err(401, 'Please sign in first.');
+  if (!row.stripe_customer_id) return err(400, 'You do not have a paid plan to manage yet.');
+  const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
+  try {
+    const session = await stripePost(cfg.secret, 'billing_portal/sessions', {
+      customer: row.stripe_customer_id,
+      return_url: `${site}/member#account`,
+    });
+    if (!session || !session.url) return err(502, 'The billing page did not open. Please try again.');
+    return json({ url: session.url });
+  } catch (e) {
+    console.error('portal error:', e && e.message ? e.message : e);
+    return err(502, 'The billing page is not ready right now. Please email info@senseable.com and we will help.');
+  }
+}
+
 async function stripeWebhook(context) {
   const { request, env } = context;
   const cfg = billingConfig(env);
@@ -931,6 +954,7 @@ const ROUTES = {
   'GET billing': billing,
   'POST waitlist': waitlist,
   'POST checkout': checkout,
+  'POST portal': portal,
   'POST stripe-webhook': stripeWebhook,
   'POST forgot': forgot,
   'POST reset': reset,

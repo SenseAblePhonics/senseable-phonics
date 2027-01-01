@@ -264,6 +264,25 @@ async function enterApp() {
   const views = ROLE_VIEWS[role] || ROLE_VIEWS.student;
   const wanted = (location.hash || '').replace('#', '');
   setView(views.includes(wanted) ? wanted : DEFAULT_VIEW[role]);
+
+  // Back from Stripe Checkout: the webhook can take a few seconds to turn the
+  // plan on, so show the account page, wait, then refresh the plan by itself.
+  const paidBack = new URLSearchParams(location.search).get('billing') === 'success';
+  if (paidBack && role !== 'student') {
+    state.billingNotice = true;
+    history.replaceState(null, '', location.pathname + '#account');
+    setView('account');
+    (async () => {
+      for (let i = 0; i < 10 && state.user.planStatus !== 'active'; i++) {
+        await new Promise((r) => setTimeout(r, 2000));
+        const res = await api('me');
+        if (res.ok && res.data.user) state.user = res.data.user;
+      }
+      const pill = $('#whoPlan');
+      if (pill) { pill.textContent = planLabel(state.user); pill.className = planClass(state.user); }
+      if (state.view === 'account') setView('account');
+    })();
+  }
 }
 
 async function refreshFromServer() {
@@ -937,6 +956,17 @@ function viewAccount() {
       role === 'student' ? h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('learn') }, 'Open my learning path') : null,
       role === 'parent' ? h('a', { class: 'btn btn--white btn--sm', href: '/#plans' }, 'See plans') : null,
       role === 'teacher' ? h('a', { class: 'btn btn--white btn--sm', href: '/teacher#manual' }, 'Open the SenseAble Manual') : null,
+      role !== 'student' && u.billing ? h('button', {
+        class: 'btn btn--white btn--sm', type: 'button',
+        onclick: async (e) => {
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          const res = await api('portal', { method: 'POST' });
+          if (res.ok && res.data.url) { location.href = res.data.url; return; }
+          btn.disabled = false;
+          flash('error', res.data.error || 'The billing page did not open. Please email info@senseable.com.');
+        },
+      }, 'Manage or cancel my plan') : null,
       h('button', { class: 'btn btn--white btn--sm', type: 'button', id: 'signOutBtn2' }, 'Sign out')
     )
   );
@@ -957,7 +987,23 @@ function viewAccount() {
     )
   );
 
-  mbMain.replaceChildren(card, notes);
+  let paid = null;
+  if (state.billingNotice && role !== 'student') {
+    const active = u.planStatus === 'active';
+    paid = h('div', { class: 'mb-cheer', role: 'status' },
+      h('b', null, active ? '🎉 Thank you! Your plan is active.' : '⏳ Payment received — turning on your plan…'),
+      h('span', null, active ? 'Your receipt comes from Stripe by email.' : 'This can take a few seconds. The page updates by itself.'),
+      active ? null : h('button', {
+        class: 'btn btn--sun btn--sm', type: 'button',
+        onclick: async () => {
+          const res = await api('me');
+          if (res.ok && res.data.user) state.user = res.data.user;
+          setView('account');
+        },
+      }, 'Refresh now')
+    );
+  }
+  mbMain.replaceChildren(...(paid ? [paid] : []), card, notes);
   $('#signOutBtn2')?.addEventListener('click', signOut);
 }
 
