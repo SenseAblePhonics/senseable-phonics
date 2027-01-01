@@ -36,6 +36,8 @@ const CSS = `
 .swf-hear:hover { transform: scale(1.08); }
 .swf-hear:active { transform: translate(2px, 2px); box-shadow: none; }
 .swf-hud-right { display: flex; gap: 8px; align-items: flex-start; flex: none; }
+.swf-lessons { display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #1F2A57; font-weight: 800; font-size: .8rem; padding: 6px 12px; border-radius: 999px; text-decoration: none; box-shadow: 0 3px 8px rgba(31,42,87,.15); }
+.swf-lessons:hover { background: #FFF4C2; }
 .swf-intro-title { letter-spacing: -0.03em; }
 @media (max-width: 520px) {
   .swf-hud-right { flex-direction: column; align-items: flex-end; gap: 6px; }
@@ -65,7 +67,8 @@ export default {
     const heartsEl = h('span', { class: 'g-hearts' }, '❤️❤️❤️');
     const scoreStat = h('div', { class: 'g-stat g-stat--sun' }, '★ ', scoreEl);
     const heartsStat = h('div', { class: 'g-stat' }, heartsEl);
-    const hud = h('div', { class: 'g-hud' }, prompt, h('div', { class: 'swf-hud-right' }, scoreStat, heartsStat));
+    const lessonsLink = h('a', { class: 'swf-lessons', href: '/lesson?l=sw-pre-primer-1', title: 'Open the sight-word lessons' }, '📚 Lessons');
+    const hud = h('div', { class: 'g-hud' }, prompt, h('div', { class: 'swf-hud-right' }, scoreStat, heartsStat, lessonsLink));
 
     const msg = h('div', { class: 'g-msg' }, 'Got it!');
 

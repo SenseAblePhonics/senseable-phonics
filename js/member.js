@@ -2,6 +2,7 @@
 // Talks to /api/me, /api/login, /api/signup, /api/logout, /api/progress, /api/lessons.
 import { $, $$, h, LETTERS, confetti } from './kit.js';
 import { LEARN_SECTIONS, sectionForLesson, QUIZ_ROUND } from './learn-data.js';
+import { SIGHT_LEVELS, sightLessonsForLevel } from './sight-data.js';
 import { speak, sfx, stopSpeech, unlockAudio } from './audio.js';
 import { trickyLetters } from './learning.js';
 import { PROGRAMS, PROGRAM_LESSONS, programById, programForLesson, lessonsForProgram, unitsWithLessons, LEARN_TO_PROGRAM, LESSON_ROUTINE, placementGuide } from './manual-data.js';
@@ -836,7 +837,31 @@ function viewLearn() {
   );
   nodes.push(foot);
 
-  mbMain.replaceChildren(...nodes);
+  
+  nodes.push(h('section', { class: 'mb-card mb-learn-sec', id: 'sight-words', style: '--tint:#FFF4C2;--ink-c:#7A4A00' },
+    h('div', { class: 'mb-learn-sec-head' },
+      h('span', { class: 'mb-learn-emoji', 'aria-hidden': 'true' }, '🪁'),
+      h('div', { class: 'mb-learn-sec-title' },
+        h('h2', null, 'Sight Words by Level'),
+        h('p', { class: 'mb-sub' }, 'Short lessons for 220 sight words, from Pre-Primer to Grade 3. Look, say, spell, then read the words in a sentence.')
+      )
+    ),
+    ...SIGHT_LEVELS.map((lv) => {
+      const ls = sightLessonsForLevel(lv.id);
+      return h('div', { class: 'mb-sight-level' },
+        h('h3', { class: 'mb-learn-sub' }, `${lv.emoji} ${lv.name} · ${lv.ages}`),
+        h('div', { class: 'mb-actions' },
+          ...ls.map((l) => h('a', { class: 'btn btn--white btn--sm', href: `/lesson?l=${l.id}` }, `${l.name.split('·').pop().trim()} · ${l.words.length} words`))
+        )
+      );
+    }),
+    h('div', { class: 'mb-actions' },
+      h('a', { class: 'btn btn--white btn--sm', href: '/?game=sightwords#arcade' }, '🪁 Play Sight Word Flyer'),
+      h('a', { class: 'btn btn--white btn--sm', href: '/learn#sight-words' }, 'See sight words on the Learn page')
+    )
+  ));
+
+mbMain.replaceChildren(...nodes);
 }
 
 function viewLessons() {

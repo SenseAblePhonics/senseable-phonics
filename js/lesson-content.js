@@ -3,6 +3,7 @@
 // rule, words to read, and short sentences to read. Games come from the
 // learning section the lesson sits in.
 import { LETTERS } from './kit.js';
+import { SIGHT_LESSONS } from './sight-data.js';
 
 const LETTER_TEXT = {
   A: { words: ['apple 🍎', 'ant 🐜', 'alligator 🐊'], sentences: ['A is an apple.', 'The ant is little.'] },
@@ -226,9 +227,16 @@ const PATTERN_TEACH = {
   'Ing, Ang, Ung, Ong': { sound: 'ing, ang, ung, ong', clue: 'ring 💍' },
 };
 
+// Short sight-word lessons live on the same page but are not program lessons,
+// so they are kept out of LESSON_TITLES (worksheets stay one sheet per program lesson).
+const SIGHT_CONTENT = {};
+SIGHT_LESSONS.forEach((l) => {
+  SIGHT_CONTENT[l.title] = { rule: l.rule, words: l.words, sentences: l.sentences, sound: l.sound, clue: l.clue };
+});
+
 export function lessonContent(title) {
   const key = (title || '').trim();
-  const base = LESSON_CONTENT[key];
+  const base = LESSON_CONTENT[key] || SIGHT_CONTENT[key];
   if (!base) return null;
   const extra = PATTERN_TEACH[key] || {};
   return Object.assign({ sound: '', clue: '', letter: '', cue: '', word: '', say: '' }, extra, base);

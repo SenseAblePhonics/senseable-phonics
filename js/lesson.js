@@ -3,6 +3,7 @@
 import { $, h, confetti, shuffle } from './kit.js';
 import { speak, sfx, stopSpeech, unlockAudio } from './audio.js';
 import { lessonContent } from './lesson-content.js';
+import { sightLesson } from './sight-data.js';
 import { LEARN_SECTIONS, sectionForLesson } from './learn-data.js';
 import { programForLesson, programById } from './manual-data.js';
 
@@ -66,8 +67,13 @@ async function load() {
     }
   }
   const idText = String(wanted);
-  state.lesson = state.lessons.find((l) => String(l.wpId) === idText || String(l.id) === idText)
-    || state.lessons.find((l) => lessonContent(l.title)) || null;
+  const sl = sightLesson(idText);
+  if (sl) {
+    state.lesson = { id: sl.id, wpId: sl.id, title: sl.title, section: 'Sight Words', sight: sl };
+  } else {
+    state.lesson = state.lessons.find((l) => String(l.wpId) === idText || String(l.id) === idText)
+      || state.lessons.find((l) => lessonContent(l.title)) || null;
+  }
 }
 
 function cleanWord(word) {
@@ -265,10 +271,11 @@ function render() {
     words: [],
     sentences: [],
   };
-  const section = LEARN_SECTIONS.find((s) => s.id === sectionForLesson(lesson)) || null;
-  const progId = programForLesson(lesson) || 'basic';
+  const sight = lesson.sight || null;
+  const section = sight ? null : (LEARN_SECTIONS.find((s) => s.id === sectionForLesson(lesson)) || null);
+  const progId = sight ? 'basic' : (programForLesson(lesson) || 'basic');
   const prog = programById(progId);
-  const games = (section ? section.games : ['pals', 'blend', 'builders']).slice(0, 3);
+  const games = sight ? ['sightwords', 'memory', 'missing'] : (section ? section.games : ['pals', 'blend', 'builders']).slice(0, 3);
   const done = isDone();
   const signedIn = Boolean(state.user);
 
@@ -282,15 +289,18 @@ function render() {
   };
   const hearClue = () => {
     unlockAudio();
+    if (sight) { speak('Look at the word. Say it. Spell it.', { slow: true }); return; }
     const word = cleanWord(content.letter ? content.word : content.clue);
     if (word) speak(word, { slow: true });
   };
 
   const head = h('div', { class: 'mb-card ls-head', style: `--tint:${prog.tint};--ink-c:${prog.ink}` },
     h('div', { class: 'ls-top' },
-      h('a', { class: 'ls-back', href: '/member#learn' }, '← My learning path'),
-      h('span', { class: 'ls-chip' }, `${prog.emoji} ${prog.name}`),
-      h('span', { class: 'ls-chip' }, section ? `${section.emoji} ${section.title}` : lesson.section || '')
+      sight
+        ? h('a', { class: 'ls-back', href: '/learn#sight-words' }, '← Sight word lessons')
+        : h('a', { class: 'ls-back', href: '/member#learn' }, '← My learning path'),
+      h('span', { class: 'ls-chip' }, sight ? '🪁 Sight Words' : `${prog.emoji} ${prog.name}`),
+      h('span', { class: 'ls-chip' }, sight ? `${sight.levelEmoji} ${sight.levelName} · ${sight.levelAges}` : (section ? `${section.emoji} ${section.title}` : lesson.section || ''))
     ),
     h('h1', null, lesson.title),
     h('div', { class: 'ls-teach' },
@@ -354,8 +364,8 @@ function render() {
           onclick: () => setDone(!done),
         }, done ? '✓ Done! Tap to undo' : '✅ Mark done'),
         h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => window.print() }, '🖨️ Print this lesson'),
-        h('a', { class: 'btn btn--white btn--sm', href: '/member#lessons' }, 'All my lessons'),
-        h('a', { class: 'btn btn--white btn--sm', href: '/member#learn' }, 'My learning path')
+        h('a', { class: 'btn btn--white btn--sm', href: sight ? '/learn#sight-words' : '/member#lessons' }, sight ? 'All sight word lessons' : 'All my lessons'),
+        h('a', { class: 'btn btn--white btn--sm', href: sight ? '/?game=sightwords#arcade' : '/member#learn' }, sight ? 'Play Sight Word Flyer' : 'My learning path')
       )
     : h('div', { class: 'mb-card ls-signin' },
         h('p', null, 'Sign in to save this lesson as done. Then you can see it in your member area on every device.'),

@@ -44,6 +44,7 @@ const CORE = [
   '/js/join.js',
   '/js/lesson.js',
   '/js/lesson-content.js',
+  '/js/sight-data.js',
   '/js/worksheets.js',
   '/js/teacher-tools.js',
   '/js/packs.js',
