@@ -6,8 +6,9 @@ WordPress data has a few mistakes that are fixed here:
 
 - The alphabet was in scrambled order (Z before J, C near the end). It is now
   A to Z, then Soft C and Soft G.
-- Two duplicates sat in the lessons: a second "Consonant Digraphs" and an old
-  "Letter C Soft" (the course already has Soft C and Soft G). They now sit in
+- A second "Consonant Digraphs" (WordPress ID 1522) was a duplicate and is
+  left out of the table. The main one (ID 1523) stays.
+- An old "Letter C Soft" (the course already has Soft C and Soft G) sits in
   the review section, which the site hides from learners.
 - The word-ending lesson was titled "Consonant -Ie Endings" (capital I). It is
   "Consonant -le Endings".
@@ -107,12 +108,17 @@ PLACEMENT = {
     1182: ('Lesson 6 - Consonant Digraphs', 7),  # Gh
     # Lesson 11 word endings.
     1233: ('Lesson 11 - Suffixes & Word Endings', 1),  # Ing, Ang, Ung, Ong
-    # Review section: duplicates and old video/test items. The site hides these five.
+    # Review section: duplicate and old video/test items. The site hides these four.
     1187: (REVIEW_SECTION, 1),  # Letter C Soft (duplicate of Soft C)
-    1522: (REVIEW_SECTION, 2),  # Consonant Digraphs (second copy)
-    1185: (REVIEW_SECTION, 3),  # Sample Vid
-    1567: (REVIEW_SECTION, 4),  # Vimeo
-    1568: (REVIEW_SECTION, 5),  # Test JJ
+    1185: (REVIEW_SECTION, 2),  # Sample Vid
+    1567: (REVIEW_SECTION, 3),  # Vimeo
+    1568: (REVIEW_SECTION, 4),  # Test JJ
+}
+
+# Published in WordPress but not a real lesson: an extra copy of Consonant Digraphs
+# (the main one is 1523). It is left out of the lessons table.
+DROPPED = {
+    1522: 'Consonant Digraphs (extra copy)',
 }
 
 
@@ -142,6 +148,10 @@ def main():
     lessons = [p for p in rows['wp_posts'] if p.get('post_type') == 'mpcs-lesson' and p.get('post_status') == 'publish']
     if len(lessons) != 59:
         sys.exit(f'expected 59 published lessons, found {len(lessons)}')
+    found_dropped = {int(p['ID']) for p in lessons} & set(DROPPED)
+    if found_dropped != set(DROPPED):
+        sys.exit(f'DROPPED lists lessons that are not published: {sorted(set(DROPPED) - found_dropped)}')
+    lessons = [p for p in lessons if int(p['ID']) not in DROPPED]
 
     placed = []
     for p in lessons:

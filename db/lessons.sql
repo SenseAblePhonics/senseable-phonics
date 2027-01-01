@@ -58,7 +58,6 @@ INSERT INTO lessons (wp_id, title, sort, section) VALUES (1583,'Consonant -le En
 INSERT INTO lessons (wp_id, title, sort, section) VALUES (1584,'Suffixes & Word Endings',53,'Lesson 11 - Suffixes & Word Endings');
 INSERT INTO lessons (wp_id, title, sort, section) VALUES (1233,'Ing, Ang, Ung, Ong',54,'Lesson 11 - Suffixes & Word Endings');
 INSERT INTO lessons (wp_id, title, sort, section) VALUES (1187,'Letter C Soft',55,'Lesson 12 - Review & Practice');
-INSERT INTO lessons (wp_id, title, sort, section) VALUES (1522,'Consonant Digraphs',56,'Lesson 12 - Review & Practice');
-INSERT INTO lessons (wp_id, title, sort, section) VALUES (1185,'Sample Vid',57,'Lesson 12 - Review & Practice');
-INSERT INTO lessons (wp_id, title, sort, section) VALUES (1567,'Vimeo',58,'Lesson 12 - Review & Practice');
-INSERT INTO lessons (wp_id, title, sort, section) VALUES (1568,'Test JJ',59,'Lesson 12 - Review & Practice');
+INSERT INTO lessons (wp_id, title, sort, section) VALUES (1185,'Sample Vid',56,'Lesson 12 - Review & Practice');
+INSERT INTO lessons (wp_id, title, sort, section) VALUES (1567,'Vimeo',57,'Lesson 12 - Review & Practice');
+INSERT INTO lessons (wp_id, title, sort, section) VALUES (1568,'Test JJ',58,'Lesson 12 - Review & Practice');

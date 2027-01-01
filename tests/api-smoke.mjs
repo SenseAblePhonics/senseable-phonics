@@ -56,7 +56,7 @@ const got = await call('GET', '/api/progress');
 check('get progress matches', got.status === 200 && JSON.stringify(got.data.progress.letters) === '["A","B","Z"]', got);
 
 const lessons = await call('GET', '/api/lessons');
-check('lessons 59', lessons.status === 200 && Array.isArray(lessons.data.lessons) && lessons.data.lessons.length === 59, lessons.status === 200 ? { count: lessons.data.lessons && lessons.data.lessons.length } : lessons);
+check('lessons 58', lessons.status === 200 && Array.isArray(lessons.data.lessons) && lessons.data.lessons.length === 58, lessons.status === 200 ? { count: lessons.data.lessons && lessons.data.lessons.length } : lessons);
 
 const membersForbidden = await call('GET', '/api/members');
 check('members 403 for member', membersForbidden.status === 403, membersForbidden);
