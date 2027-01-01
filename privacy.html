@@ -8,23 +8,27 @@
   <meta name="theme-color" content="#EAF5FF" />
   <link rel="canonical" href="https://senseable.com/privacy" />
   <link rel="icon" type="image/webp" href="/assets/img/owl-mascot-64.webp" />
+  <link rel="apple-touch-icon" href="/assets/img/icon-180.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preload" href="/assets/fonts/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/site.css" />
+  <script src="/js/offline.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the policy</a>
 
   <header class="site-head is-scrolled">
     <div class="wrap head-inner">
-      <a href="/" class="brand" aria-label="SenseAble home">
+      <a href="/" class="brand">
         <span class="brand-mark" aria-hidden="true"><img src="/assets/img/owl-mascot-192.webp" width="192" height="192" alt="" /></span>
         <span class="brand-name">SenseAble<small>Phonics Program</small></span>
       </a>
       <nav class="head-nav" aria-label="Main">
         <a href="/#arcade">Games</a>
-        <a href="/#science">Why it works</a>
-        <a href="/#letters">Letters</a>
+        <a href="/learn">Learn</a>
+        <a href="/teacher">Teachers</a>
+        <a href="/parent">Parents</a>
         <a href="/#plans">Plans</a>
       </nav>
       <div class="head-actions">
@@ -53,37 +57,40 @@
 
           <h2>What we collect</h2>
           <ul>
-            <li><b>Account data:</b> your name, your email address, and a one-way hash of your password. We never store the password itself.</li>
+            <li><b>Account data for parents and teachers:</b> your name, your email address, your account type (parent or teacher) and a one-way hash of your password. We never store the password itself.</li>
+            <li><b>Child (student) data:</b> a child's first name, a login name, a one-way hash of the 4 to 6 digit secret code, the program (Basic, Mid-Level or Advanced), and play data. Children do not give an email address. Each student login uses an internal placeholder address that is never shown and never receives email.</li>
+            <li><b>Class and family links:</b> which children belong to a parent or teacher account, and any parent invitations a teacher sends (the parent's email address and a private invite link that expires after 7 days).</li>
             <li><b>Old member data:</b> if you had an account on the old SenseAble website, we moved your name, email, username and password hash here so your old sign-in keeps working.</li>
-            <li><b>Play data:</b> the letters you have played and the lessons you have ticked off in the member area, and your plan status (free or paid).</li>
+            <li><b>Play data:</b> the letters played, lessons ticked off, game scores, stars earned and your plan status (free or paid).</li>
             <li><b>Session cookie:</b> one secure cookie that keeps you signed in. It is required for the member area. We do not use it for ads or tracking.</li>
           </ul>
-          <p>Children do not need to give us personal data. An adult (a parent, guardian or teacher) creates and looks after the account.</p>
+          <p>Children do not need to give us an email address or any other personal data. An adult (a parent, guardian or teacher) creates the child's login and looks after the account.</p>
 
           <h2>How we use it</h2>
           <ul>
-            <li>To sign you in and keep your child's progress on every device.</li>
+            <li>To sign you in and keep each child's progress on every device.</li>
+            <li>To show your class or family list, set each child's program and show progress and stars.</li>
+            <li>To send the emails you ask for: a welcome email when you make an account, password reset links, progress or class reports you request, and parent invitations sent by a teacher.</li>
             <li>To show your plan and to give you support.</li>
-            <li>To send you service messages about your account, if needed.</li>
           </ul>
           <p>We do not sell your data. We do not show ads. We do not use third-party tracking or advertising cookies.</p>
 
           <h2>Who processes it for us</h2>
           <ul>
-            <li><b>Cloudflare, Inc.</b> hosts the Website and its member database, and keeps basic security logs (such as IP address and browser type) for about 30 days.</li>
-            <li><b>Google Fonts</b> delivers the page fonts. Your browser requests the font files from Google's servers.</li>
+            <li><b>Cloudflare, Inc.</b> hosts the Website and its member database (D1), and keeps basic security logs (such as IP address and browser type) for about 30 days.</li>
+            <li><b>Resend</b> delivers the emails we send (welcome emails, password resets, progress reports and parent invitations).</li>
             <li><b>jsDelivr</b> delivers the 3D game library (three.js).</li>
           </ul>
-          <p>These providers process data under their own terms. We share personal data with them only as needed to run the Website, or when the law requires it.</p>
+          <p>Page fonts are served from this Website, not from a third-party font service. These providers process data under their own terms. We share personal data with them only as needed to run the Website, or when the law requires it.</p>
 
           <h2>How long we keep it</h2>
-          <p>We keep account data while your account is open. We keep a session for up to 30 days after sign-in, and we delete it when you sign out. Play data stays until you ask us to delete it.</p>
+          <p>We keep account data while your account is open. We keep a session for up to 30 days after sign-in, and we delete it when you sign out. Parent invitations expire after 7 days. A teacher or parent can remove a child login at any time; play data stays until you ask us to delete it.</p>
 
           <h2>Your rights</h2>
           <p>You can ask us to show you the data we hold about you, correct it, or delete your account and data. Email <a href="mailto:info@senseable.com">info@senseable.com</a> from the address on your account. We answer within 30 days. Some records may be kept if the law requires it.</p>
 
           <h2>Children's privacy</h2>
-          <p>The Website is meant for use by children with the help of an adult. We do not knowingly collect personal data from a child under 13 without the parent or guardian who made the account. If you think a child made an account alone, contact us and we will remove it.</p>
+          <p>The Website is meant for use by children with the help of a parent, guardian or teacher. Children sign in with a username and a secret code made by their parent or teacher, and they never give an email address. We do not knowingly collect personal data from a child under 13 except through the parent, guardian or teacher who made the child's login. If you think a child made an account alone, contact us and we will remove it.</p>
 
           <h2>Cookies</h2>
           <p>We use one session cookie for sign-in. We do not use advertising cookies. Your browser may store Letter Lab progress locally on your device; you can clear it in your browser settings.</p>
@@ -97,13 +104,16 @@
 
   <footer class="site-foot">
     <div class="wrap foot-inner">
-      <a href="/" class="brand" aria-label="SenseAble home">
+      <a href="/" class="brand">
         <span class="brand-mark" aria-hidden="true"><img src="/assets/img/owl-mascot-192.webp" width="192" height="192" alt="" /></span>
         <span class="brand-name">SenseAble<small>Phonics Program</small></span>
       </a>
       <nav class="foot-links" aria-label="Footer">
         <a href="/#arcade">Games</a>
         <a href="/learn">Learn</a>
+        <a href="/teacher">Teachers</a>
+        <a href="/parent">Parents</a>
+        <a href="/student">Student login</a>
         <a href="/#plans">Plans</a>
         <a href="/our-story">Our Story</a>
         <a href="/dyslexia">Dyslexia</a>

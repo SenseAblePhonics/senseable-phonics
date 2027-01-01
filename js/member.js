@@ -4,6 +4,7 @@ import { $, $$, h, LETTERS, confetti } from './kit.js';
 import { LEARN_SECTIONS, sectionForLesson } from './learn-data.js';
 import { speak, sfx, stopSpeech, unlockAudio } from './audio.js';
 import { trickyLetters } from './learning.js';
+import { PROGRAMS, PROGRAM_LESSONS, programById, programForLesson, lessonsForProgram, unitsWithLessons, LEARN_TO_PROGRAM, LESSON_ROUTINE, PLACEMENT_GUIDE } from './manual-data.js';
 
 const LETTERS_KEY = 'sa_letters_v1';
 const GAMES = [
@@ -29,12 +30,30 @@ const LETTER_GROUPS = [
   { id: 'pt', name: 'Queen Badge', emoji: '👑', letters: ['P', 'Q', 'R', 'S', 'T'], color: '#FFF3D6', ink: '#9A6B00' },
   { id: 'uz', name: 'Zebra Badge', emoji: '🦓', letters: ['U', 'V', 'W', 'X', 'Y', 'Z'], color: '#DFF8EC', ink: '#0E7A4C' },
 ];
-const VIEWS = ['overview', 'rewards', 'learn', 'lessons', 'games', 'account'];
+const ROLE_VIEWS = {
+  student: ['overview', 'rewards', 'learn', 'lessons', 'games', 'account'],
+  parent: ['children', 'guide', 'games', 'account'],
+  teacher: ['class', 'manual', 'games', 'account'],
+};
+const DEFAULT_VIEW = { student: 'overview', parent: 'children', teacher: 'class' };
+const NAV = {
+  student: [['overview', '🏠 Overview'], ['rewards', '🏆 Rewards'], ['learn', '🌈 Learn'], ['lessons', '📚 Lessons'], ['games', '🎮 Games'], ['account', '⚙️ Account']],
+  parent: [['children', '👧 My children'], ['guide', '🗺️ Programs & guide'], ['games', '🎮 Games'], ['account', '⚙️ Account']],
+  teacher: [['class', '🏫 My class'], ['manual', '📘 SenseAble Manual'], ['games', '🎮 Games'], ['account', '⚙️ Account']],
+};
+const QUIZ_SECTIONS = ['alphabet', 'vowels', 'blends', 'digraphs', 'endings', 'review'];
 
 const state = {
   user: null,
   progress: { letters: [], lessons: [], games: {} },
   lessons: [],
+  students: [],
+  studentsLoaded: false,
+  studentsLimit: 8,
+  pins: {},
+  inviteLinks: {},
+  editId: null,
+  inviteOpenId: null,
   view: 'overview',
   saving: false,
   quiz: null,
@@ -114,14 +133,37 @@ function rewardSeen() {
   return { badgeIds, cert: Number(r.cert) || 0 };
 }
 
+function roleKey() {
+  const r = state.user && state.user.role;
+  if (r === 'student') return 'student';
+  if (r === 'teacher' || r === 'admin') return 'teacher';
+  return 'parent';
+}
+function programOf(user) { return programById((user && user.program) || 'basic'); }
+
 function planLabel(user) {
+  const role = roleKey();
+  if (role === 'student') return programOf(user).name;
+  if (role === 'teacher') return user.role === 'admin' ? 'Admin account' : 'Teacher account';
   if (user.planStatus === 'active') return user.plan === 'annual' ? 'Annual plan · active' : 'Monthly plan · active';
   if (user.planStatus === 'past') return 'Past member';
   if (user.planStatus === 'cancelled') return 'Plan cancelled';
   return 'Free account';
 }
 function planClass(user) {
-  return user.planStatus === 'active' ? 'mb-plan-pill is-active' : 'mb-plan-pill';
+  return roleKey() !== 'student' && user.planStatus === 'active' ? 'mb-plan-pill is-active' : 'mb-plan-pill';
+}
+
+let flashTimer = null;
+function flash(type, msg) {
+  const el = document.getElementById('mbFlash');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'mb-' + (type === 'ok' ? 'ok' : 'error') + ' show mb-flash';
+  el.hidden = false;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { el.classList.remove('show'); }, 8000);
+  try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
 }
 
 // ---------- data sync ----------
@@ -153,27 +195,81 @@ async function loadLessons() {
   state.lessons = Array.isArray(res.data.lessons) ? res.data.lessons : [];
 }
 
+async function loadStudents(force = false) {
+  if (roleKey() === 'student') { state.students = []; return; }
+  if (state.studentsLoaded && !force) return;
+  const res = await api('students');
+  if (res.ok && Array.isArray(res.data.students)) {
+    state.students = res.data.students;
+    state.studentsLimit = res.data.limit || (roleKey() === 'teacher' ? 60 : 8);
+    state.studentsLoaded = true;
+  }
+}
+
+function renderNav() {
+  const nav = document.querySelector('.mb-nav');
+  if (!nav) return;
+  const role = roleKey();
+  const items = NAV[role] || NAV.student;
+  nav.replaceChildren(...items.map(([view, label]) => h('button', {
+    type: 'button', dataset: { view }, onclick: () => setView(view),
+  }, label)));
+  nav.setAttribute('aria-label', role === 'teacher' ? 'Teacher area' : role === 'parent' ? 'Parent area' : 'Member area');
+}
+
+function authTabFromUrl() {
+  const params = new URLSearchParams(location.search);
+  if (params.get('forgot')) return 'forgot';
+  if (location.hash === '#signup' || params.get('signup')) return 'signup';
+  return 'signin';
+}
+
 async function enterApp() {
+  const role = roleKey();
   try {
-    await syncLocalLetters();
+    if (role === 'student') await syncLocalLetters();
     await loadLessons();
+    if (role !== 'student') await loadStudents(true);
   } catch (e) { /* dashboard still renders with whatever we have */ }
   bootView.hidden = true;
   authView.hidden = true;
   appView.hidden = false;
   $('#whoName').textContent = state.user.name || 'Member';
-  $('#whoEmail').textContent = state.user.email || '';
+  $('#whoEmail').textContent = role === 'student' ? '@' + (state.user.username || 'student') : (state.user.email || '');
   const pill = $('#whoPlan');
   pill.textContent = planLabel(state.user);
   pill.className = planClass(state.user);
+  pill.style.background = role === 'student' ? programOf(state.user).tint : '';
+  pill.style.color = role === 'student' ? programOf(state.user).ink : '';
+  renderNav();
+
+  // A parent who opens a teacher invitation link accepts it after sign-in.
+  const invite = new URLSearchParams(location.search).get('invite');
+  if (invite) {
+    if (role === 'parent') {
+      const res = await api('invite/accept', { method: 'POST', body: { token: invite } });
+      if (res.ok) {
+        flash('ok', `You now follow ${res.data.student.name} (@${res.data.student.username}).`);
+        await loadStudents(true);
+        history.replaceState(null, '', location.pathname + '#children');
+      } else {
+        flash('error', res.data.error || 'Could not accept the invitation.');
+        history.replaceState(null, '', location.pathname + location.hash);
+      }
+    } else {
+      flash('error', 'Sign in with the parent account that got the invitation email to accept it.');
+      history.replaceState(null, '', location.pathname + location.hash);
+    }
+  }
+  const views = ROLE_VIEWS[role] || ROLE_VIEWS.student;
   const wanted = (location.hash || '').replace('#', '');
-  setView(VIEWS.includes(wanted) ? wanted : 'overview');
+  setView(views.includes(wanted) ? wanted : DEFAULT_VIEW[role]);
 }
 
 async function refreshFromServer() {
   const chk = await api('check');
   if (!chk.ok || !chk.data.signedIn) {
-    showAuth(location.hash === '#signup' ? 'signup' : 'signin');
+    showAuth(authTabFromUrl());
     return;
   }
   const res = await api('me');
@@ -182,7 +278,7 @@ async function refreshFromServer() {
     state.progress = { letters: [], lessons: [], games: {}, ...(res.data.progress || {}) };
     await enterApp();
   } else {
-    showAuth(location.hash === '#signup' ? 'signup' : 'signin');
+    showAuth(authTabFromUrl());
   }
 }
 
@@ -193,12 +289,15 @@ function goHome(hash) {
 
 function viewOverview() {
   const letters = state.progress.letters || [];
-  const doneLessons = (state.progress.lessons || []).length;
-  const total = state.lessons.length || 59;
+  const prog = programOf(state.user);
+  const doneSet = new Set(state.progress.lessons || []);
+  const progLessons = lessonsForProgram(state.lessons, prog.id);
+  const total = progLessons.length;
+  const doneLessons = progLessons.filter((l) => doneSet.has(l.id)).length;
   const pct = Math.round((letters.length / 26) * 100);
-  const lessonPct = Math.round((doneLessons / total) * 100);
-  const nextLesson = state.lessons.find((l) => !(state.progress.lessons || []).includes(l.id));
-  const nextLessonNum = nextLesson ? state.lessons.indexOf(nextLesson) + 1 : 0;
+  const lessonPct = total ? Math.round((doneLessons / total) * 100) : 0;
+  const nextLesson = progLessons.find((l) => !doneSet.has(l.id)) || null;
+  const nextLessonNum = nextLesson ? progLessons.indexOf(nextLesson) + 1 : 0;
   const nextL = LETTERS.find((x) => !letters.includes(x.l)) || null;
 
   const greet = h('div', { class: 'mb-card' },
@@ -260,7 +359,7 @@ function viewOverview() {
         h('span', null, nextL ? nextL.cue : '🏆')
       ),
       h('div', { class: 'mb-next-copy' },
-        h('span', { class: 'mb-next-kicker' }, nextL ? 'Your next step' : 'All 26 letters done!'),
+        h('span', { class: 'mb-next-kicker' }, nextL ? `${prog.emoji} ${prog.name} · Your next step` : 'All 26 letters done! 🎉'),
         h('h2', null, nextL ? `Play letter ${nextL.l} — ${nextL.word} ${nextL.cue}` : 'Wow! You played every letter.'),
         h('p', { class: 'mb-sub' }, nextL
           ? `Tap Play, hear /${nextL.sound}/, and say “${nextL.l} is for ${nextL.word}.”`
@@ -300,7 +399,7 @@ function viewOverview() {
     h('div', { class: 'mb-stat', style: '--tint:#EAF5FF' }, h('b', null, `${letters.length}/26`), h('span', null, 'letters played')),
     h('div', { class: 'mb-stat', style: '--tint:#DFF8EC' }, h('b', null, `${doneLessons}`), h('span', null, `of ${total} lessons done`)),
     h('div', { class: 'mb-stat', style: '--tint:#FFF3D6' }, h('b', null, '12'), h('span', null, 'games to play')),
-    h('div', { class: 'mb-stat', style: '--tint:#ECE7FF' }, h('b', null, planLabel(state.user).split(' · ')[0].replace(' plan', '')), h('span', null, 'your plan'))
+    h('div', { class: 'mb-stat', style: `--tint:${prog.tint}` }, h('b', { style: 'font-size:1.45rem;line-height:1.3' }, `${prog.emoji} ${prog.short}`), h('span', null, 'my program'))
   );
 
   const letterCard = h('div', { class: 'mb-card' },
@@ -320,7 +419,8 @@ function viewOverview() {
     h('h2', null, 'Grown-up tip'),
     h('p', null, 'Try 5 happy minutes: tap a letter in the Letter Lab or open one game. Say the picture clue together — A is an apple, B is a bat, P is a penguin. Stop while it still feels like play.'),
     h('div', { class: 'mb-actions' },
-      h('a', { class: 'btn btn--white btn--sm', href: '/#parents' }, 'Open the parent guide'),
+      h('a', { class: 'btn btn--white btn--sm', href: '/parent' }, 'Open the parent guide'),
+      h('a', { class: 'btn btn--white btn--sm', href: `/teacher#manual-${prog.id}` }, 'Open program manual'),
       h('a', { class: 'btn btn--white btn--sm', href: '/assets/img/senseable-alphabet-chart-1072.webp', target: '_blank', rel: 'noopener' }, 'Print the alphabet chart')
     )
   );
@@ -429,7 +529,7 @@ function viewRewards() {
           h('p', { class: 'mb-sub' }, `Amazing, ${name}! Here is your certificate. Print it and hang it up!`),
           certificateNode(name, today),
           h('div', { class: 'mb-actions' },
-            h('button', { class: 'btn btn--coral btn--sm', type: 'button', onclick: () => window.print() }, '🖨️ Print my certificate')
+            h('button', { class: 'btn btn--coral btn--sm', type: 'button', onclick: () => printNodes([certificateNode(name, today)]) }, '🖨️ Print my certificate')
           ),
           h('p', { class: 'auth-help' }, 'Tip: turn on “Background graphics” in the print box so the colors show.'),
         ]
@@ -579,11 +679,13 @@ function viewLearn() {
   const bySection = {};
   LEARN_SECTIONS.forEach((s) => { bySection[s.id] = []; });
   state.lessons.forEach((l) => {
+    if (!programForLesson(l)) return;
     const id = sectionForLesson(l);
     if (bySection[id]) bySection[id].push(l);
   });
   const totalStars = LEARN_SECTIONS.reduce((n, s) => n + quizBest(s.id).stars, 0);
   const totalStarsMax = LEARN_SECTIONS.length * 3;
+  const prog = programOf(state.user);
 
   const head = h('div', { class: 'mb-card mb-learn-head' },
     h('h2', null, 'Your learning path 🌈'),
@@ -597,7 +699,14 @@ function viewLearn() {
     h('div', { class: 'mb-bar' }, h('span', { style: `width:${Math.round((totalStars / totalStarsMax) * 100)}%` }))
   );
 
-  const nodes = [head];
+  const nodes = [head, h('div', { class: 'mb-card mb-program-bar', style: `--tint:${prog.tint};--ink-c:${prog.ink}` },
+    h('span', { class: 'mb-program-emoji', 'aria-hidden': 'true' }, prog.emoji),
+    h('div', { class: 'mb-program-copy' },
+      h('b', null, `My program: ${prog.name}`),
+      h('p', null, `${prog.ages}. ${prog.tagline}`)
+    ),
+    h('a', { class: 'btn btn--white btn--sm', href: `/teacher#manual-${prog.id}` }, 'Program manual')
+  )];
   const tricky = trickyLetters(3);
   if (tricky.length) {
     nodes.push(h('div', { class: 'mb-card mb-tricky' },
@@ -636,7 +745,8 @@ function viewLearn() {
       );
     }).filter(Boolean);
 
-    const card = h('section', { class: 'mb-card mb-learn-sec', style: `--tint:${s.tint};--ink-c:${s.ink}`, 'aria-labelledby': `learn-${s.id}` },
+    const secProg = programById(LEARN_TO_PROGRAM[s.id] || 'basic');
+    const card = h('section', { class: 'mb-card mb-learn-sec' + (secProg.id === prog.id ? ' is-my-program' : ''), style: `--tint:${s.tint};--ink-c:${s.ink}`, 'aria-labelledby': `learn-${s.id}` },
       h('div', { class: 'mb-learn-sec-head' },
         h('span', { class: 'mb-learn-emoji', 'aria-hidden': 'true' }, s.emoji),
         h('div', { class: 'mb-learn-sec-title' },
@@ -648,7 +758,10 @@ function viewLearn() {
           h('small', null, best.best ? `best: ${best.best} of ${s.quiz.length}` : 'no check yet')
         )
       ),
-      h('div', { class: 'mb-learn-chips' }, ...s.focus.map((f) => h('span', null, f))),
+      h('div', { class: 'mb-learn-chips' },
+        h('span', { class: 'mb-prog-chip', style: `--tint:${secProg.tint};--ink-c:${secProg.ink}` }, `${secProg.emoji} ${secProg.name}${secProg.id === prog.id ? ' · My program' : ''}`),
+        ...s.focus.map((f) => h('span', null, f))
+      ),
       h('h3', { class: 'mb-learn-sub' }, '🎮 Play the games'),
       h('div', { class: 'mb-quick mb-quick--learn' }, ...gameLinks),
       lessons.length
@@ -687,9 +800,10 @@ function viewLearn() {
     h('h2', null, 'For grown-ups'),
     h('p', null, 'Each section matches the SenseAble program. Use the same clue words the games use: “A is an apple. B is a bat. P is a penguin.” Five happy minutes a day is plenty. Stop while it still feels like play.'),
     h('div', { class: 'mb-actions' },
-      h('a', { class: 'btn btn--white btn--sm', href: '/#parents' }, 'Parent guide'),
+      h('a', { class: 'btn btn--white btn--sm', href: '/parent' }, 'Parent guide'),
+      h('a', { class: 'btn btn--white btn--sm', href: '/teacher#manual' }, 'SenseAble Manual'),
       h('a', { class: 'btn btn--white btn--sm', href: '/assets/img/senseable-alphabet-chart-1072.webp', target: '_blank', rel: 'noopener' }, 'Print the alphabet chart'),
-      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('lessons') }, 'Check off all 59 lessons')
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('lessons') }, 'Check off program lessons')
     )
   );
   nodes.push(foot);
@@ -699,13 +813,15 @@ function viewLearn() {
 
 function viewLessons() {
   const done = new Set(state.progress.lessons || []);
-  const total = state.lessons.length;
-  const doneCount = state.lessons.filter((l) => done.has(l.id)).length;
+  const total = state.lessons.filter((l) => programForLesson(l)).length;
+  const prog = programOf(state.user);
+  const myLessons = lessonsForProgram(state.lessons, prog.id);
+  const myDone = myLessons.filter((l) => done.has(l.id)).length;
 
   const head = h('div', { class: 'mb-card' },
     h('h2', null, 'Program lessons'),
-    h('p', { class: 'mb-sub' }, `${doneCount} of ${total} lessons done. Tick a lesson when you finish it — it saves to your account.`),
-    h('div', { class: 'mb-bar' }, h('span', { style: `width:${total ? Math.round((doneCount / total) * 100) : 0}%` }))
+    h('p', { class: 'mb-sub' }, `${myDone} of ${myLessons.length} ${prog.name} lessons done. Tick a lesson when you finish it — it saves to your account.`),
+    h('div', { class: 'mb-bar' }, h('span', { style: `width:${myLessons.length ? Math.round((myDone / myLessons.length) * 100) : 0}%` }))
   );
 
   if (!total) {
@@ -714,27 +830,51 @@ function viewLessons() {
     return;
   }
 
-  const items = [];
-  let lastSection = null;
-  const nextId = (state.lessons.find((l) => !done.has(l.id)) || {}).id;
-  state.lessons.forEach((lesson, i) => {
-    const sec = lesson.section || 'More lessons';
-    if (sec !== lastSection) {
-      items.push(h('h3', { class: 'mb-section-title' }, sec));
-      lastSection = sec;
-    }
-    const checked = done.has(lesson.id);
-    const cbId = `ls-${lesson.id}`;
-    items.push(
-      h('label', { class: 'mb-lesson' + (checked ? ' is-done' : '') + (lesson.id === nextId ? ' is-next' : ''), for: cbId },
-        h('input', { type: 'checkbox', id: cbId, checked, onchange: (e) => markLesson(lesson.id, e.target.checked) }),
-        h('span', { class: 'mb-lesson-num' }, String(i + 1)),
-        h('span', null, lesson.title)
-      )
-    );
+  const nodes = [head];
+
+  // The student's own program first, with a clear bar and the next lesson highlighted.
+  nodes.push(h('div', { class: 'mb-card mb-program-bar', style: `--tint:${prog.tint};--ink-c:${prog.ink}` },
+    h('span', { class: 'mb-program-emoji', 'aria-hidden': 'true' }, prog.emoji),
+    h('div', { class: 'mb-program-copy' },
+      h('b', null, `My program: ${prog.name}`),
+      h('p', null, `${prog.ages}. ${prog.tagline} ${PROGRAM_LESSONS[prog.id]}.`)
+    ),
+    h('a', { class: 'btn btn--white btn--sm', href: `/teacher#manual-${prog.id}` }, 'Program manual')
+  ));
+
+  const nextId = (myLessons.find((l) => !done.has(l.id)) || {}).id;
+  const groups = {};
+  PROGRAMS.forEach((p) => { groups[p.id] = []; });
+  state.lessons.forEach((lesson) => {
+    const pid = programForLesson(lesson);
+    if (!pid) return;
+    groups[pid].push({ lesson });
   });
 
-  mbMain.replaceChildren(head, h('div', { class: 'mb-card' }, ...items));
+  PROGRAMS.forEach((p) => {
+    const list = groups[p.id] || [];
+    if (!list.length) return;
+    const groupDone = list.filter((x) => done.has(x.lesson.id)).length;
+    const title = `${p.emoji} ${p.name} · ${groupDone} of ${list.length} done`;
+    nodes.push(h('details', { class: 'mb-card mb-lesson-group' + (p.id === prog.id ? ' is-my-program' : ''), style: `--tint:${p.tint};--ink-c:${p.ink}`, open: p.id === prog.id },
+      h('summary', null, title),
+      h('p', { class: 'mb-sub' }, `${p.ages}. ${p.tagline}`),
+      h('div', { class: 'mb-lessons' },
+        ...list.map(({ lesson }, idx) => {
+          const num = idx + 1;
+          const checked = done.has(lesson.id);
+          const cbId = `ls-${lesson.id}`;
+          return h('label', { class: 'mb-lesson' + (checked ? ' is-done' : '') + (lesson.id === nextId ? ' is-next' : ''), for: cbId },
+            h('input', { type: 'checkbox', id: cbId, checked, onchange: (e) => markLesson(lesson.id, e.target.checked) }),
+            h('span', { class: 'mb-lesson-num' }, String(num)),
+            h('span', null, lesson.title)
+          );
+        })
+      )
+    ));
+  });
+
+  mbMain.replaceChildren(...nodes);
 }
 
 function viewGames() {
@@ -758,38 +898,51 @@ function viewGames() {
 
 function viewAccount() {
   const u = state.user;
+  const role = roleKey();
   const joined = u.joined ? new Date(u.joined) : null;
   const joinedText = joined && !isNaN(joined) ? joined.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '—';
+  const prog = programOf(u);
   const planText = u.planStatus === 'active'
     ? `${u.plan === 'annual' ? 'Annual' : 'Monthly'} plan — active`
     : u.planStatus === 'past'
       ? 'Free account (past member)'
       : u.planStatus === 'cancelled' ? 'Plan cancelled' : 'Free account';
+  const rows = [h('dt', null, 'Name'), h('dd', null, u.name || '—')];
+  if (role === 'student') {
+    rows.push(h('dt', null, 'Login name'), h('dd', null, '@' + (u.username || '—')));
+    rows.push(h('dt', null, 'Program'), h('dd', null, `${prog.emoji} ${prog.name}`));
+  } else {
+    rows.push(h('dt', null, 'Email'), h('dd', null, u.email || '—'));
+    rows.push(h('dt', null, 'Account type'), h('dd', null, u.role === 'admin' ? 'Admin' : u.role === 'teacher' ? 'Teacher' : 'Parent'));
+    rows.push(h('dt', null, 'Plan'), h('dd', null, planText));
+  }
+  rows.push(h('dt', null, 'Account since'), h('dd', null, joinedText));
 
   const card = h('div', { class: 'mb-card' },
     h('h2', null, 'Account'),
-    h('p', { class: 'mb-sub' }, 'Your details on SenseAble Phonics.'),
-    h('dl', { class: 'mb-kv' },
-      h('dt', null, 'Name'), h('dd', null, u.name || '—'),
-      h('dt', null, 'Email'), h('dd', null, u.email || '—'),
-      h('dt', null, 'Plan'), h('dd', null, planText),
-      h('dt', null, 'Member since'), h('dd', null, joinedText)
-    ),
+    h('p', { class: 'mb-sub' }, role === 'student' ? 'Your details for SenseAble Phonics.' : 'Your details on SenseAble Phonics.'),
+    h('dl', { class: 'mb-kv' }, ...rows),
     h('div', { class: 'mb-actions' },
-      h('a', { class: 'btn btn--white btn--sm', href: '/#plans' }, 'See plans'),
+      role === 'student' ? h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => setView('learn') }, 'Open my learning path') : null,
+      role === 'parent' ? h('a', { class: 'btn btn--white btn--sm', href: '/#plans' }, 'See plans') : null,
+      role === 'teacher' ? h('a', { class: 'btn btn--white btn--sm', href: '/teacher#manual' }, 'Open the SenseAble Manual') : null,
       h('button', { class: 'btn btn--white btn--sm', type: 'button', id: 'signOutBtn2' }, 'Sign out')
     )
   );
 
+  const noteText = role === 'student'
+    ? 'Your teacher or parent looks after your account. Ask them if you need a new secret code.'
+    : role === 'teacher'
+      ? 'Teacher accounts are free during our launch. Need a whole-school plan or more students? Email info@senseable.com and we will help you set up. To change your plan or details, use the contact page.'
+      : 'To change or cancel your plan, or to update your payment details, email us at info@senseable.com or use the contact page. We will take care of it.';
   const notes = h('div', { class: 'mb-card' },
-    h('h2', null, 'Plans and billing'),
-    h('p', { class: 'mb-sub' }, 'How to change or cancel your plan.'),
+    h('h2', null, role === 'student' ? 'Need help?' : 'Plans, billing and help'),
+    h('p', { class: 'mb-sub' }, role === 'student' ? 'A grown-up can help you.' : 'How to change your plan or get help.'),
     h('p', { class: 'mb-note' },
-      'To change or cancel your plan, or to update your payment details, email us at ',
+      noteText, ' ',
       h('a', { href: 'mailto:info@senseable.com', style: 'color:var(--sky-deep)' }, 'info@senseable.com'),
-      ' or use the ',
-      h('a', { href: '/contact', style: 'color:var(--sky-deep)' }, 'contact page'),
-      '. We will take care of it.'
+      ' · ',
+      h('a', { href: '/contact', style: 'color:var(--sky-deep)' }, 'contact page')
     )
   );
 
@@ -797,7 +950,485 @@ function viewAccount() {
   $('#signOutBtn2')?.addEventListener('click', signOut);
 }
 
+// ---------- Print sheets (login cards, certificates and program plans) ----------
+function printNodes(nodes) {
+  let sheet = document.getElementById('printSheet');
+  if (!sheet) {
+    sheet = h('div', { id: 'printSheet', class: 'print-sheet', 'aria-hidden': 'true' });
+    document.body.append(sheet);
+  }
+  sheet.replaceChildren(...nodes);
+  document.body.classList.add('sheet-printing');
+  const cleanup = () => {
+    document.body.classList.remove('sheet-printing');
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+  setTimeout(() => { window.print(); }, 80);
+  setTimeout(cleanup, 60000);
+}
+
+function loginCardNode(student) {
+  const prog = programById(student.program || 'basic');
+  const pin = state.pins[student.id];
+  return h('article', { class: 'pl-card', style: `--tint:${prog.tint};--ink-c:${prog.ink}` },
+    h('div', { class: 'pl-card-flag' }, 'SenseAble Phonics · Login card'),
+    h('div', { class: 'pl-card-head' },
+      h('img', { src: '/assets/img/owl-mascot-192.webp', width: 192, height: 192, alt: '' }),
+      h('div', null,
+        h('h2', null, student.name || 'Reader'),
+        h('span', { class: 'pl-card-prog' }, `${prog.emoji} ${prog.name}`)
+      )
+    ),
+    h('dl', { class: 'pl-card-rows' },
+      h('dt', null, 'Go to'), h('dd', null, 'senseable.com/student'),
+      h('dt', null, 'Your name'), h('dd', null, student.username || '—'),
+      h('dt', null, 'Secret code'), h('dd', null, pin || '________')
+    ),
+    h('p', { class: 'pl-card-foot' }, 'Keep this card safe. Ask your teacher or parent for help.')
+  );
+}
+
+function printOneCard(student) {
+  if (!state.pins[student.id]) flash('ok', 'Tip: use Edit → New secret code to print the code on the card. You can also write it in by hand.');
+  printNodes([h('div', { class: 'pl-sheet pl-sheet--one' }, loginCardNode(student))]);
+}
+
+function printAllCards() {
+  if (!state.students.length) return;
+  const missing = state.students.filter((s) => !state.pins[s.id]).length;
+  if (missing) flash('ok', `${missing} card(s) show a blank line for the code. Use Edit → New secret code to print the code, or write it in by hand.`);
+  printNodes([h('div', { class: 'pl-sheet' }, ...state.students.map(loginCardNode))]);
+}
+
+// ---------- Parent and teacher tools ----------
+function fld(id, label, inputEl, hint) {
+  return h('div', { class: 'field' },
+    h('label', { for: id }, label),
+    inputEl,
+    hint ? h('span', { class: 'hint' }, hint) : null
+  );
+}
+
+function studentStats(student) {
+  const p = student.progress || { letters: [], lessons: [], games: {} };
+  const prog = programById(student.program || 'basic');
+  const progLessons = lessonsForProgram(state.lessons, prog.id);
+  const done = new Set(p.lessons || []);
+  const doneCount = progLessons.filter((l) => done.has(l.id)).length;
+  const next = progLessons.find((l) => !done.has(l.id)) || null;
+  const stars = QUIZ_SECTIONS.reduce((n, id) => {
+    const row = (p.games || {})['quiz-' + id];
+    return n + Math.min(3, Math.max(0, Number(row && row.stars) || 0));
+  }, 0);
+  return { letters: (p.letters || []).length, lessonsTotal: progLessons.length, lessonsDone: doneCount, stars, next, prog };
+}
+
+async function emailReport(studentId) {
+  const res = await api('report', { method: 'POST', body: studentId ? { studentId } : {} });
+  if (res.ok) flash('ok', `Progress report sent to ${res.data.to}.`);
+  else flash('error', res.data.error || 'Could not send the report. Please try again.');
+}
+
+function editStudentForm(student) {
+  const sid = student.id;
+  const nameIn = h('input', { id: `ed-name-${sid}`, type: 'text', value: student.name || '', maxlength: '40', autocomplete: 'off', required: true });
+  const userIn = h('input', { id: `ed-user-${sid}`, type: 'text', value: student.username || '', maxlength: '20', autocapitalize: 'none', spellcheck: 'false', autocomplete: 'off', required: true });
+  const pinIn = h('input', { id: `ed-pin-${sid}`, type: 'text', inputmode: 'numeric', pattern: '[0-9]*', maxlength: '6', placeholder: 'Leave blank to keep', autocomplete: 'off' });
+  const progSel = h('select', { id: `ed-prog-${sid}` }, ...PROGRAMS.map((p) => h('option', { value: p.id, selected: p.id === (student.program || 'basic') }, `${p.emoji} ${p.name}`)));
+  return h('form', { class: 'mb-edit-form', novalidate: true, onsubmit: async (e) => {
+    e.preventDefault();
+    const payload = { id: sid, name: nameIn.value.trim(), username: userIn.value.trim().toLowerCase(), program: progSel.value };
+    const pin = pinIn.value.trim();
+    if (pin) payload.pin = pin;
+    if (!payload.name) return flash('error', 'Please enter the child’s first name.');
+    if (!/^[a-z][a-z0-9]{2,19}$/.test(payload.username)) return flash('error', 'Use 3 to 20 lowercase letters and numbers for the login name, starting with a letter.');
+    if (pin && !/^\d{4,6}$/.test(pin)) return flash('error', 'The secret code must be 4 to 6 numbers.');
+    const res = await api('students', { method: 'PATCH', body: payload });
+    if (!res.ok) return flash('error', res.data.error || 'Could not save the changes.');
+    const idx = state.students.findIndex((s) => s.id === sid);
+    if (idx >= 0) state.students[idx] = res.data.student;
+    if (pin) state.pins[sid] = pin;
+    state.editId = null;
+    flash('ok', `${res.data.student.name} is saved.`);
+    renderView();
+  } },
+    h('div', { class: 'mb-form-grid' },
+      fld(`ed-name-${sid}`, 'Name', nameIn),
+      fld(`ed-user-${sid}`, 'Login name', userIn, 'Lowercase letters and numbers, 3–20.'),
+      fld(`ed-pin-${sid}`, 'New secret code', pinIn, '4 to 6 numbers. Leave blank to keep the old code.'),
+      fld(`ed-prog-${sid}`, 'Program', progSel)
+    ),
+    h('div', { class: 'mb-actions' },
+      h('button', { class: 'btn btn--coral btn--sm', type: 'submit' }, 'Save changes'),
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => { state.editId = null; renderView(); } }, 'Cancel')
+    )
+  );
+}
+
+function inviteParentForm(student) {
+  const sid = student.id;
+  const emailIn = h('input', { id: `inv-email-${sid}`, type: 'email', autocomplete: 'off', placeholder: 'parent@example.com', required: true });
+  const link = state.inviteLinks[sid];
+  return h('form', { class: 'mb-edit-form', novalidate: true, onsubmit: async (e) => {
+    e.preventDefault();
+    const email = emailIn.value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return flash('error', 'Please enter a valid email address.');
+    const res = await api('invite', { method: 'POST', body: { studentId: sid, email } });
+    if (!res.ok) return flash('error', res.data.error || 'Could not send the invitation.');
+    if (res.data.link) state.inviteLinks[sid] = res.data.link;
+    flash('ok', res.data.message || `Invitation sent to ${email}.`);
+    renderView();
+  } },
+    h('p', { class: 'mb-sub', style: 'margin-bottom:12px' }, `Invite a parent to follow ${student.name}’s progress. They sign in or make a free parent account with this email address.`),
+    h('div', { class: 'mb-invite-row' },
+      fld(`inv-email-${sid}`, 'Parent email', emailIn),
+      h('button', { class: 'btn btn--teal btn--sm', type: 'submit' }, 'Send invite')
+    ),
+    link ? h('div', { class: 'mb-invite-link' },
+      h('label', { for: `inv-link-${sid}` }, 'Or send this private link to the parent:'),
+      h('div', { class: 'mb-copy-row' },
+        h('input', { id: `inv-link-${sid}`, type: 'text', readonly: true, value: link }),
+        h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: async () => {
+          try { await navigator.clipboard.writeText(link); flash('ok', 'Link copied.'); } catch (err) { flash('ok', 'Select the link and copy it.'); }
+        } }, 'Copy link')
+      )
+    ) : null
+  );
+}
+
+async function removeStudentConfirm(student) {
+  const name = student.name || 'this student';
+  if (!window.confirm(`Remove ${name} from your list? If no other parent or teacher is still linked, ${name}'s login is deleted too.`)) return;
+  try {
+    const res = await fetch('/api/students', {
+      method: 'DELETE',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: student.id }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Could not remove that student.');
+    state.students = state.students.filter((s) => s.id !== student.id);
+    delete state.pins[student.id];
+    if (state.editId === student.id) state.editId = null;
+    if (state.inviteOpenId === student.id) state.inviteOpenId = null;
+    flash('ok', data.deleted ? `${name} was removed and their login was deleted.` : `${name} was removed from your list. Their login still works for the other adult.`);
+    renderView();
+  } catch (e) {
+    flash('error', (e && e.message) || 'Could not remove that student.');
+  }
+}
+
+function studentCard(student, mode) {
+  const st = studentStats(student);
+  const prog = st.prog;
+  const pctL = Math.round((st.letters / 26) * 100);
+  const pctLessons = st.lessonsTotal ? Math.round((st.lessonsDone / st.lessonsTotal) * 100) : 0;
+  const isTeacher = mode === 'teacher';
+  const editing = state.editId === student.id;
+  const inviteOpen = state.inviteOpenId === student.id;
+  const initial = (student.name || 'S').trim().charAt(0).toUpperCase();
+
+  return h('article', { class: 'mb-card mb-student', style: `--tint:${prog.tint};--ink-c:${prog.ink}` },
+    h('div', { class: 'mb-student-head' },
+      h('span', { class: 'mb-student-avatar', 'aria-hidden': 'true' }, initial),
+      h('div', { class: 'mb-student-id' },
+        h('h3', null, student.name || 'Student'),
+        h('span', { class: 'mb-student-user' }, '@' + (student.username || 'student')),
+        h('span', { class: 'mb-prog-pill', style: `--tint:${prog.tint};--ink-c:${prog.ink}` }, `${prog.emoji} ${prog.name}`)
+      ),
+      h('div', { class: 'mb-student-stats' },
+        h('div', { class: 'mb-mini-stat', style: '--tint:#EAF6FF' }, h('b', null, `${st.letters}/26`), h('span', null, 'letters')),
+        h('div', { class: 'mb-mini-stat', style: '--tint:#DFF8EC' }, h('b', null, `${st.lessonsDone}/${st.lessonsTotal}`), h('span', null, 'program lessons')),
+        h('div', { class: 'mb-mini-stat', style: '--tint:#FFF3D6' }, h('b', null, `${st.stars}/18`), h('span', null, 'check stars'))
+      )
+    ),
+    h('div', { class: 'mb-student-bars' },
+      h('div', null,
+        h('div', { class: 'mb-bar-label' }, h('span', null, 'Letters played'), h('span', null, `${st.letters} of 26`)),
+        h('div', { class: 'mb-bar' }, h('span', { style: `width:${pctL}%` }))
+      ),
+      h('div', null,
+        h('div', { class: 'mb-bar-label' }, h('span', null, `${prog.short} lessons`), h('span', null, `${st.lessonsDone} of ${st.lessonsTotal}`)),
+        h('div', { class: 'mb-bar' }, h('span', { style: `width:${pctLessons}%` }))
+      )
+    ),
+    h('p', { class: 'mb-student-next' },
+      h('b', null, 'Next step: '),
+      st.next ? st.next.title : 'All program lessons done — review and celebrate! 🎉'
+    ),
+    h('div', { class: 'mb-actions' },
+      h('button', { class: 'btn btn--coral btn--sm', type: 'button', onclick: () => printOneCard(student) }, '🖨️ Print login card'),
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => emailReport(student.id) }, '✉️ Email report'),
+      st.letters >= 26 ? h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => printNodes([certificateNode(student.name || 'Reader', new Date().toLocaleDateString())]) }, '🏆 Print certificate') : null,
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => { state.editId = editing ? null : student.id; state.inviteOpenId = null; renderView(); } }, editing ? 'Close edit' : '✏️ Edit'),
+      isTeacher ? h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => { state.inviteOpenId = inviteOpen ? null : student.id; state.editId = null; renderView(); } }, inviteOpen ? 'Close invite' : '💌 Invite parent') : null,
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => removeStudentConfirm(student) }, '🗑️ Remove')
+    ),
+    editing ? editStudentForm(student) : null,
+    inviteOpen ? inviteParentForm(student) : null
+  );
+}
+
+function addStudentCard(mode) {
+  const isTeacher = mode === 'teacher';
+  const prefix = isTeacher ? 't' : 'p';
+  const full = state.students.length >= state.studentsLimit;
+  const nameIn = h('input', { id: `add-name-${prefix}`, type: 'text', maxlength: '40', autocomplete: 'off', placeholder: 'Maya', required: true });
+  const userIn = h('input', { id: `add-user-${prefix}`, type: 'text', maxlength: '20', autocapitalize: 'none', spellcheck: 'false', autocomplete: 'off', placeholder: 'maya', required: true });
+  const pinIn = h('input', { id: `add-pin-${prefix}`, type: 'text', inputmode: 'numeric', pattern: '[0-9]*', maxlength: '6', autocomplete: 'off', placeholder: '4 numbers', required: true });
+  const progSel = h('select', { id: `add-prog-${prefix}` }, ...PROGRAMS.map((p) => h('option', { value: p.id }, `${p.emoji} ${p.name} — ${p.tagline}`)));
+  nameIn.addEventListener('input', () => {
+    if (userIn.dataset.touched === '1') return;
+    let auto = nameIn.value.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (auto && !/^[a-z]/.test(auto)) auto = 'k' + auto;
+    userIn.value = auto.slice(0, 20);
+  });
+  userIn.addEventListener('input', () => { userIn.dataset.touched = '1'; });
+  return h('div', { class: 'mb-card mb-add-card' },
+    h('form', { class: 'mb-add-form', novalidate: true, onsubmit: async (e) => {
+      e.preventDefault();
+      if (state.students.length >= state.studentsLimit) return flash('error', `You reached the limit of ${state.studentsLimit} for this account.`);
+      const name = nameIn.value.trim();
+      const username = userIn.value.trim().toLowerCase();
+      const pin = pinIn.value.trim();
+      if (!name) return flash('error', 'Please type the child’s first name.');
+      if (!/^[a-z][a-z0-9]{2,19}$/.test(username)) return flash('error', 'Use 3 to 20 lowercase letters and numbers for the login name, starting with a letter.');
+      if (!/^\d{4,6}$/.test(pin)) return flash('error', 'The secret code must be 4 to 6 numbers.');
+      const res = await api('students', { method: 'POST', body: { name, username, pin, program: progSel.value } });
+      if (!res.ok) return flash('error', res.data.error || 'Could not add the child. Please try again.');
+      state.students.push(res.data.student);
+      state.pins[res.data.student.id] = pin;
+      flash('ok', `${res.data.student.name} is added. Login name: ${res.data.student.username} · secret code: ${pin}. Print the login card below.`);
+      renderView();
+    } },
+      h('h2', null, isTeacher ? 'Add a student' : 'Add a child'),
+      h('p', { class: 'mb-sub' }, isTeacher
+        ? 'Make a login name and a 4-digit secret code. Children sign in at senseable.com/student — no email needed for kids.'
+        : 'Make a login name and a 4-digit secret code your child can remember. Children sign in at senseable.com/student — no email needed for kids.'),
+      full ? h('p', { class: 'mb-note' }, `You reached the limit of ${state.studentsLimit} ${isTeacher ? 'students' : 'children'} for this account.`) : [
+        h('div', { class: 'mb-form-grid' },
+          fld(`add-name-${prefix}`, 'First name', nameIn),
+          fld(`add-user-${prefix}`, 'Login name', userIn, 'Lowercase letters and numbers, 3–20. This is what they type.'),
+          fld(`add-pin-${prefix}`, 'Secret code', pinIn, '4 numbers. They type this to sign in.'),
+          fld(`add-prog-${prefix}`, 'Program', progSel)
+        ),
+        h('div', { class: 'mb-actions' },
+          h('button', { class: 'btn btn--coral', type: 'submit' }, isTeacher ? '+ Add student' : '+ Add child')
+        )
+      ]
+    )
+  );
+}
+
+function adultRoster(mode) {
+  const isTeacher = mode === 'teacher';
+  const list = state.students;
+  const totalStars = list.reduce((n, s) => n + studentStats(s).stars, 0);
+  const totalLessons = list.reduce((n, s) => n + studentStats(s).lessonsDone, 0);
+  const head = h('div', { class: 'mb-card mb-adult-head' },
+    h('div', { class: 'mb-adult-head-top' },
+      h('div', null,
+        h('h1', null, isTeacher ? 'My class 🏫' : 'My children 👧'),
+        h('p', { class: 'mb-sub', style: 'margin-bottom:8px' }, isTeacher
+          ? `${list.length} of ${state.studentsLimit} students. Add a student, pick a program, print login cards and watch progress.`
+          : `${list.length} of ${state.studentsLimit} children. Add a child, pick a program and print their login card.`)
+      ),
+      list.length ? h('div', { class: 'mb-actions', style: 'margin-top:0' },
+        h('button', { class: 'btn btn--teal btn--sm', type: 'button', onclick: () => emailReport(null) }, `✉️ Email ${isTeacher ? 'class report' : 'progress report'}`),
+        h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => printAllCards() }, '🖨️ Print login cards')
+      ) : null
+    ),
+    list.length ? h('div', { class: 'mb-stats mb-stats--3' },
+      h('div', { class: 'mb-stat', style: '--tint:#FFE9E2' }, h('b', null, String(list.length)), h('span', null, isTeacher ? 'students in class' : 'children')),
+      h('div', { class: 'mb-stat', style: '--tint:#DFF8EC' }, h('b', null, String(totalLessons)), h('span', null, 'program lessons done')),
+      h('div', { class: 'mb-stat', style: '--tint:#FFF3D6' }, h('b', null, String(totalStars)), h('span', null, 'check stars earned'))
+    ) : null
+  );
+  const empty = !list.length ? h('div', { class: 'mb-card mb-empty' },
+    h('span', { class: 'mb-empty-emoji', 'aria-hidden': 'true' }, isTeacher ? '🏫' : '👧'),
+    h('h2', null, isTeacher ? 'Add your first student' : 'Add your first child'),
+    h('p', { class: 'mb-sub', style: 'margin-bottom:0' }, isTeacher
+      ? 'Make a login name and a 4-digit secret code for each child. They sign in at senseable.com/student — no email needed for kids.'
+      : 'Make a login name and a 4-digit secret code for your child. They sign in at senseable.com/student — no email needed for kids.')
+  ) : null;
+  mbMain.replaceChildren(...[head, empty, ...list.map((s) => studentCard(s, mode)), addStudentCard(mode)].filter(Boolean));
+}
+
+function viewChildren() { adultRoster('parent'); }
+function viewClass() { adultRoster('teacher'); }
+
+function viewGuide() {
+  const intro = h('div', { class: 'mb-card mb-learn-head' },
+    h('h1', null, 'Programs & parent guide 🗺️'),
+    h('p', { class: 'mb-sub' }, 'SenseAble has three programs in one path: Basic, Mid-Level and Advanced. Your child moves through them in order. Use the same clue words the games use: “A is an apple. B is a bat. P is a penguin.”'),
+    h('div', { class: 'mb-actions' },
+      h('a', { class: 'btn btn--white btn--sm', href: '/teacher#manual' }, 'Read the SenseAble Manual'),
+      h('a', { class: 'btn btn--white btn--sm', href: '/parent' }, 'Parent page'),
+      h('a', { class: 'btn btn--white btn--sm', href: '/assets/img/senseable-alphabet-chart-1072.webp', target: '_blank', rel: 'noopener' }, '🖨️ Print the alphabet chart')
+    )
+  );
+  const progs = PROGRAMS.map((p) => h('article', { class: 'mb-card mb-prog', style: `--tint:${p.tint};--ink-c:${p.ink}` },
+    h('div', { class: 'mb-prog-head' },
+      h('span', { class: 'mb-prog-emoji', 'aria-hidden': 'true' }, p.emoji),
+      h('div', null,
+        h('span', { class: 'mb-prog-step' }, `${p.step} · ${p.ages} · ${p.weeks}`),
+        h('h2', null, p.name),
+        h('p', { class: 'mb-prog-tag' }, p.tagline)
+      )
+    ),
+    h('p', { class: 'mb-sub' }, p.summary),
+    h('h3', { class: 'mb-learn-sub' }, 'What your child will learn'),
+    h('ul', { class: 'mb-plain-list' }, ...p.outcomes.map((o) => h('li', null, o))),
+    h('h3', { class: 'mb-learn-sub' }, 'Home practice'),
+    h('p', { class: 'mb-note' }, p.home),
+    h('div', { class: 'mb-actions' },
+      h('a', { class: 'btn btn--white btn--sm', href: `/teacher#manual-${p.id}` }, 'Read the full program manual')
+    )
+  ));
+  const routine = h('div', { class: 'mb-card' },
+    h('h2', null, 'Five happy minutes at home'),
+    h('ol', { class: 'mb-steps' },
+      h('li', null, h('b', null, 'Pick one thing. '), 'One letter, one game or one lesson. Stop while it still feels like play.'),
+      h('li', null, h('b', null, 'Say the clue. '), 'Point to the picture and say: “A is an apple. A says /ă/.”'),
+      h('li', null, h('b', null, 'Play together. '), 'Let your child tap and hear the sounds. Cheer for every try.'),
+      h('li', null, h('b', null, 'Check the stars. '), 'Open My children to see letters, lessons, stars and the next step.')
+    ),
+    h('p', { class: 'mb-note' }, 'Need reading help for dyslexia? Read the guide at senseable.com/dyslexia. SenseAble supports practice at home. It is not a diagnosis.')
+  );
+  mbMain.replaceChildren(intro, ...progs, routine);
+}
+
+function programPlanNode(p) {
+  const lessons = lessonsForProgram(state.lessons, p.id);
+  const units = unitsWithLessons(p, lessons);
+  return h('article', { class: 'pl-plan', style: `--tint:${p.tint};--ink-c:${p.ink}` },
+    h('span', { class: 'pl-plan-kicker' }, `SenseAble Manual · ${p.step}`),
+    h('h1', null, `${p.emoji} ${p.name}`),
+    h('p', { class: 'pl-plan-meta' }, `${p.ages} · ${p.weeks} · ${p.tagline}`),
+    h('p', null, p.summary),
+    h('h2', null, 'Scope and sequence'),
+    ...units.map((u) => h('div', { class: 'pl-plan-unit' },
+      h('h3', null, u.name),
+      h('p', null, u.detail),
+      h('p', { class: 'pl-plan-lessons' }, 'Lessons: ' + (u.lessons.length ? u.lessons.map((l) => l.title).join(' · ') : 'See the program checklist in your dashboard.'))
+    )),
+    h('h2', null, 'Lesson routine (20 minutes)'),
+    h('ol', null, ...LESSON_ROUTINE.map((r) => h('li', null, h('b', null, `${r.step} (${r.time}): `), r.what))),
+    h('h2', null, 'Teacher says'),
+    h('ul', null, ...p.script.map((s) => h('li', null, `“${s.say}”`))),
+    h('h2', null, 'Move on when the child can:'),
+    h('ul', null, ...p.mastery.map((m) => h('li', null, m))),
+    h('h2', null, 'Support for struggling readers'),
+    h('ul', null, ...p.support.map((s) => h('li', null, s))),
+    h('h2', null, 'Home practice'),
+    h('p', null, p.home)
+  );
+}
+
+function viewManual() {
+  const head = h('div', { class: 'mb-card mb-learn-head' },
+    h('h1', null, 'SenseAble Manual 📘'),
+    h('p', { class: 'mb-sub' }, 'Three programs, one clear path. Use the same manual in class and at home. Each program has a scope and sequence, a 20-minute lesson routine, teacher scripts and mastery checks.'),
+    h('div', { class: 'mb-actions' },
+      h('a', { class: 'btn btn--white btn--sm', href: '/teacher#manual' }, 'Open the full teacher manual'),
+      h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => printNodes(PROGRAMS.map((p) => programPlanNode(p))) }, '🖨️ Print all three programs')
+    )
+  );
+  const placement = h('div', { class: 'mb-card' },
+    h('h2', null, 'Where should a student start?'),
+    h('p', { class: 'mb-sub' }, 'Answer these questions about one child. Then set their program with Edit in My class.'),
+    h('div', { class: 'mb-placement' },
+      ...PLACEMENT_GUIDE.map((row) => {
+        const p = programById(row.place);
+        return h('div', { class: 'mb-placement-row' },
+          h('span', { class: 'mb-placement-q' }, row.test),
+          h('span', { class: 'mb-prog-pill', style: `--tint:${p.tint};--ink-c:${p.ink}` }, `${p.emoji} ${p.short}`),
+          h('span', { class: 'mb-placement-a' }, row.text)
+        );
+      })
+    )
+  );
+  const routine = h('div', { class: 'mb-card' },
+    h('h2', null, 'How to teach a SenseAble lesson'),
+    h('p', { class: 'mb-sub' }, 'Twenty minutes for a small group, or 5 to 10 minutes one-to-one. Keep the same order every time.'),
+    h('div', { class: 'mb-routine' },
+      ...LESSON_ROUTINE.map((r) => h('div', { class: 'mb-routine-step' },
+        h('span', { class: 'mb-routine-time' }, r.time),
+        h('div', null, h('b', null, r.step), h('p', null, r.what))
+      ))
+    )
+  );
+  const cards = PROGRAMS.map((p) => {
+    const lessons = lessonsForProgram(state.lessons, p.id);
+    const units = unitsWithLessons(p, lessons);
+    return h('section', { class: 'mb-card mb-manual-prog', style: `--tint:${p.tint};--ink-c:${p.ink}`, id: `manual-${p.id}` },
+      h('div', { class: 'mb-prog-head' },
+        h('span', { class: 'mb-prog-emoji', 'aria-hidden': 'true' }, p.emoji),
+        h('div', null,
+          h('span', { class: 'mb-prog-step' }, `${p.step} · ${p.ages} · ${p.weeks}`),
+          h('h2', null, p.name),
+          h('p', { class: 'mb-prog-tag' }, p.tagline)
+        )
+      ),
+      h('p', { class: 'mb-sub' }, p.summary),
+      h('div', { class: 'mb-manual-grid' },
+        h('div', null,
+          h('h3', { class: 'mb-learn-sub' }, 'Who it fits'),
+          h('ul', { class: 'mb-plain-list' }, ...p.whoFor.map((w) => h('li', null, w))),
+          h('h3', { class: 'mb-learn-sub' }, 'What students learn'),
+          h('ul', { class: 'mb-plain-list' }, ...p.outcomes.map((w) => h('li', null, w)))
+        ),
+        h('div', null,
+          h('h3', { class: 'mb-learn-sub' }, 'Move on when the child can'),
+          h('ul', { class: 'mb-plain-list mb-plain-list--check' }, ...p.mastery.map((w) => h('li', null, w)))
+        )
+      ),
+      h('h3', { class: 'mb-learn-sub' }, 'Scope and sequence'),
+      h('div', { class: 'mb-units' },
+        ...units.map((u) => h('div', { class: 'mb-unit' },
+          h('b', null, u.name),
+          h('p', null, u.detail),
+          h('div', { class: 'mb-learn-chips' }, ...(u.lessons.length ? u.lessons.map((l) => h('span', null, l.title)) : [h('span', null, 'Lesson titles load with your class list.')]))
+        ))
+      ),
+      h('div', { class: 'mb-manual-grid' },
+        h('div', null,
+          h('h3', { class: 'mb-learn-sub' }, 'Teacher says'),
+          h('ul', { class: 'mb-plain-list mb-script-list' }, ...p.script.map((s) => h('li', null, h('span', null, `“${s.say}”`), h('small', null, s.tip))))
+        ),
+        h('div', null,
+          h('h3', { class: 'mb-learn-sub' }, 'Support for struggling readers'),
+          h('ul', { class: 'mb-plain-list' }, ...p.support.map((s) => h('li', null, s)))
+        )
+      ),
+      h('h3', { class: 'mb-learn-sub' }, 'Games that practise it'),
+      h('div', { class: 'mb-learn-chips' }, ...p.games.map((g) => {
+        const meta = GAMES.find((x) => x.id === g.id);
+        return h('a', { class: 'mb-game-chip', href: `/?game=${g.id}#arcade` }, `${meta ? meta.emoji : '🎮'} ${meta ? meta.title : g.id} · ${g.how}`);
+      })),
+      h('p', { class: 'mb-note' }, h('b', null, 'Home practice: '), p.home),
+      h('div', { class: 'mb-actions' },
+        h('button', { class: 'btn btn--coral btn--sm', type: 'button', onclick: () => { setView('class'); flash('ok', `Change a student’s program to ${p.name} with Edit in My class.`); } }, `Assign ${p.short} in My class`),
+        h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => printNodes([programPlanNode(p)]) }, '🖨️ Print this program plan'),
+        h('a', { class: 'btn btn--white btn--sm', href: `/teacher#manual-${p.id}` }, 'Full manual page')
+      )
+    );
+  });
+  mbMain.replaceChildren(head, placement, routine, ...cards);
+}
+
+const RENDERERS = {
+  overview: viewOverview, rewards: viewRewards, learn: viewLearn, lessons: viewLessons, games: viewGames, account: viewAccount,
+  children: viewChildren, class: viewClass, guide: viewGuide, manual: viewManual,
+};
+function renderView() { (RENDERERS[state.view] || viewOverview)(); }
+
 function setView(view) {
+  const role = roleKey();
+  const views = ROLE_VIEWS[role] || ROLE_VIEWS.student;
+  if (!views.includes(view)) view = DEFAULT_VIEW[role] || 'overview';
   state.view = view;
   $$('.mb-nav button').forEach((b) => {
     if (b.dataset.view === view) b.setAttribute('aria-current', 'page');
@@ -805,8 +1436,7 @@ function setView(view) {
   });
   if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view);
   if (view !== 'learn' && state.quiz && !state.quiz.done) { state.quiz = null; stopSpeech(); }
-  const render = { overview: viewOverview, rewards: viewRewards, learn: viewLearn, lessons: viewLessons, games: viewGames, account: viewAccount }[view] || viewOverview;
-  render();
+  renderView();
 }
 
 async function markLesson(id, on) {
@@ -814,15 +1444,19 @@ async function markLesson(id, on) {
   if (on) set.add(id); else set.delete(id);
   const lessons = [...set];
   await saveProgress({ lessons });
-  if (state.view === 'lessons') viewLessons();
-  else if (state.view === 'learn') viewLearn();
-  else if (state.view === 'overview') viewOverview();
+  renderView();
 }
 
 async function signOut() {
   try { await api('logout', { method: 'POST' }); } catch (e) {}
   state.user = null;
   state.progress = { letters: [], lessons: [], games: {} };
+  state.students = [];
+  state.studentsLoaded = false;
+  state.pins = {};
+  state.inviteLinks = {};
+  state.editId = null;
+  state.inviteOpenId = null;
   history.replaceState(null, '', '/member');
   showAuth('signin');
   authOk.textContent = 'You are signed out. See you soon!';
@@ -874,7 +1508,7 @@ $('#signinForm').addEventListener('submit', async (e) => {
   const btn = $('#siSubmit');
   const email = $('#siId').value.trim();
   const password = $('#siPass').value;
-  if (!email || !password) return showError('Enter your email (or old username) and your password.');
+  if (!email || !password) return showError('Enter your email or username and your password.');
   btn.disabled = true; btn.textContent = 'Signing in…';
   const res = await api('login', { method: 'POST', body: { email, password } });
   btn.disabled = false; btn.textContent = 'Sign in';
@@ -896,25 +1530,39 @@ $('#signupForm').addEventListener('submit', async (e) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError('Please enter a valid email address.');
   if (password.length < 8) return showError('Your password needs at least 8 characters.');
   btn.disabled = true; btn.textContent = 'Creating your account…';
-  const res = await api('signup', { method: 'POST', body: { name, email, password } });
-  btn.disabled = false; btn.textContent = 'Create free account';
+  const roleSel = $('#suRole');
+  const role = roleSel && roleSel.value === 'teacher' ? 'teacher' : 'parent';
+  const res = await api('signup', { method: 'POST', body: { name, email, password, role } });
+  btn.disabled = false; btn.textContent = role === 'teacher' ? 'Create free teacher account' : 'Create free parent account';
   if (!res.ok) return showError(res.data.error || 'Could not create the account. Please try again.');
   state.user = res.data.user;
   state.progress = { letters: [], lessons: [], games: {} };
+  state.students = [];
+  state.studentsLoaded = false;
   $('#suPass').value = '';
   await enterApp();
 });
 
+const suRole = $('#suRole');
+if (suRole) {
+  suRole.addEventListener('change', () => {
+    const isTeacher = suRole.value === 'teacher';
+    const btn = $('#suSubmit');
+    if (btn) btn.textContent = isTeacher ? 'Create free teacher account' : 'Create free parent account';
+  });
+}
+
 $('#signOutBtn').addEventListener('click', signOut);
-$$('.mb-nav button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
 window.addEventListener('hashchange', () => {
   if (!appView.hidden) {
     const v = location.hash.replace('#', '');
-    if (VIEWS.includes(v) && v !== state.view) setView(v);
+    const views = ROLE_VIEWS[roleKey()] || [];
+    if (views.includes(v) && v !== state.view) setView(v);
   }
 });
 
 // ---------- boot ----------
-const resetToken = new URLSearchParams(location.search).get('reset') || '';
+const bootParams = new URLSearchParams(location.search);
+const resetToken = bootParams.get('reset') || '';
 if (resetToken) showAuth('reset');
 else refreshFromServer();

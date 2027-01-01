@@ -7,9 +7,12 @@ CREATE TABLE IF NOT EXISTS members (
   email TEXT NOT NULL UNIQUE COLLATE NOCASE,
   name TEXT,
   legacy_login TEXT,                            -- old WordPress username, still accepted at sign-in
+  username TEXT,                                -- student login name (no email needed for children)
   pass_hash TEXT,
   hash_scheme TEXT NOT NULL DEFAULT 'pbkdf2',   -- 'pbkdf2' | 'phpass' | 'none'
-  role TEXT NOT NULL DEFAULT 'member',          -- 'member' | 'admin'
+  role TEXT NOT NULL DEFAULT 'parent',          -- 'parent' | 'teacher' | 'student' | 'admin'
+  program TEXT NOT NULL DEFAULT 'basic',        -- 'basic' | 'mid' | 'advanced'
+  added_by INTEGER REFERENCES members(id) ON DELETE SET NULL,
   plan TEXT NOT NULL DEFAULT 'free',            -- 'monthly' | 'annual' | 'free'
   plan_status TEXT NOT NULL DEFAULT 'free',     -- 'active' | 'past' | 'cancelled' | 'free'
   plan_started_at TEXT,
@@ -52,7 +55,41 @@ CREATE TABLE IF NOT EXISTS password_resets (
   expires_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS classroom_students (
+  teacher_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  student_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (teacher_id, student_id)
+);
+
+CREATE TABLE IF NOT EXISTS family_links (
+  parent_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  student_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (parent_id, student_id)
+);
+
+CREATE TABLE IF NOT EXISTS invites (
+  token_hash TEXT PRIMARY KEY,                  -- SHA-256 hex of the token in the email link
+  student_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  email TEXT NOT NULL COLLATE NOCASE,
+  invited_by INTEGER REFERENCES members(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_sessions_member ON sessions(member_id);
 CREATE INDEX IF NOT EXISTS idx_password_resets_member ON password_resets(member_id);
 CREATE INDEX IF NOT EXISTS idx_members_legacy_login ON members(legacy_login COLLATE NOCASE);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_members_username ON members(username COLLATE NOCASE) WHERE username IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_members_stripe_sub ON members(stripe_subscription_id);
+CREATE INDEX IF NOT EXISTS idx_classroom_students_student ON classroom_students(student_id);
+CREATE INDEX IF NOT EXISTS idx_family_links_student ON family_links(student_id);
+CREATE INDEX IF NOT EXISTS idx_invites_student ON invites(student_id);
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  login_key TEXT PRIMARY KEY,                   -- lowercase email or username that was tried
+  count INTEGER NOT NULL DEFAULT 0,
+  first_at TEXT NOT NULL,
+  locked_until TEXT
+);

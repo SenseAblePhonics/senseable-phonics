@@ -7,6 +7,8 @@
   <meta name="description" content="Play the Letter A game: trace-free phonics breakout that teaches the letter A and its sound. Part of the SenseAble Phonics reading games." />
   <meta name="theme-color" content="#EAF5FF" />
   <link rel="icon" type="image/webp" href="assets/img/owl-mascot-64.webp" />
+  <link rel="apple-touch-icon" href="/assets/img/icon-180.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preload" href="/assets/fonts/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/site.css" />
@@ -31,19 +33,21 @@
     .la-step span { color: var(--ink-soft); font-weight: 600; font-size: .96rem; }
     @media (max-width: 860px) { .la-grid { grid-template-columns: 1fr; gap: 36px; } .la-card { max-width: 380px; transform: none; } .la-steps { grid-template-columns: 1fr; } }
   </style>
+  <script src="/js/offline.js" defer></script>
 </head>
 <body>
   <header class="site-head is-scrolled" id="siteHead">
     <div class="wrap head-inner">
-      <a href="/" class="brand" aria-label="SenseAble home">
+      <a href="/" class="brand">
         <span class="brand-mark" aria-hidden="true"><img src="assets/img/owl-mascot-192.webp" width="192" height="192" alt="" /></span>
         <span class="brand-name">SenseAble<small>Phonics Program</small></span>
       </a>
       <nav class="head-nav" aria-label="Main">
         <a href="/#arcade">Games</a>
-        <a href="/#letters">Letters</a>
+        <a href="/learn">Learn</a>
+        <a href="/teacher">Teachers</a>
+        <a href="/parent">Parents</a>
         <a href="/#plans">Plans</a>
-        <a href="/member">Member area</a>
       </nav>
       <div class="head-actions"><a href="/member" class="signin-link">Sign in</a><a href="/member#signup" class="btn btn--coral btn--sm">Start free</a></div>
     </div>
@@ -79,16 +83,21 @@
 
   <footer class="site-foot">
     <div class="wrap foot-inner">
-      <a href="/" class="brand" aria-label="SenseAble home">
+      <a href="/" class="brand">
         <span class="brand-mark" aria-hidden="true"><img src="assets/img/owl-mascot-192.webp" width="192" height="192" alt="" /></span>
         <span class="brand-name">SenseAble<small>Phonics Program</small></span>
       </a>
       <nav class="foot-links" aria-label="Footer">
         <a href="/#arcade">Games</a>
         <a href="/learn">Learn</a>
+        <a href="/teacher">Teachers</a>
+        <a href="/parent">Parents</a>
+        <a href="/student">Student login</a>
         <a href="/#plans">Plans</a>
         <a href="/our-story">Our Story</a>
+        <a href="/dyslexia">Dyslexia</a>
         <a href="/faqs">FAQs</a>
+        <a href="/testimonials">Reviews</a>
         <a href="/contact">Contact</a>
         <a href="/member">Member area</a>
       </nav>

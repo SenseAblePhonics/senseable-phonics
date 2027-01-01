@@ -4,25 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Member area — SenseAble Phonics</title>
-  <meta name="description" content="Sign in to the SenseAble Phonics member area: saved letter progress, all 59 program lessons, every game in one place, and your plan." />
+  <meta name="description" content="Sign in to the SenseAble Phonics member area for parents, teachers and students: saved progress, all three programs, the SenseAble Manual, every game and your plan." />
   <meta name="theme-color" content="#EAF5FF" />
   <meta name="robots" content="noindex" />
   <link rel="canonical" href="https://senseable.com/member" />
   <link rel="icon" type="image/webp" href="assets/img/owl-mascot-64.webp" />
+  <link rel="apple-touch-icon" href="/assets/img/icon-180.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preload" href="/assets/fonts/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/site.css" />
+  <script src="/js/offline.js" defer></script>
 </head>
 <body>
   <header class="site-head is-scrolled">
     <div class="wrap head-inner">
-      <a href="/" class="brand" aria-label="SenseAble home">
+      <a href="/" class="brand">
         <span class="brand-mark" aria-hidden="true"><img src="assets/img/owl-mascot-192.webp" width="192" height="192" alt="" /></span>
         <span class="brand-name">SenseAble<small>Phonics Program</small></span>
       </a>
       <nav class="head-nav" aria-label="Main">
         <a href="/#arcade">Games</a>
-        <a href="/#letters">Letters</a>
+        <a href="/learn">Learn</a>
+        <a href="/teacher">Teachers</a>
+        <a href="/parent">Parents</a>
         <a href="/#plans">Plans</a>
       </nav>
       <div class="head-actions">
@@ -34,9 +39,28 @@
   <main class="mb-page">
     <div class="wrap">
       <div id="bootView" class="mb-loading">Opening your member area…</div>
+      <div id="mbFlash" class="mb-flash" role="status" aria-live="polite" hidden></div>
 
       <!-- Signed out -->
-      <section id="authView" class="auth" hidden aria-label="Member sign in">
+      <section id="authView" class="auth-wrap" hidden aria-label="Member sign in">
+        <div class="auth-doors" aria-label="Choose your login">
+          <a class="auth-door auth-door--student" href="/student" style="--tint:#FFF3C8;--ink-c:#7A4A00">
+            <span aria-hidden="true">🧒</span>
+            <b>Student login</b>
+            <small>Username + secret code</small>
+          </a>
+          <a class="auth-door auth-door--parent" href="/parent" style="--tint:#FFE3EE;--ink-c:#9C2457">
+            <span aria-hidden="true">👨‍👩‍👧</span>
+            <b>Parent login</b>
+            <small>Add a child and see progress</small>
+          </a>
+          <a class="auth-door auth-door--teacher" href="/teacher#login" style="--tint:#DDF4FF;--ink-c:#075E8C">
+            <span aria-hidden="true">🏫</span>
+            <b>Teacher login</b>
+            <small>Class list and SenseAble Manual</small>
+          </a>
+        </div>
+        <div class="auth">
         <div class="auth-art">
           <img class="owl" src="assets/img/owl-mascot-192.webp" width="1024" height="1024" alt="Olivia the SenseAble owl, wearing glasses and a graduation cap, holding a book and a pencil" />
           <div>
@@ -53,9 +77,9 @@
           <div class="mb-ok" id="authOk" role="status"></div>
 
           <form id="signinForm" novalidate>
-            <div class="auth-note">Old SenseAble member? Use the email <b>or the username</b> you had before, with your old password. Everything you had is already here.</div>
+            <div class="auth-note">Sign in with your email or username. Old SenseAble member? Use the email <b>or the username</b> you had before, with your old password. Everything you had is already here.</div>
             <div class="field">
-              <label for="siId">Email or old username</label>
+              <label for="siId">Email or username</label>
               <input id="siId" name="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required />
             </div>
             <div class="field">
@@ -93,6 +117,14 @@
 
           <form id="signupForm" hidden novalidate>
             <div class="field">
+              <label for="suRole">Account type</label>
+              <select id="suRole" name="role">
+                <option value="parent" selected>Parent — add children and track progress</option>
+                <option value="teacher">Teacher — class list, manual and reports</option>
+              </select>
+              <span class="hint">Children sign in at <a href="/student">the student login</a> with a username and secret code.</span>
+            </div>
+            <div class="field">
               <label for="suName">Your name</label>
               <input id="suName" name="name" type="text" autocomplete="name" maxlength="60" required />
             </div>
@@ -105,10 +137,12 @@
               <input id="suPass" name="password" type="password" autocomplete="new-password" minlength="8" required />
               <span class="hint">At least 8 characters.</span>
             </div>
-            <button class="btn btn--coral btn--block" type="submit" id="suSubmit">Create free account</button>
-            <p class="auth-help">Free accounts keep your Letter Lab progress and lesson checklist on every device. Paid plans unlock the full program — see <a href="/#plans">plans</a>.</p>
+            <button class="btn btn--coral btn--block" type="submit" id="suSubmit">Create free parent account</button>
+            <p class="auth-help">Free accounts save letters, lessons, stars and progress on every device. Paid plans unlock the full program — see <a href="/#plans">plans</a>.</p>
           </form>
         </div>
+        </div>
+        <p class="auth-foot">Signed in before? Use the same form with your email or old username. <a href="/student">Student login</a> · <a href="/parent">Parent login</a> · <a href="/teacher#login">Teacher login</a></p>
       </section>
 
       <!-- Signed in -->
@@ -139,19 +173,23 @@
 
   <footer class="site-foot">
     <div class="wrap foot-inner">
-      <a href="/" class="brand" aria-label="SenseAble home">
+      <a href="/" class="brand">
         <span class="brand-mark" aria-hidden="true"><img src="assets/img/owl-mascot-192.webp" width="192" height="192" alt="" /></span>
         <span class="brand-name">SenseAble<small>Phonics Program</small></span>
       </a>
       <nav class="foot-links" aria-label="Footer">
         <a href="/#arcade">Games</a>
         <a href="/learn">Learn</a>
+        <a href="/teacher">Teachers</a>
+        <a href="/parent">Parents</a>
+        <a href="/student">Student login</a>
         <a href="/#plans">Plans</a>
         <a href="/our-story">Our Story</a>
         <a href="/dyslexia">Dyslexia</a>
         <a href="/faqs">FAQs</a>
         <a href="/testimonials">Reviews</a>
         <a href="/contact">Contact</a>
+        <a href="/member">Member area</a>
       </nav>
       <p class="foot-small">© 2026 SenseAble, L.L.C. · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
     </div>

@@ -18,6 +18,8 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="canonical" href="https://senseable.com/learn" />
   <link rel="icon" type="image/webp" href="/assets/img/owl-mascot-64.webp" />
+  <link rel="apple-touch-icon" href="/assets/img/icon-180.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preload" href="/assets/fonts/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/site.css" />
@@ -28,7 +30,7 @@
       {
         "@type": "Course",
         "name": "SenseAble Phonics: learn to read",
-        "description": "A play-first phonics course for ages 3 to 7 with six learning sections, 59 lessons, 12 games and fun picture checks.",
+        "description": "A play-first phonics course for ages 3 to 7 with six learning sections, 56 teaching lessons, 12 games and fun picture checks.",
         "inLanguage": "en",
         "url": "https://senseable.com/learn",
         "provider": {
@@ -78,20 +80,22 @@
     ]
   }
   </script>
+  <script src="/js/offline.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the lessons</a>
 
   <header class="site-head is-scrolled">
     <div class="wrap head-inner">
-      <a href="/" class="brand" aria-label="SenseAble home">
+      <a href="/" class="brand">
         <span class="brand-mark" aria-hidden="true"><img src="/assets/img/owl-mascot-192.webp" width="192" height="192" alt="" /></span>
         <span class="brand-name">SenseAble<small>Phonics Program</small></span>
       </a>
       <nav class="head-nav" aria-label="Main">
         <a href="/#arcade">Games</a>
         <a href="/learn" aria-current="page">Learn</a>
-        <a href="/#letters">Letters</a>
+        <a href="/teacher">Teachers</a>
+        <a href="/parent">Parents</a>
         <a href="/#plans">Plans</a>
       </nav>
       <div class="head-actions">
@@ -119,6 +123,7 @@
       <div class="wrap">
         <div class="prose">
           <p><b>How it works.</b> Read the clue. Play the games for the section. Then take the fun check. Every check has picture questions and a button that reads the question out loud, so a child can play alone or with a grown-up. A perfect score wins 3 stars. The member area saves your stars, your letter stickers and your lesson checklist on every device.</p>
+          <p><b>Where each section sits in the SenseAble Manual.</b> The six sections map onto three programs: <a href="/teacher#manual-basic"><b>Basic</b></a> (The Alphabet &amp; Picture Clues, short vowels), <a href="/teacher#manual-mid"><b>Mid-Level</b></a> (long vowel teams, consonant blends, digraphs) and <a href="/teacher#manual-advanced"><b>Advanced</b></a> (silent letters, vowel combinations, consonant -le endings, suffixes, -ing and -ang words), then the Big Review brings every skill together. Teachers can read the full <a href="/teacher#manual">SenseAble Manual</a> with scope and sequence, scripts and mastery checks. Parents and teachers can open the path in the <a href="/parent">parent login</a> or <a href="/teacher#login">teacher login</a>; children sign in at the <a href="/student">student login</a>.</p>
         </div>
 
         <div class="mb-main" style="margin-top:34px">
@@ -264,7 +269,11 @@
           </details>
           <details>
             <summary>Are the games and checks free?</summary>
-            <p>Yes. All 12 games and a free member account cost nothing. <a href="/member#signup">Create a free account</a> to save your stars, stickers and lesson checklist on every device.</p>
+            <p>Yes. All 12 games and a free parent, teacher or student account cost nothing. <a href="/member#signup">Create a free account</a> to save your stars, stickers and lesson checklist on every device. Parents add up to 8 children; teachers add up to 60 students and get the full <a href="/teacher#manual">SenseAble Manual</a>.</p>
+          </details>
+          <details>
+            <summary>Do we pay separately for the Basic, Mid-Level and Advanced programs?</summary>
+            <p>No. One account includes all three programs and the manual. They are one path, so a child moves from Basic to Mid-Level to Advanced at their own pace. <a href="/#plans">See plans</a>.</p>
           </details>
           <details>
             <summary>How long should a child practise each day?</summary>
@@ -279,11 +288,12 @@
         <div class="page-cta">
           <div>
             <h2>Start your learning path today.</h2>
-            <p>Open the member area, pick the first section and earn your first stars.</p>
+            <p>Open the member area, pick the first section and earn your first stars. Teachers can read the <a href="/teacher#manual" style="color:var(--ink);text-decoration:underline">SenseAble Manual</a> first.</p>
           </div>
           <div class="hero-actions">
             <a class="btn btn--ink" href="/member#signup">Create free account</a>
-            <a class="btn btn--white" href="/">Back to home</a>
+            <a class="btn btn--white" href="/teacher#manual">SenseAble Manual</a>
+            <a class="btn btn--white" href="/student">Student login</a>
           </div>
         </div>
       </div>
@@ -292,13 +302,16 @@
 
   <footer class="site-foot">
     <div class="wrap foot-inner">
-      <a href="/" class="brand" aria-label="SenseAble home">
+      <a href="/" class="brand">
         <span class="brand-mark" aria-hidden="true"><img src="/assets/img/owl-mascot-192.webp" width="192" height="192" alt="" /></span>
         <span class="brand-name">SenseAble<small>Phonics Program</small></span>
       </a>
       <nav class="foot-links" aria-label="Footer">
         <a href="/#arcade">Games</a>
         <a href="/learn">Learn</a>
+        <a href="/teacher">Teachers</a>
+        <a href="/parent">Parents</a>
+        <a href="/student">Student login</a>
         <a href="/#plans">Plans</a>
         <a href="/our-story">Our Story</a>
         <a href="/dyslexia">Dyslexia</a>

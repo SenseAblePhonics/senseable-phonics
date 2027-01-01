@@ -1,3 +1,11 @@
+# Friendly short links for the three logins and the manual
+/teachers /teacher 301
+/teacher-login /teacher#login 301
+/parents /parent 301
+/parent-login /parent 301
+/student-login /student 301
+/manual /teacher#manual 301
+
 # Old WordPress and shop URLs -> new pages
 /home / 301
 /home-2 / 301

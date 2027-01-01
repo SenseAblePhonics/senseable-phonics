@@ -8,22 +8,154 @@ import { emailConfig, sendEmail } from '../_lib/email.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMPTY_PROGRESS = { letters: [], lessons: [], games: {} };
-const MSG_BAD_LOGIN = 'That email or password is not right.';
+const MSG_BAD_LOGIN = 'That email, username or password is not right.';
 const MSG_NEEDS_RESET = 'This account needs a new password. Contact support and we will set you up.';
 
+const USERNAME_RE = /^[a-z][a-z0-9]{2,19}$/;
+const PIN_RE = /^\d{4,6}$/;
+const STUDENT_EMAIL_DOMAIN = 'students.senseable.local';
+const LOGIN_MAX_TRIES = 8;
+const LOGIN_WINDOW_MIN = 15;
+const LOGIN_LOCK_MIN = 15;
+const MAX_CLASS = 60;
+const MAX_CHILDREN = 8;
+const PROGRAM_NAMES = { basic: 'Basic Program', mid: 'Mid-Level Program', advanced: 'Advanced Program' };
+const QUIZ_SECTIONS = ['alphabet', 'vowels', 'blends', 'digraphs', 'endings', 'review'];
+const JUNK_LESSON = /^(sample vid|vimeo|test jj)$/i;
+
+function validEmail(email) { return email.length <= 254 && EMAIL_RE.test(email); }
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function roleOf(m) { return m.role === 'member' ? 'parent' : m.role; }
+function isTeacherRole(m) { return m.role === 'teacher' || m.role === 'admin'; }
+function isParentRole(m) { return m.role === 'parent' || m.role === 'member'; }
+function cleanProgram(v) { return Object.prototype.hasOwnProperty.call(PROGRAM_NAMES, v) ? v : 'basic'; }
+function studentEmail(username) { return `${username}@${STUDENT_EMAIL_DOMAIN}`; }
+
 function publicUser(m, legacyOverride) {
+  const role = roleOf(m);
   return {
     id: m.id,
     wpId: m.wp_id ?? null,
     name: m.name || '',
-    email: m.email,
-    role: m.role,
+    email: role === 'student' ? '' : m.email,
+    username: m.username || null,
+    role,
+    program: cleanProgram(m.program),
     plan: m.plan,
     planStatus: m.plan_status,
     planStartedAt: m.plan_started_at || null,
     joined: m.created_at,
     legacy: legacyOverride !== undefined ? legacyOverride : m.hash_scheme === 'phpass',
   };
+}
+
+function publicStudent(m) {
+  return {
+    id: m.id,
+    name: m.name || '',
+    username: m.username || '',
+    program: cleanProgram(m.program),
+    createdAt: m.created_at,
+    lastLoginAt: m.last_login_at || null,
+    progress: parseProgress(m.progress),
+  };
+}
+
+// The same program split as js/manual-data.js: Basic (lessons 1-3), Mid (4-7), Advanced (8-11).
+function programForLesson(l) {
+  const sec = l.section || '';
+  const title = (l.title || '').trim();
+  if (JUNK_LESSON.test(title)) return null;
+  if (/^Lesson (1|2|3)\b/.test(sec)) return 'basic';
+  if (/^Lesson (4|5|6|7)\b/.test(sec)) return 'mid';
+  if (/^Lesson (8|9|10|11)\b/.test(sec)) return 'advanced';
+  if (/soft/i.test(title)) return 'basic';
+  if (/ing, ang|silent|suffix|ending|-ie/i.test(title)) return 'advanced';
+  if (/blend|digraph|^(ch|sh|th|wh|ph|gh|sc|sk|sl|sm)\b/i.test(title)) return 'mid';
+  return 'basic';
+}
+
+function quizStars(progress) {
+  const g = (progress && progress.games) || {};
+  return QUIZ_SECTIONS.reduce((n, id) => {
+    const row = g['quiz-' + id];
+    return n + Math.min(3, Math.max(0, Number(row && row.stars) || 0));
+  }, 0);
+}
+
+function emailButton(url, label) {
+  return `<a href="${esc(url)}" style="display:inline-block;background:#C9431F;color:#ffffff;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:999px;margin:6px 0">${esc(label)}</a>`;
+}
+
+function emailShell(title, inner) {
+  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#1F2A57;max-width:560px;background:#FFFFFF;border:4px solid #FFC53D;border-radius:18px;padding:24px">
+<h1 style="font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:1.25;color:#1F2A57;margin:0 0 12px">${esc(title)}</h1>
+${inner}
+<p style="margin-top:22px;font-size:13px;color:#5D688F">SenseAble Phonics · <a href="https://senseable.com" style="color:#0B6EA8">senseable.com</a></p>
+</div>`;
+}
+
+// Best-effort welcome email. Does nothing unless RESEND_API_KEY + MAIL_FROM are set.
+async function sendWelcomeEmail(env, row) {
+  if (!emailConfig(env).enabled) return { ok: false, skipped: true };
+  const site = emailConfig(env).site;
+  const first = (row.name || 'there').trim().split(/\s+/)[0] || 'there';
+  if (row.role === 'teacher') {
+    const text = [
+      `Hi ${first},`,
+      '',
+      'Your free SenseAble teacher account is ready.',
+      '',
+      '1. Open your teacher dashboard: ' + site + '/member',
+      '2. Add your students (each gets a username and a 4-digit secret code).',
+      '3. Follow the SenseAble Manual for the Basic, Mid-Level and Advanced programs: ' + site + '/teacher#manual',
+      '',
+      'You can print student login cards, set each child\'s program, see progress at a glance, email progress reports to yourself and invite parents to follow their child.',
+      '',
+      'SenseAble Phonics',
+    ].join('\n');
+    const html = emailShell('Welcome, teacher!', `
+<p>Hi ${esc(first)},</p>
+<p>Your free <b>SenseAble teacher account</b> is ready.</p>
+<ol>
+<li>Open your teacher dashboard: ${emailButton(site + '/member', 'Open my class')}</li>
+<li>Add your students. Each child gets a username and a 4-digit secret code.</li>
+<li>Follow the <a href="${site}/teacher#manual" style="color:#0B6EA8">SenseAble Manual</a> for the Basic, Mid-Level and Advanced programs.</li>
+</ol>
+<p>Print student login cards, set each child's program, watch progress, email reports to yourself and invite parents to follow their child.</p>`);
+    return sendEmail(env, { to: row.email, subject: 'Welcome to your SenseAble teacher account', text, html });
+  }
+  const text = [
+    `Hi ${first},`,
+    '',
+    'Your free SenseAble parent account is ready.',
+    '',
+    '1. Open your parent dashboard: ' + site + '/member',
+    '2. Add your child with a username and a 4-digit secret code.',
+    '3. Pick the Basic, Mid-Level or Advanced program and play 5 happy minutes a day.',
+    '',
+    'Free alphabet chart to print: ' + site + '/assets/img/senseable-alphabet-chart-1072.webp',
+    '',
+    'SenseAble Phonics',
+  ].join('\n');
+  const html = emailShell('Welcome to SenseAble Phonics!', `
+<p>Hi ${esc(first)},</p>
+<p>Your free <b>SenseAble parent account</b> is ready.</p>
+<ol>
+<li>Open your parent dashboard: ${emailButton(site + '/member', 'Open my children')}</li>
+<li>Add your child with a username and a 4-digit secret code (no email needed for kids).</li>
+<li>Pick the Basic, Mid-Level or Advanced program and play 5 happy minutes a day.</li>
+</ol>
+<p><a href="${site}/assets/img/senseable-alphabet-chart-1072.webp" style="color:#0B6EA8">Print the SenseAble alphabet chart</a></p>`);
+  return sendEmail(env, { to: row.email, subject: 'Welcome to SenseAble Phonics!', text, html });
+}
+
+function background(context, promise) {
+  const p = Promise.resolve(promise).catch((e) => console.error('background email error:', e && e.message ? e.message : e));
+  if (context && typeof context.waitUntil === 'function') context.waitUntil(p);
+  return p;
 }
 
 async function readJson(request) {
@@ -117,18 +249,23 @@ async function signup(context) {
   if (password.length < 8) return err(400, 'Your password needs at least 8 characters.');
   if (password.length > 200) return err(400, 'That password is too long.');
 
+  const wantedRole = String(body.role || 'parent').toLowerCase();
+  if (!['parent', 'teacher', 'member'].includes(wantedRole)) return err(400, 'Please choose a parent or teacher account.');
+  const accountRole = wantedRole === 'teacher' ? 'teacher' : 'parent';
+
   const existing = await env.DB.prepare('SELECT id FROM members WHERE email = ? COLLATE NOCASE').bind(email).first();
   if (existing) return err(409, 'An account already exists for this email. Sign in instead.');
 
   const hash = await hashPassword(password);
   const now = new Date().toISOString();
   const info = await env.DB.prepare(
-    `INSERT INTO members (email, name, pass_hash, hash_scheme, role, plan, plan_status, progress, created_at)
-     VALUES (?, ?, ?, 'pbkdf2', 'member', 'free', 'free', ?, ?)`
-  ).bind(email, name, hash, JSON.stringify(EMPTY_PROGRESS), now).run();
+    `INSERT INTO members (email, name, pass_hash, hash_scheme, role, program, plan, plan_status, progress, created_at)
+     VALUES (?, ?, ?, 'pbkdf2', ?, 'basic', 'free', 'free', ?, ?)`
+  ).bind(email, name, hash, accountRole, JSON.stringify(EMPTY_PROGRESS), now).run();
   const id = info.meta && info.meta.last_row_id;
   const row = await env.DB.prepare('SELECT * FROM members WHERE id = ?').bind(id).first();
   const token = await createSession(env, row.id);
+  background(context, sendWelcomeEmail(env, row));
   return json({ user: publicUser(row) }, 200, { 'Set-Cookie': sessionCookie(token) });
 }
 
@@ -138,12 +275,34 @@ async function login(context) {
   if (!body) return err(400, 'Bad request body.');
   const identifier = String(body.email ?? '').trim();
   const password = typeof body.password === 'string' ? body.password : '';
-  if (!identifier || !password) return err(400, 'Enter your email and password.');
+  if (!identifier || !password) return err(400, 'Enter your email or username and your password.');
+
+  // Slow down guessing of passwords and short student codes.
+  const loginKey = identifier.toLowerCase();
+  const nowMs = Date.now();
+  const attempt = await env.DB.prepare('SELECT * FROM login_attempts WHERE login_key = ?').bind(loginKey).first();
+  if (attempt && attempt.locked_until && Date.parse(attempt.locked_until) > nowMs) {
+    const mins = Math.max(1, Math.ceil((Date.parse(attempt.locked_until) - nowMs) / 60000));
+    return err(429, `Too many sign-in tries. Please wait ${mins} minute${mins === 1 ? '' : 's'} and try again.`);
+  }
+  const failLogin = async () => {
+    const windowStart = new Date(nowMs - LOGIN_WINDOW_MIN * 60000).toISOString();
+    const fresh = !attempt || attempt.first_at < windowStart;
+    const count = fresh ? 1 : (Number(attempt.count) || 0) + 1;
+    const firstAt = fresh ? new Date(nowMs).toISOString() : attempt.first_at;
+    const lockedUntil = count >= LOGIN_MAX_TRIES ? new Date(nowMs + LOGIN_LOCK_MIN * 60000).toISOString() : null;
+    await env.DB.prepare(
+      `INSERT INTO login_attempts (login_key, count, first_at, locked_until) VALUES (?, ?, ?, ?)
+       ON CONFLICT(login_key) DO UPDATE SET count = excluded.count, first_at = excluded.first_at, locked_until = excluded.locked_until`
+    ).bind(loginKey, count, firstAt, lockedUntil).run();
+    if (lockedUntil) return err(429, `Too many sign-in tries. Please wait ${LOGIN_LOCK_MIN} minutes and try again.`);
+    return err(401, MSG_BAD_LOGIN);
+  };
 
   const row = await env.DB.prepare(
-    'SELECT * FROM members WHERE email = ? COLLATE NOCASE OR legacy_login = ? COLLATE NOCASE LIMIT 1'
-  ).bind(identifier, identifier).first();
-  if (!row) return err(401, MSG_BAD_LOGIN);
+    'SELECT * FROM members WHERE email = ? COLLATE NOCASE OR legacy_login = ? COLLATE NOCASE OR username = ? COLLATE NOCASE LIMIT 1'
+  ).bind(identifier, identifier, identifier).first();
+  if (!row) return failLogin();
 
   const scheme = row.hash_scheme;
   let ok = false;
@@ -154,7 +313,9 @@ async function login(context) {
   } else {
     return err(401, MSG_NEEDS_RESET);
   }
-  if (!ok) return err(401, MSG_BAD_LOGIN);
+  if (!ok) return failLogin();
+
+  await env.DB.prepare('DELETE FROM login_attempts WHERE login_key = ?').bind(loginKey).run();
 
   // Freeze the "legacy" flag before the hash upgrade below.
   const user = publicUser(row, scheme === 'phpass');
@@ -277,7 +438,7 @@ async function forgot(context) {
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#1F2A57;max-width:520px">
 <p>Hi ${first.replace(/[<>&]/g, '')},</p>
 <p>Someone asked to reset the password for your <b>SenseAble Phonics</b> account.</p>
-<p><a href="${link}" style="display:inline-block;background:#FF6B4A;color:#ffffff;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:999px">Make a new password</a></p>
+<p><a href="${link}" style="display:inline-block;background:#C9431F;color:#ffffff;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:999px">Make a new password</a></p>
 <p>Or copy this link into your browser:<br><a href="${link}">${link}</a></p>
 <p>The link works for ${RESET_MINUTES} minutes and only once. If you did not ask for this, you can ignore this email. Your password will not change.</p>
 <p>SenseAble Phonics<br><a href="https://senseable.com">senseable.com</a></p>
@@ -315,6 +476,289 @@ async function reset(context) {
   await env.DB.prepare('DELETE FROM sessions WHERE member_id = ?').bind(row.id).run();
   const token2 = await createSession(env, row.id);
   return json({ user: publicUser(row, false) }, 200, { 'Set-Cookie': sessionCookie(token2) });
+}
+
+// ---------- Students, class lists, family links, invites and reports ----------
+
+async function getAdult(context) {
+  const row = await getSessionMember(context);
+  if (!row) return { error: err(401, 'Please sign in.') };
+  if (row.role === 'student') return { error: err(403, 'Only a parent or teacher can use this tool.') };
+  return { row };
+}
+
+function linkTableFor(adult) {
+  return isTeacherRole(adult)
+    ? { table: 'classroom_students', col: 'teacher_id', limit: MAX_CLASS }
+    : { table: 'family_links', col: 'parent_id', limit: MAX_CHILDREN };
+}
+
+async function listStudentsFor(env, adult) {
+  const { table, col } = linkTableFor(adult);
+  const res = await env.DB.prepare(
+    `SELECT m.* FROM ${table} l JOIN members m ON m.id = l.student_id WHERE l.${col} = ? AND m.role = 'student' ORDER BY m.name COLLATE NOCASE, m.id ASC`
+  ).bind(adult.id).all();
+  return res.results || [];
+}
+
+async function canManageStudent(env, adult, studentId) {
+  const { table, col } = linkTableFor(adult);
+  const row = await env.DB.prepare(`SELECT 1 AS ok FROM ${table} WHERE ${col} = ? AND student_id = ?`).bind(adult.id, studentId).first();
+  return !!row;
+}
+
+async function getStudents(context) {
+  const { row: adult, error } = await getAdult(context);
+  if (error) return error;
+  const rows = await listStudentsFor(context.env, adult);
+  const { limit } = linkTableFor(adult);
+  return json({ students: rows.map(publicStudent), limit, role: roleOf(adult) });
+}
+
+async function createStudent(context) {
+  const { request, env } = context;
+  const { row: adult, error } = await getAdult(context);
+  if (error) return error;
+  const body = await readJson(request);
+  if (!body) return err(400, 'Bad request body.');
+  const name = String(body.name ?? '').trim();
+  const username = String(body.username ?? '').trim().toLowerCase();
+  const pin = String(body.pin ?? '').trim();
+  const program = cleanProgram(body.program);
+  if (name.length < 1 || name.length > 40) return err(400, 'Please enter the child’s first name (up to 40 characters).');
+  if (!USERNAME_RE.test(username)) return err(400, 'Use 3 to 20 lowercase letters and numbers for the username, starting with a letter.');
+  if (!PIN_RE.test(pin)) return err(400, 'The secret code must be 4 to 6 numbers.');
+  const { table, col, limit } = linkTableFor(adult);
+  const countRow = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${col} = ?`).bind(adult.id).first();
+  const count = Number(countRow && countRow.n) || 0;
+  if (count >= limit) {
+    return err(400, isTeacherRole(adult) ? `One class can hold up to ${MAX_CLASS} students.` : `One parent account can hold up to ${MAX_CHILDREN} children.`);
+  }
+  const clash = await env.DB.prepare(
+    'SELECT id FROM members WHERE username = ? COLLATE NOCASE OR legacy_login = ? COLLATE NOCASE OR email = ? COLLATE NOCASE'
+  ).bind(username, username, studentEmail(username)).first();
+  if (clash) return err(409, 'That username is taken. Please pick another one.');
+  const hash = await hashPassword(pin);
+  const now = new Date().toISOString();
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO members (email, name, username, pass_hash, hash_scheme, role, program, plan, plan_status, added_by, progress, created_at)
+       VALUES (?, ?, ?, ?, 'pbkdf2', 'student', ?, 'free', 'free', ?, ?, ?)`
+    ).bind(studentEmail(username), name, username, hash, program, adult.id, JSON.stringify(EMPTY_PROGRESS), now),
+    env.DB.prepare(
+      `INSERT INTO ${table} (${col}, student_id, created_at) SELECT ?, id, ? FROM members WHERE username = ? COLLATE NOCASE`
+    ).bind(adult.id, now, username),
+  ]);
+  const created = await env.DB.prepare('SELECT * FROM members WHERE username = ? COLLATE NOCASE').bind(username).first();
+  if (!created) return err(500, 'The student account was not saved. Please try again.');
+  return json({ student: publicStudent(created) });
+}
+
+async function updateStudent(context) {
+  const { request, env } = context;
+  const { row: adult, error } = await getAdult(context);
+  if (error) return error;
+  const body = await readJson(request);
+  if (!body) return err(400, 'Bad request body.');
+  const id = Number(body.id);
+  if (!Number.isInteger(id) || id < 1) return err(400, 'Please pick a student.');
+  const student = await env.DB.prepare("SELECT * FROM members WHERE id = ? AND role = 'student'").bind(id).first();
+  if (!student) return err(404, 'Student not found.');
+  if (!(await canManageStudent(env, adult, id))) return err(403, 'That student is not in your list.');
+
+  const name = body.name !== undefined ? String(body.name).trim() : (student.name || '');
+  const username = body.username !== undefined ? String(body.username).trim().toLowerCase() : (student.username || '');
+  const program = body.program !== undefined ? cleanProgram(body.program) : cleanProgram(student.program);
+  const pin = body.pin !== undefined ? String(body.pin ?? '').trim() : '';
+  if (name.length < 1 || name.length > 40) return err(400, 'Please enter the child’s first name (up to 40 characters).');
+  if (!USERNAME_RE.test(username)) return err(400, 'Use 3 to 20 lowercase letters and numbers for the username, starting with a letter.');
+  if (body.pin !== undefined && pin !== '' && !PIN_RE.test(pin)) return err(400, 'The secret code must be 4 to 6 numbers.');
+  if (username !== (student.username || '')) {
+    const clash = await env.DB.prepare(
+      'SELECT id FROM members WHERE id != ? AND (username = ? COLLATE NOCASE OR legacy_login = ? COLLATE NOCASE OR email = ? COLLATE NOCASE)'
+    ).bind(id, username, username, studentEmail(username)).first();
+    if (clash) return err(409, 'That username is taken. Please pick another one.');
+  }
+  const sets = ['name = ?', 'username = ?', 'email = ?', 'program = ?'];
+  const binds = [name, username, studentEmail(username), program];
+  if (pin) {
+    sets.push('pass_hash = ?', "hash_scheme = 'pbkdf2'");
+    binds.push(await hashPassword(pin));
+  }
+  binds.push(id);
+  await env.DB.prepare(`UPDATE members SET ${sets.join(', ')} WHERE id = ?`).bind(...binds).run();
+  const updated = await env.DB.prepare('SELECT * FROM members WHERE id = ?').bind(id).first();
+  return json({ student: publicStudent(updated) });
+}
+
+async function removeStudent(context) {
+  const { request, env } = context;
+  const { row: adult, error } = await getAdult(context);
+  if (error) return error;
+  const body = await readJson(request);
+  if (!body) return err(400, 'Bad request body.');
+  const id = Number(body.id);
+  if (!Number.isInteger(id) || id < 1) return err(400, 'Please pick a student.');
+  if (!(await canManageStudent(env, adult, id))) return err(403, 'That student is not in your list.');
+  const { table, col } = linkTableFor(adult);
+  await env.DB.prepare(`DELETE FROM ${table} WHERE ${col} = ? AND student_id = ?`).bind(adult.id, id).run();
+  const still = await env.DB.prepare(
+    'SELECT 1 AS ok FROM classroom_students WHERE student_id = ? UNION ALL SELECT 1 AS ok FROM family_links WHERE student_id = ? LIMIT 1'
+  ).bind(id, id).first();
+  let deleted = false;
+  if (!still) {
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM invites WHERE student_id = ?').bind(id),
+      env.DB.prepare('DELETE FROM classroom_students WHERE student_id = ?').bind(id),
+      env.DB.prepare('DELETE FROM family_links WHERE student_id = ?').bind(id),
+      env.DB.prepare('DELETE FROM sessions WHERE member_id = ?').bind(id),
+      env.DB.prepare("DELETE FROM members WHERE id = ? AND role = 'student'").bind(id),
+    ]);
+    deleted = true;
+  }
+  return json({ ok: true, deleted });
+}
+
+const INVITE_DAYS = 7;
+
+async function inviteParent(context) {
+  const { request, env } = context;
+  const { row: adult, error } = await getAdult(context);
+  if (error) return error;
+  if (!isTeacherRole(adult)) return err(403, 'Only teachers can invite parents. Ask your child’s teacher to share progress.');
+  const body = await readJson(request);
+  if (!body) return err(400, 'Bad request body.');
+  const studentId = Number(body.studentId);
+  const email = String(body.email ?? '').trim().toLowerCase();
+  if (!Number.isInteger(studentId) || studentId < 1) return err(400, 'Please pick a student.');
+  if (!validEmail(email)) return err(400, 'Please enter a valid email address.');
+  const student = await env.DB.prepare("SELECT * FROM members WHERE id = ? AND role = 'student'").bind(studentId).first();
+  if (!student) return err(404, 'Student not found.');
+  if (!(await canManageStudent(env, adult, studentId))) return err(403, 'That student is not in your class.');
+  const cfg = emailConfig(env);
+  const token = randomToken();
+  const tokenHash = await sha256Hex(token);
+  const now = new Date();
+  const expires = new Date(now.getTime() + INVITE_DAYS * 86400000);
+  await env.DB.prepare('DELETE FROM invites WHERE student_id = ? AND email = ? COLLATE NOCASE').bind(studentId, email).run();
+  await env.DB.prepare('INSERT INTO invites (token_hash, student_id, email, invited_by, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(tokenHash, studentId, email, adult.id, now.toISOString(), expires.toISOString()).run();
+  const link = `${cfg.site}/parent?invite=${encodeURIComponent(token)}`;
+  const studentName = (student.name || 'your child').trim();
+  const teacherName = (adult.name || 'The teacher').trim();
+  let emailed = false;
+  if (cfg.enabled) {
+    const text = [
+      'Hi,', '',
+      `${teacherName} invited you to follow ${studentName}'s phonics progress on SenseAble.`,
+      '', 'Open this link to sign in or make a free parent account with this email address:', link,
+      '', `The link works for ${INVITE_DAYS} days.`, '', 'SenseAble Phonics', cfg.site,
+    ].join('\n');
+    const html = emailShell(`${teacherName} invited you to follow ${studentName}`, `
+<p>Hi,</p>
+<p><b>${esc(teacherName)}</b> invited you to follow <b>${esc(studentName)}</b>'s phonics progress on SenseAble.</p>
+<p>Open this link and sign in (or make a free parent account) with this email address:</p>
+<p>${emailButton(link, 'Follow ' + studentName + ' on SenseAble')}</p>
+<p>The link works for ${INVITE_DAYS} days.</p>`);
+    const sent = await sendEmail(env, { to: email, subject: `${teacherName} invited you to follow ${studentName} on SenseAble Phonics`, text, html });
+    emailed = Boolean(sent.ok);
+  }
+  return json({
+    ok: true,
+    emailed,
+    link: emailed ? undefined : link,
+    message: emailed ? `Invitation sent to ${email}.` : (cfg.enabled ? 'We could not send the email just now. Copy this link and send it to the parent.' : 'Email is not set up yet. Copy this link and send it to the parent.'),
+  });
+}
+
+async function acceptInvite(context) {
+  const { request, env } = context;
+  const row = await getSessionMember(context);
+  if (!row) return err(401, 'Please sign in or make a free parent account first.');
+  if (!isParentRole(row)) return err(403, 'Sign in with a parent account to accept this invitation.');
+  const body = await readJson(request);
+  if (!body) return err(400, 'Bad request body.');
+  const token = typeof body.token === 'string' ? body.token.trim() : '';
+  if (!token) return err(400, 'This invitation link is not complete.');
+  const hash = await sha256Hex(token);
+  const inv = await env.DB.prepare('SELECT * FROM invites WHERE token_hash = ?').bind(hash).first();
+  if (!inv) return err(400, 'This invitation is old or has been used. Ask the teacher to send a new one.');
+  if (!(inv.expires_at > new Date().toISOString())) {
+    await env.DB.prepare('DELETE FROM invites WHERE token_hash = ?').bind(hash).run();
+    return err(400, 'This invitation is old or has been used. Ask the teacher to send a new one.');
+  }
+  if (String(inv.email).toLowerCase() !== String(row.email).toLowerCase()) {
+    return err(403, 'Sign in with the email address that received the invitation. Ask the teacher to send it again if you need a different email.');
+  }
+  const existing = await env.DB.prepare('SELECT 1 AS ok FROM family_links WHERE parent_id = ? AND student_id = ?').bind(row.id, inv.student_id).first();
+  if (!existing) {
+    const countRow = await env.DB.prepare('SELECT COUNT(*) AS n FROM family_links WHERE parent_id = ?').bind(row.id).first();
+    if ((Number(countRow && countRow.n) || 0) >= MAX_CHILDREN) return err(400, `One parent account can hold up to ${MAX_CHILDREN} children.`);
+    await env.DB.prepare('INSERT OR IGNORE INTO family_links (parent_id, student_id, created_at) VALUES (?, ?, ?)').bind(row.id, inv.student_id, new Date().toISOString()).run();
+  }
+  await env.DB.prepare('DELETE FROM invites WHERE token_hash = ?').bind(hash).run();
+  const student = await env.DB.prepare("SELECT * FROM members WHERE id = ? AND role = 'student'").bind(inv.student_id).first();
+  if (!student) return err(404, 'That student account no longer exists.');
+  return json({ ok: true, student: publicStudent(student) });
+}
+
+async function emailReport(context) {
+  const { request, env } = context;
+  const { row: adult, error } = await getAdult(context);
+  if (error) return error;
+  const body = await readJson(request);
+  const cfg = emailConfig(env);
+  if (!cfg.enabled) return err(503, 'Email sending is not ready yet. Email info@senseable.com and we will send your report.');
+  let students;
+  const wanted = body && body.studentId !== undefined && body.studentId !== null && body.studentId !== '' ? Number(body.studentId) : null;
+  if (wanted !== null) {
+    if (!Number.isInteger(wanted) || wanted < 1) return err(400, 'Please pick a student.');
+    if (!(await canManageStudent(env, adult, wanted))) return err(403, 'That student is not in your list.');
+    const one = await env.DB.prepare("SELECT * FROM members WHERE id = ? AND role = 'student'").bind(wanted).first();
+    if (!one) return err(404, 'Student not found.');
+    students = [one];
+  } else {
+    students = await listStudentsFor(env, adult);
+  }
+  if (!students.length) return err(400, isTeacherRole(adult) ? 'Add a student to your class first, then ask for a report.' : 'Add a child first, then ask for a report.');
+  const lessonsRes = await env.DB.prepare('SELECT id, title, sort, section FROM lessons ORDER BY sort ASC, id ASC').all();
+  const lessons = (lessonsRes.results || []).filter((l) => !JUNK_LESSON.test((l.title || '').trim()));
+  const dateText = new Date().toISOString().slice(0, 10);
+  const first = (adult.name || 'there').trim().split(/\s+/)[0] || 'there';
+  const lines = [`Hi ${first},`, '', `Here is your SenseAble progress report (${dateText}).`, ''];
+  const htmlBits = [`<p>Hi ${esc(first)},</p>`, `<p>Here is your SenseAble progress report (${dateText}).</p>`];
+  for (const s of students) {
+    const prog = cleanProgram(s.program);
+    const p = parseProgress(s.progress);
+    const progLessons = lessons.filter((l) => programForLesson(l) === prog);
+    const next = progLessons.find((l) => !p.lessons.includes(l.id));
+    const doneCount = progLessons.filter((l) => p.lessons.includes(l.id)).length;
+    const stars = quizStars(p);
+    lines.push(`${s.name || 'Student'} (@${s.username || 'student'}) — ${PROGRAM_NAMES[prog]}`);
+    lines.push(`  Letters: ${p.letters.length} of 26 · Lessons: ${doneCount} of ${progLessons.length} · Check stars: ${stars} of 18`);
+    lines.push(`  Next step: ${next ? next.title : 'All program lessons done. Review and celebrate!'}`);
+    lines.push('');
+    htmlBits.push(`<div style="border-top:2px dashed #DDE7F5;padding-top:12px;margin-top:12px">
+<p style="margin:0 0 4px"><b>${esc(s.name || 'Student')}</b> (@${esc(s.username || 'student')}) — ${esc(PROGRAM_NAMES[prog])}</p>
+<p style="margin:0">Letters: <b>${p.letters.length} of 26</b> · Lessons: <b>${doneCount} of ${progLessons.length}</b> · Check stars: <b>${stars} of 18</b></p>
+<p style="margin:4px 0 0">Next step: <b>${esc(next ? next.title : 'All program lessons done. Review and celebrate!')}</b></p>
+</div>`);
+  }
+  lines.push(`Open your dashboard: ${cfg.site}/member`);
+  if (isTeacherRole(adult)) lines.push(`Teacher manual: ${cfg.site}/teacher#manual`);
+  lines.push('', 'SenseAble Phonics', cfg.site);
+  htmlBits.push(`<p style="margin-top:18px">${emailButton(cfg.site + '/member', 'Open my dashboard')}</p>`);
+  if (isTeacherRole(adult)) htmlBits.push(`<p><a href="${cfg.site}/teacher#manual" style="color:#0B6EA8">Open the SenseAble Manual</a></p>`);
+  const names = students.map((s) => s.name || 'Student').join(', ');
+  const subject = `SenseAble progress report — ${names}`.slice(0, 180);
+  const sent = await sendEmail(env, {
+    to: adult.email,
+    subject,
+    text: lines.join('\n'),
+    html: emailShell(isTeacherRole(adult) ? 'Your class progress report' : 'Your child’s progress report', htmlBits.join('\n')),
+  });
+  if (!sent.ok) return err(502, 'We could not send the email just now. Please try again in a minute.');
+  return json({ ok: true, to: adult.email, count: students.length });
 }
 
 // ---------- Billing + waitlist ----------
@@ -445,6 +889,13 @@ const ROUTES = {
   'GET progress': getProgress,
   'PUT progress': putProgress,
   'GET lessons': lessons,
+  'GET students': getStudents,
+  'POST students': createStudent,
+  'PATCH students': updateStudent,
+  'DELETE students': removeStudent,
+  'POST invite': inviteParent,
+  'POST invite/accept': acceptInvite,
+  'POST report': emailReport,
   'GET members': members,
   'GET billing': billing,
   'POST waitlist': waitlist,
