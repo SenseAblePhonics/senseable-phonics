@@ -187,7 +187,7 @@ export default {
       if (!focus) return;
       const left = bricks.filter((b) => b.focus && b.alive).length;
       promptMain.textContent = `Smash the ${focus.l} bricks`;
-      promptSub.textContent = `Letter ${letterIdx + 1} of ${FOCUS_COUNT} · ${left} left · ${focus.cue} ${focus.word}`;
+      promptSub.textContent = `Letter ${letterIdx + 1} of ${FOCUS_COUNT} · ${left} left · ${focus.word}`;
     }
 
     function showMsg(text, kind) {

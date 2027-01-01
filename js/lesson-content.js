@@ -2,7 +2,7 @@
 // Keyed by the lesson title in the lessons table. Each lesson has a sound or
 // rule, words to read, and short sentences to read. Games come from the
 // learning section the lesson sits in.
-import { LETTERS } from './kit.js';
+import { LETTERS, symbolUrl } from './kit.js';
 import { SIGHT_LESSONS } from './sight-data.js';
 
 const LETTER_TEXT = {
@@ -40,13 +40,14 @@ const LESSON_CONTENT = {};
 LETTERS.forEach((item) => {
   const t = LETTER_TEXT[item.l];
   const rule = item.l === 'X'
-    ? 'X is at the end of box 📦. X says /ks/.'
-    : `${item.l} is for ${item.word} ${item.cue}. ${item.l} says /${item.sound}/.`;
+    ? 'X is at the end of box. X says /ks/.'
+    : `${item.l} is for ${item.word}. ${item.l} says /${item.sound}/.`;
   LESSON_CONTENT[`Letter ${item.l}`] = Object.assign(entry(rule, t.words, t.sentences), {
     sound: `/${item.sound}/`,
-    clue: `${item.cue} ${item.word}`,
+    clue: item.word,
     letter: item.l,
     cue: item.cue,
+    symbol: item.symbol,
     word: item.word,
     say: item.say,
   });
@@ -197,12 +198,12 @@ Object.assign(LESSON_CONTENT, {
 
 // Sound and clue for the pattern lessons (letters get theirs from the chart).
 const PATTERN_TEACH = {
-  'Soft C': { sound: '/s/', clue: 'cent 🪙' },
-  'Soft G': { sound: '/j/', clue: 'gingerbread 🍪' },
-  'Short and Long Vowels': { sound: 'ă ĕ ĭ ŏ ŭ / ā ē ī ō ū', clue: 'apple 🍎' },
-  'Short Vowels With Diacritical Marks': { sound: 'ă ĕ ĭ ŏ ŭ', clue: 'pĕn ✏️' },
+  'Soft C': { sound: '/s/', clue: 'cent', symbol: symbolUrl('soft-c') },
+  'Soft G': { sound: '/j/', clue: 'gingerbread', symbol: symbolUrl('soft-g') },
+  'Short and Long Vowels': { sound: 'ă ĕ ĭ ŏ ŭ / ā ē ī ō ū', clue: 'long vowels say their name', symbol: symbolUrl('short-long-vowels') },
+  'Short Vowels With Diacritical Marks': { sound: 'ă ĕ ĭ ŏ ŭ', clue: 'short vowels', symbol: symbolUrl('short-vowels') },
   'Long Vowel Teams': { sound: 'ee, ea, ai, oa', clue: 'tree 🌳' },
-  'Consonants': { sound: 'consonant sounds', clue: 'bat 🏏' },
+  'Consonants': { sound: 'consonant sounds', clue: 'consonants', symbol: symbolUrl('consonants') },
   'Consonant Blends': { sound: 'two or three sounds', clue: 'star ⭐' },
   'The L & W Blend Families': { sound: 'bl, cl, fl, gl, pl, sl / tw, sw, dw', clue: 'flag 🚩' },
   'The R Blend Family': { sound: 'br, cr, dr, fr, gr, pr, tr', clue: 'frog 🐸' },
@@ -239,7 +240,7 @@ export function lessonContent(title) {
   const base = LESSON_CONTENT[key] || SIGHT_CONTENT[key];
   if (!base) return null;
   const extra = PATTERN_TEACH[key] || {};
-  return Object.assign({ sound: '', clue: '', letter: '', cue: '', word: '', say: '' }, extra, base);
+  return Object.assign({ sound: '', clue: '', letter: '', cue: '', symbol: '', word: '', say: '' }, extra, base);
 }
 
 export const LESSON_TITLES = Object.keys(LESSON_CONTENT);

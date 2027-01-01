@@ -3,13 +3,14 @@
 // is drawn in code; every sound comes from audio.js.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { h, shuffle, confetti, clamp, LETTERS } from '../kit.js';
+import { h, shuffle, confetti, clamp, LETTERS, drawSymbol, getSymbolImage } from '../kit.js';
 import { sfx, speak, stopSpeech } from '../audio.js';
 import { praise, recordTry } from '../learning.js';
 
 const ROUNDS = 8;
 const FOV = 42;
 const CAM_Z = 10.5;
+LETTERS.forEach((item) => getSymbolImage(item));
 
 // ---- Face card texture for a letter block (drawn in code) ------------------
 const CARD = 256;
@@ -49,8 +50,21 @@ function letterTexture(item) {
   x.textBaseline = 'middle';
   x.font = '800 138px "Baloo 2", "Arial Rounded MT Bold", Arial, sans-serif';
   x.fillText(item.l, CARD / 2, 114);
-  x.font = '54px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-  x.fillText(item.cue, CARD / 2, 204);
+  x.save();
+  x.fillStyle = '#FFFFFF';
+  x.strokeStyle = 'rgba(31,42,87,0.12)';
+  x.lineWidth = 2;
+  roundPath(x, 78, 150, 100, 86, 20);
+  x.fill();
+  x.stroke();
+  if (!drawSymbol(x, item, 86, 158, 84, 70)) {
+    x.fillStyle = '#1F2A57';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.font = '54px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    x.fillText(item.cue, CARD / 2, 202);
+  }
+  x.restore();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
@@ -63,6 +77,7 @@ const CSS = `
 .catch-canvas { position:absolute; inset:0; display:block; touch-action:none; cursor:grab; z-index:1; }
 .catch-prompt { gap:10px; }
 .catch-cue { font-size:1.9em; line-height:1; display:inline-flex; align-items:center; }
+.catch-cue-img { width:44px; height:40px; object-fit:contain; background:#fff; border:2px solid #E4EEF7; border-radius:9px; padding:2px; box-sizing:border-box; }
 .catch-find { display:inline-flex; flex-direction:column; line-height:1.1; }
 .catch-find small { font-family:var(--font-body); font-weight:800; font-size:.72rem; color:var(--ink-soft); }
 .catch-word { font-family:var(--font-display); font-weight:800; }
@@ -77,6 +92,7 @@ const CSS = `
 @media (max-width: 640px) {
   .catch-prompt { padding:7px 11px; gap:7px; font-size:.92rem; }
   .catch-cue { font-size:1.5em; }
+  .catch-cue-img { width:36px; height:32px; }
   .catch-hear { padding:7px 12px; font-size:.8rem; }
   .catch-tip { font-size:.8rem; padding:7px 13px; bottom:10px; }
 }
@@ -93,7 +109,7 @@ export default {
     const wrap = h('div', { class: 'catch-wrap' });
 
     // ---------- HUD ----------
-    const cueEl = h('span', { class: 'catch-cue', 'aria-hidden': 'true' }, '🍎');
+    const cueEl = h('span', { class: 'catch-cue', 'aria-hidden': 'true' });
     const findSmall = h('small', null, 'Catch the letter');
     const wordEl = h('span', { class: 'catch-word' }, 'apple');
     const hearBtn = h('button', { class: 'g-btn g-btn--sm catch-hear', type: 'button', 'aria-label': 'Hear the clue' }, '🔊 Hear it');
@@ -318,7 +334,7 @@ export default {
     function startRound() {
       current = deck[roundIndex];
       roundEl.textContent = `${roundIndex + 1}/${ROUNDS}`;
-      cueEl.textContent = current.cue;
+      cueEl.replaceChildren(h('img', { class: 'catch-cue-img', src: current.symbol, alt: '' }));
       wordEl.textContent = current.word;
       const pool = LETTERS.filter((l) => l.l !== current.l && l.sound !== current.sound);
       const choices = shuffle([current, ...shuffle(pool).slice(0, 3)]);

@@ -452,7 +452,7 @@ export default {
         promptTitle.lastChild.textContent = item.l;
         promptTitle.lastChild.style.color = item.color || '#FFC83D';
       }
-      promptSub.textContent = `${item.l} says "${item.sound}", like ${item.cue} ${item.word}`;
+      promptSub.textContent = `${item.l} says "${item.sound}", like ${item.word}`;
       layout();
       later(announce, 300);
     }

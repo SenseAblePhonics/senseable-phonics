@@ -87,7 +87,10 @@ function handSheet(item, num, total) {
     h('h1', { class: 'ws-title' }, `Letter ${item.l}${lower}`),
     h('div', { class: 'ws-rule' },
       h('b', null, 'Say it, trace it, write it'),
-      h('p', null, `${item.l} is for ${item.word} ${item.cue}. ${item.l} says /${item.sound}/.`)
+      h('div', { class: 'ws-rule-line' },
+        h('img', { class: 'ws-sym', src: item.symbol, alt: '', width: 56, height: 56 }),
+        h('p', null, `${item.l} is for ${item.word}. ${item.l} says /${item.sound}/.`)
+      )
     ),
     h('h2', null, '1. Trace the big letters'),
     h('div', { class: 'ws-trace ws-trace--big' }, `${item.l} ${lower}`),

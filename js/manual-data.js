@@ -81,7 +81,7 @@ export const PROGRAMS = [
         'Blend three sounds: /c/ /a/ /t/ → cat.',
         'Play one game and earn a star.',
       ],
-      words: ['apple', 'bat', 'cookie', 'duck', 'egg', 'fish', 'cat', 'sun'],
+      words: ['apple', 'bat', 'cookie', 'duck', 'egg', 'fish', 'ghost', 'horse'],
       cheer: 'You did it! Say the clue and the sound one more time.',
       funFact: 'Your brain loves pictures. A clue picture helps you remember each letter sound.',
     },

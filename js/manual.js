@@ -1,7 +1,7 @@
 // SenseAble Manual — interactive guide for 3 programs × 3 roles.
 // Builds the role/level tabs, the guide content, the 9-stamp passport,
 // the "explore all" grid and the placement guide. No account is needed.
-import { h, pick, confetti, store } from './kit.js';
+import { h, pick, confetti, store, LETTERS, SYMBOL_CARDS, symbolUrl } from './kit.js';
 import { PROGRAMS, MANUAL_ROLES, programById, LESSON_ROUTINE, placementGuide, PLACEMENT_GUIDE_HINT } from './manual-data.js';
 import { speak, stopSpeech, sfx, unlockAudio } from './audio.js';
 
@@ -27,11 +27,8 @@ const GAME_META = {
   syllables: ['👏', 'Syllable Clap'],
 };
 
-const WORD_EMOJI = {
-  apple: '🍎', bat: '🏏', cookie: '🍪', duck: '🦆', egg: '🥚', fish: '🐟', cat: '🐱', sun: '☀️',
-  ship: '🚢', chat: '💬', tree: '🌳', rain: '🌧️', boat: '⛵', stop: '🛑', frog: '🐸', star: '⭐',
-  knife: '🔪', write: '✍️', table: '🪑', little: '🤏', jumping: '🤸', played: '⚽', coin: '🪙', loud: '📢',
-};
+// SenseAble symbols: the real picture clues from the alphabet chart.
+const WORD_SYMBOL = Object.fromEntries(LETTERS.map((item) => [item.word, item]));
 
 function readPassport() {
   const saved = store.get(PASS_KEY, []);
@@ -154,18 +151,42 @@ function updateControls() {
 }
 
 // ---------- Shared pieces ----------
+function wordSymbol(word) {
+  const item = WORD_SYMBOL[word];
+  if (!item) return null;
+  return h('img', {
+    class: 'man-word-sym',
+    src: item.symbol,
+    alt: '', width: 38, height: 38, loading: 'lazy',
+  });
+}
+
+function wordNote(who) {
+  if (state.level === 'basic') {
+    return who === 'parent'
+      ? 'Tap a word to hear it. Ask your child to say it back and point to the SenseAble symbol.'
+      : 'Tap each word to hear it. Each picture is a SenseAble symbol from the alphabet chart.';
+  }
+  return who === 'parent'
+    ? 'Tap a word to hear it. Ask your child to say it back.'
+    : 'Tap each word to hear it. Then say it with the voice.';
+}
+
 function wordChips(words) {
   return h('div', { class: 'man-words' },
-    ...words.map((word) => h('button', {
-      class: 'man-word',
-      type: 'button',
-      'aria-label': `Hear the word ${word}`,
-      onclick: () => { playClick(); say(word); },
-    },
-      h('span', { class: 'man-word-emoji', 'aria-hidden': 'true' }, WORD_EMOJI[word] || '🔤'),
-      h('span', null, word),
-      h('span', { class: 'man-word-say', 'aria-hidden': 'true' }, '🔊')
-    ))
+    ...words.map((word) => {
+      const sym = wordSymbol(word);
+      return h('button', {
+        class: 'man-word' + (sym ? '' : ' man-word--plain'),
+        type: 'button',
+        'aria-label': `Hear the word ${word}`,
+        onclick: () => { playClick(); say(word); },
+      },
+        sym,
+        h('span', null, word),
+        h('span', { class: 'man-word-say', 'aria-hidden': 'true' }, '🔊')
+      );
+    })
   );
 }
 
@@ -267,7 +288,7 @@ function studentBody(p) {
       card('✅ Do this', stepsList(s.steps)),
       h('section', { class: 'man-card man-card--wide' },
         h('h3', null, '🔊 Tap a word to hear it'),
-        h('p', { class: 'man-note' }, 'Tap each word. Say it with the voice. Then find that sound in a game.'),
+        h('p', { class: 'man-note' }, wordNote('student')),
         wordChips(s.words)
       ),
       h('section', { class: 'man-card man-card--wide' },
@@ -368,7 +389,7 @@ function parentBody(p) {
       ),
       h('section', { class: 'man-card man-card--wide' },
         h('h3', null, '🔊 Words to practice together'),
-        h('p', { class: 'man-note' }, 'Tap a word to hear it. Ask your child to say it back.'),
+        h('p', { class: 'man-note' }, wordNote('parent')),
         wordChips(p.student.words)
       ),
       card('💡 Tips that help', bulletList(par.tips)),
@@ -511,6 +532,41 @@ function renderPlacement() {
   ));
 }
 
+// ---------- The SenseAble symbols ----------
+function renderSymbols() {
+  const host = document.getElementById('manSymbols');
+  if (!host) return;
+  const letterButtons = LETTERS.map((item) => {
+    return h('button', {
+      class: 'man-sym',
+      type: 'button',
+      'aria-label': `Hear ${item.l}, ${item.word}`,
+      onclick: () => { playClick(); say(`${item.l} is for ${item.word}. ${item.l} says ${item.say}.`); },
+    },
+      h('img', { src: item.symbol, alt: '', width: 64, height: 64, loading: 'lazy' }),
+      h('span', { class: 'man-sym-copy' }, h('b', null, item.l), h('small', null, item.word))
+    );
+  });
+  const extraButtons = SYMBOL_CARDS.filter((card) => card.id !== 'consonants').map((card) => h('button', {
+    class: 'man-sym man-sym--extra',
+    type: 'button',
+    'aria-label': `Hear ${card.title}, ${card.note}`,
+    onclick: () => { playClick(); say(card.say); },
+  },
+    h('img', { src: symbolUrl(card.id), alt: '', width: 64, height: 56, loading: 'lazy' }),
+    h('span', { class: 'man-sym-copy' }, h('b', null, card.title), h('small', null, card.note))
+  ));
+  host.replaceChildren(h('section', { class: 'man-symbols no-print', 'aria-labelledby': 'manSymbolsTitle' },
+    h('div', { class: 'man-symbols-head' },
+      h('span', { class: 'kicker kicker--teal' }, 'The SenseAble symbols'),
+      h('h2', { id: 'manSymbolsTitle' }, 'Every picture clue is a SenseAble symbol'),
+      h('p', null, 'These are the picture clues from the SenseAble Alphabet Chart, used by Jeanne Northup for more than 50 years. Tap any symbol to hear its clue word and sound.')
+    ),
+    h('div', { class: 'man-sym-grid' }, ...letterButtons),
+    h('div', { class: 'man-sym-extras' }, ...extraButtons)
+  ));
+}
+
 function render() {
   updateControls();
   renderPanel();
@@ -520,6 +576,7 @@ function render() {
 
 buildControls();
 renderPlacement();
+renderSymbols();
 render();
 
 window.addEventListener('hashchange', () => {

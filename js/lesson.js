@@ -295,6 +295,12 @@ function render() {
     if (word) speak(word, { slow: true });
   };
 
+  const clueNode = content.symbol
+    ? h('span', { class: 'ls-clue-with-sym' },
+        h('img', { class: 'ls-clue-symbol', src: content.symbol, alt: '', width: 96, height: 96, loading: 'lazy' }),
+        h('span', null, content.word || content.clue))
+    : (content.clue || (section ? section.emoji : '🔤'));
+
   const head = h('div', { class: 'mb-card ls-head', style: `--tint:${prog.tint};--ink-c:${prog.ink}` },
     h('div', { class: 'ls-top' },
       sight
@@ -312,7 +318,7 @@ function render() {
       ),
       h('div', { class: 'ls-teach-box ls-teach-box--clue' },
         h('span', { class: 'ls-teach-tag' }, '🖼️ The clue'),
-        h('b', { class: 'ls-clue-text' }, content.clue || (section ? section.emoji : '🔤')),
+        h('b', { class: 'ls-clue-text' }, clueNode),
         h('button', { class: 'ls-hear', type: 'button', onclick: hearClue }, '🔊 Hear the clue')
       )
     )

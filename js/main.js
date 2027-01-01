@@ -1,6 +1,6 @@
 // SenseAble Phonics — site controller.
 // Builds the letter grid, the game filters and the game launcher.
-import { $, $$, h, LETTERS, PHONICS_MARKS, store } from './kit.js';
+import { $, $$, h, LETTERS, SYMBOL_CARDS, symbolUrl, store } from './kit.js';
 import { sfx, stopSpeech, unlockAudio } from './audio.js';
 import { resetMastery } from './learning.js';
 
@@ -201,7 +201,7 @@ function renderLetters() {
       class: 'letter-tile' + (done ? ' is-done' : ''),
       type: 'button',
       dataset: { letter: item.l },
-      'aria-label': `${item.l} ${item.cue} ${item.word} /${item.sound}/${done ? ' ✓' : ''}. Opens Sound Pals.`,
+      'aria-label': `${item.l} ${item.word} /${item.sound}/${done ? ' ✓' : ''}. Opens Sound Pals.`,
       style: { '--lc': item.color },
       onclick: () => {
         sfx('click');
@@ -210,7 +210,7 @@ function renderLetters() {
       },
     },
       h('span', { class: 'lt-char' }, item.l),
-      h('span', { class: 'lt-cue', 'aria-hidden': 'true' }, item.cue),
+      h('img', { class: 'lt-cue lt-cue--img', src: item.symbol, alt: '', width: 58, height: 58, loading: 'lazy' }),
       h('span', { class: 'lt-word' }, item.word),
       h('span', { class: 'lt-sound' }, `/${item.sound}/`),
       done ? h('span', { class: 'lt-done', 'aria-hidden': 'true' }, '✓') : null
@@ -220,39 +220,17 @@ function renderLetters() {
   updateLabProgress();
 }
 
-// SenseAble sound symbols: short and long vowels, soft c and soft g.
+// The SenseAble symbols: real artwork from the alphabet chart.
 function renderSoundBoard() {
   const host = $('#soundBoard');
   if (!host) return;
-  host.innerHTML = '';
-  PHONICS_MARKS.forEach((group) => {
-    if (group.board) {
-      host.append(
-        h('div', { class: 'sound-card sound-card--board', style: { '--tint': group.title === 'Short vowels' ? '#DFF8EC' : '#FFF3D6' } },
-          h('div', { class: 'sound-board-title' }, group.title),
-          h('div', { class: 'sound-board-grid' },
-            ...group.items.map((it) =>
-              h('span', { class: 'sound-mark', title: it.word },
-                h('b', null, it.mark),
-                h('small', null, it.word)
-              )
-            )
-          )
-        )
-      );
-    } else {
-      host.append(
-        h('div', { class: 'sound-card sound-card--soft', style: { '--tint': group.title === 'Soft c' ? '#EAF5FF' : '#FFE8F2' } },
-          h('span', { class: 'sound-soft-cue', 'aria-hidden': 'true' }, group.cue),
-          h('div', null,
-            h('small', { class: 'sound-soft-label' }, group.title),
-            h('b', { class: 'sound-soft-mark' }, group.mark),
-            h('span', { class: 'sound-soft-word' }, `like ${group.word}`)
-          )
-        )
-      );
-    }
-  });
+  host.replaceChildren(...SYMBOL_CARDS.map((card) =>
+    h('div', { class: 'sound-card sound-card--sym', style: { '--tint': card.tint } },
+      h('img', { src: symbolUrl(card.id), alt: '', width: 240, height: 160, loading: 'lazy' }),
+      h('b', { class: 'sound-card-title' }, card.title),
+      h('span', { class: 'sound-card-note' }, card.note)
+    )
+  ));
 }
 
 renderSoundBoard();

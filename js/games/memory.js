@@ -18,7 +18,7 @@ const CSS = `
 .mm-back::after { content:''; position:absolute; inset:8px; border-radius:14px; border:2.5px dashed rgba(255,255,255,.55); pointer-events:none; }
 .mm-front { transform: rotateY(180deg); background:#fff; color: var(--ink); border:3px solid var(--lc, #FFC53D); }
 .mm-front--letter b { font-family:var(--font-display); font-weight:800; font-size:clamp(2.4rem, 8vw, 3.6rem); line-height:1; color:#fff; background:var(--lc, #FF6B4A); width:64%; aspect-ratio:1; border-radius:50%; display:grid; place-items:center; box-shadow: inset 0 -5px 0 rgba(0,0,0,.14); }
-.mm-front--cue em { font-style:normal; font-size:clamp(2.2rem, 7.5vw, 3.4rem); line-height:1.1; }
+.mm-front--cue img { width: clamp(48px, 17vw, 86px); height: clamp(48px, 17vw, 86px); object-fit: contain; }
 .mm-front small { font-weight:800; font-size:clamp(.62rem, 2vw, .82rem); color:var(--ink-soft); text-transform:lowercase; }
 .mm-card.is-wrong .mm-inner { animation: gShake .36s ease; }
 .mm-card.is-matched .mm-inner { animation: mmPop .45s cubic-bezier(.2,.9,.3,1.5); }
@@ -88,7 +88,7 @@ export default {
       const { kind, item } = entry;
       const front = kind === 'letter'
         ? h('span', { class: 'mm-face mm-front mm-front--letter', style: `--lc:${item.color}` }, h('b', null, item.l))
-        : h('span', { class: 'mm-face mm-front mm-front--cue', style: `--lc:${item.color}` }, h('em', { 'aria-hidden': 'true' }, item.cue), h('small', null, item.word));
+        : h('span', { class: 'mm-face mm-front mm-front--cue', style: `--lc:${item.color}` }, h('img', { class: 'mm-cue-img', src: item.symbol, alt: '', width: 96, height: 96, loading: 'lazy' }), h('small', null, item.word));
       const node = h('button', {
         class: 'mm-card', type: 'button', 'aria-label': kind === 'letter' ? `Card: letter ${item.l}` : `Card: picture ${item.word}`,
         dataset: { key: item.l, kind },

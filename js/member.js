@@ -366,7 +366,7 @@ function viewOverview() {
     h('div', { class: 'mb-sticker-strip', 'aria-hidden': 'true' },
       ...LETTERS.map((item) =>
         h('span', { class: 'mb-mini-sticker' + (letters.includes(item.l) ? ' is-got' : ''), style: `--lc:${item.color}` },
-          letters.includes(item.l) ? item.cue : item.l)
+          letters.includes(item.l) ? h('img', { class: 'mb-mini-sym', src: item.symbol, alt: '' }) : item.l)
       )
     ),
     h('div', { class: 'mb-actions' },
@@ -378,11 +378,11 @@ function viewOverview() {
     h('div', { class: 'mb-next-main' },
       h('div', { class: 'mb-next-badge', 'aria-hidden': 'true' },
         h('b', null, nextL ? nextL.l : '★'),
-        h('span', null, nextL ? nextL.cue : '🏆')
+        h('span', null, nextL ? h('img', { class: 'mb-next-sym', src: nextL.symbol, alt: '' }) : '🏆')
       ),
       h('div', { class: 'mb-next-copy' },
         h('span', { class: 'mb-next-kicker' }, nextL ? `${prog.emoji} ${prog.name} · Your next step` : 'All 26 letters done! 🎉'),
-        h('h2', null, nextL ? `Play letter ${nextL.l} — ${nextL.word} ${nextL.cue}` : 'Wow! You played every letter.'),
+        h('h2', null, nextL ? `Play letter ${nextL.l} — ${nextL.word}` : 'Wow! You played every letter.'),
         h('p', { class: 'mb-sub' }, nextL
           ? `Tap Play, hear /${nextL.sound}/, and say “${nextL.l} is for ${nextL.word}.”`
           : 'Now move on to the next lesson, or replay any letter for fun.'),
@@ -468,6 +468,10 @@ function viewOverview() {
   mbMain.replaceChildren(...nodes);
 }
 
+function longDate() {
+  return new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
 function certificateNode(name, date) {
   return h('div', { class: 'mb-cert', id: 'certificate' },
     h('div', { class: 'mb-cert-inner' },
@@ -492,7 +496,7 @@ function viewRewards() {
   const badgeIds = earnedBadgeIds(letters);
   const cert = hasCertificate(letters);
   const name = state.user.name || 'Reader';
-  const today = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  const today = longDate();
 
   const head = h('div', { class: 'mb-card' },
     h('h2', null, 'My rewards 🏆'),
@@ -513,7 +517,7 @@ function viewRewards() {
         return h('div', { class: 'mb-sticker' + (got ? ' is-got' : ''), style: `--lc:${item.color}` },
           got
             ? [
-                h('span', { class: 'mb-sticker-emoji', 'aria-hidden': 'true' }, item.cue),
+                h('img', { class: 'mb-sticker-sym', src: item.symbol, alt: '' }),
                 h('b', null, item.l),
                 h('small', null, item.word),
               ]
@@ -743,7 +747,7 @@ function viewLearn() {
           const it = LETTERS.find((x) => x.l === l);
           return h('a', { class: 'mb-tricky-chip', href: `/?game=pals&letter=${l}#arcade`, style: `--lc:${it ? it.color : '#FFC53D'}` },
             h('b', null, l),
-            h('span', null, it ? `${it.cue} ${it.word}` : l)
+            h('span', null, it ? h('img', { class: 'mb-tricky-sym', src: it.symbol, alt: '' }) : null, it ? it.word : l)
           );
         })
       ),
@@ -1131,8 +1135,8 @@ function loginCardNode(student) {
         h('span', { class: 'pl-card-prog' }, `${prog.emoji} ${prog.name}`)
       )
     ),
+    h('p', { class: 'pl-card-site' }, 'Go to ', h('b', null, 'senseable.com/student')),
     h('dl', { class: 'pl-card-rows' },
-      h('dt', null, 'Go to'), h('dd', null, 'senseable.com/student'),
       h('dt', null, 'Your name'), h('dd', null, student.username || '—'),
       h('dt', null, 'Secret code'), h('dd', null, pin || '________')
     ),
@@ -1328,7 +1332,7 @@ function studentCard(student, mode) {
     h('div', { class: 'mb-actions' },
       h('button', { class: 'btn btn--coral btn--sm', type: 'button', onclick: () => printOneCard(student) }, '🖨️ Print login card'),
       h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => emailReport(student.id) }, '✉️ Email report'),
-      st.letters >= 26 ? h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => printNodes([certificateNode(student.name || 'Reader', new Date().toLocaleDateString())]) }, '🏆 Print certificate') : null,
+      st.letters >= 26 ? h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => printNodes([certificateNode(student.name || 'Reader', longDate())]) }, '🏆 Print certificate') : null,
       h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => { state.editId = editing ? null : student.id; state.inviteOpenId = null; renderView(); } }, editing ? 'Close edit' : '✏️ Edit'),
       isTeacher ? h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => { state.inviteOpenId = inviteOpen ? null : student.id; state.editId = null; renderView(); } }, inviteOpen ? 'Close invite' : '💌 Invite parent') : null,
       h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => removeStudentConfirm(student) }, '🗑️ Remove')

@@ -3,7 +3,7 @@
 // three.js (MIT). Every texture is drawn in code; every sound comes from audio.js.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { h, shuffle, confetti, LETTERS, PHONICS_MARKS } from '../kit.js';
+import { h, shuffle, confetti, LETTERS, PHONICS_MARKS, drawSymbol, getSymbolImage } from '../kit.js';
 import { sfx, speak, stopSpeech } from '../audio.js';
 import { praise, recordTry } from '../learning.js';
 
@@ -13,18 +13,19 @@ const FOV = 42;
 const CAM_Z = 10.5;
 
 const SHORT_VOWELS = (PHONICS_MARKS.find((g) => g.title === 'Short vowels') || { items: [] }).items;
+LETTERS.forEach((item) => getSymbolImage(item));
 
 // ---- Round items -----------------------------------------------------------
 function letterItem(l) {
   return {
-    key: 'L' + l.l, kind: 'letter', display: l.l, cue: l.cue, word: l.word,
+    key: 'L' + l.l, kind: 'letter', display: l.l, cue: l.cue, symbol: l.symbol, word: l.word,
     color: l.color, sound: l.sound, say: l.say || l.sound, ask: 'Find the letter',
   };
 }
 function markItem(m) {
   const src = LETTERS.find((l) => l.word === m.word) || {};
   return {
-    key: 'M' + m.mark, kind: 'mark', display: m.mark, cue: src.cue || '⭐', word: m.word,
+    key: 'M' + m.mark, kind: 'mark', display: m.mark, cue: src.cue || '⭐', symbol: src.symbol, word: m.word,
     color: src.color || '#FFC53D', sound: src.sound || '', say: src.say || src.sound || '', ask: 'Find the vowel mark',
   };
 }
@@ -94,9 +95,22 @@ function palTexture(item) {
   x.font = '800 236px "Baloo 2", "Arial Rounded MT Bold", Arial, sans-serif';
   x.fillText(item.display, CARD / 2, 214);
 
-  // SenseAble picture clue
-  x.font = '146px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-  x.fillText(item.cue, CARD / 2, 414);
+  // SenseAble picture clue, in a white sticker tile
+  x.save();
+  x.fillStyle = '#FFFFFF';
+  x.strokeStyle = 'rgba(31,42,87,0.12)';
+  x.lineWidth = 4;
+  roundPath(x, 158, 312, 196, 162, 30);
+  x.fill();
+  x.stroke();
+  if (!drawSymbol(x, item, 172, 322, 168, 142)) {
+    x.fillStyle = '#1F2A57';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.font = '112px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    x.fillText(item.cue, CARD / 2, 396);
+  }
+  x.restore();
 
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -116,6 +130,7 @@ const CSS = `
 .pals-canvas { position:absolute; inset:0; display:block; touch-action:none; cursor:default; z-index:1; }
 .pals-prompt { gap:10px; }
 .pals-cue { font-size:1.9em; line-height:1; display:inline-flex; align-items:center; }
+.pals-cue-img { width:48px; height:44px; object-fit:contain; background:#fff; border:2px solid #E4EEF7; border-radius:10px; padding:2px; box-sizing:border-box; }
 .pals-find { display:inline-flex; flex-direction:column; line-height:1.1; }
 .pals-find small { font-family:var(--font-body); font-weight:800; font-size:.72rem; color:var(--ink-soft); }
 .pals-word { font-family:var(--font-display); font-weight:800; }
@@ -125,6 +140,7 @@ const CSS = `
 @media (max-width: 640px) {
   .pals-prompt { padding:7px 11px; gap:7px; font-size:.92rem; }
   .pals-cue { font-size:1.5em; }
+  .pals-cue-img { width:40px; height:36px; }
   .pals-hear { padding:7px 12px; font-size:.8rem; }
 }
 `;
@@ -140,7 +156,7 @@ export default {
     const wrap = h('div', { class: 'pals-wrap' });
 
     // ---------- HUD ----------
-    const cueEl = h('span', { class: 'pals-cue', 'aria-hidden': 'true' }, '🍎');
+    const cueEl = h('span', { class: 'pals-cue', 'aria-hidden': 'true' });
     const findSmall = h('small', null, 'Find the letter');
     const wordEl = h('span', { class: 'pals-word' }, 'apple');
     const hearBtn = h('button', { class: 'g-btn g-btn--sm pals-hear', type: 'button', 'aria-label': 'Hear the clue' }, '🔊 Hear it');
@@ -390,7 +406,8 @@ export default {
     function startRound() {
       current = rounds[roundIndex];
       roundEl.textContent = `${roundIndex + 1}/${ROUNDS}`;
-      cueEl.textContent = current.kind === 'letter' ? current.cue : current.display;
+      if (current.kind === 'letter') cueEl.replaceChildren(h('img', { class: 'pals-cue-img', src: current.symbol, alt: '' }));
+      else cueEl.textContent = current.display;
       findSmall.textContent = current.ask;
       wordEl.textContent = current.word;
       const options = buildOptions(current);

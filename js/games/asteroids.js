@@ -350,7 +350,7 @@ export default {
       });
       currentTarget = target;
       if (wordMode) {
-        promptMain.textContent = `Shoot the first letter of ${target.cue} ${target.word}`;
+        promptMain.textContent = `Shoot the first letter of ${target.word}`;
         promptSub.textContent = 'Tap the asteroid with that letter';
       } else {
         promptMain.textContent = `Shoot the letter that says “${target.sound}”`;
