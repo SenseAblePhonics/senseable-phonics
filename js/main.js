@@ -157,6 +157,7 @@ $('#gameGrid')?.addEventListener('click', (e) => {
 
 // ---------- Letter lab ----------
 const STORE_KEY = 'sa_letters_v1';
+const GAMES_KEY = 'sa_games_v1';
 const explored = new Set(Array.isArray(store.get(STORE_KEY, [])) ? store.get(STORE_KEY, []) : []);
 const letterGrid = $('#letterGrid');
 const labCount = $('#labCount');
@@ -314,6 +315,29 @@ function syncLettersSoon() {
       store.set(STORE_KEY, [...explored]);
       renderLetters();
     }
+    // Bring this device's best game scores into the account too.
+    const localGames = store.get(GAMES_KEY, {});
+    if (localGames && typeof localGames === 'object') {
+      const remoteGames = (data.progress && data.progress.games) || {};
+      const merged = { ...remoteGames };
+      let gamesChanged = false;
+      for (const [id, row] of Object.entries(localGames)) {
+        const lb = Number(row && row.best) || 0;
+        const lp = Number(row && row.plays) || 0;
+        if (lb <= 0) continue;
+        const old = merged[id] || {};
+        const next = { ...old, best: Math.max(Number(old.best) || 0, lb), plays: Math.max(Number(old.plays) || 0, lp) };
+        if (next.best !== old.best || next.plays !== old.plays) { merged[id] = next; gamesChanged = true; }
+      }
+      if (gamesChanged) {
+        await fetch('/api/progress', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ progress: { letters: [], lessons: [], games: {}, ...(data.progress || {}), games: merged } }),
+        });
+      }
+    }
     syncLetters();
   } catch (e) { /* signed out */ }
 })();
@@ -335,7 +359,6 @@ function syncLettersSoon() {
 })();
 
 // ---------- Game scores: saved on this device, and to the member account when signed in ----------
-const GAMES_KEY = 'sa_games_v1';
 async function saveGameScore(id, score, max) {
   const s = Math.round(Number(score));
   if (!id || !Number.isFinite(s) || s < 0) return;

@@ -1067,6 +1067,18 @@ function fld(id, label, inputEl, hint) {
   );
 }
 
+// Best arcade score for each game the child has played, from progress.games.
+function arcadeBest(games) {
+  const g = games || {};
+  return GAMES.map((x) => {
+    const row = g[x.id];
+    const best = Number(row && row.best);
+    if (!Number.isFinite(best) || best <= 0) return null;
+    const max = Number(row && row.max);
+    return { ...x, best, max: Number.isFinite(max) && max > 0 ? max : 0 };
+  }).filter(Boolean);
+}
+
 function studentStats(student) {
   const p = student.progress || { letters: [], lessons: [], games: {} };
   const prog = programById(student.program || 'basic');
@@ -1078,7 +1090,7 @@ function studentStats(student) {
     const row = (p.games || {})['quiz-' + id];
     return n + Math.min(3, Math.max(0, Number(row && row.stars) || 0));
   }, 0);
-  return { letters: (p.letters || []).length, lessonsTotal: progLessons.length, lessonsDone: doneCount, stars, next, prog };
+  return { letters: (p.letters || []).length, lessonsTotal: progLessons.length, lessonsDone: doneCount, stars, next, prog, gameBests: arcadeBest(p.games) };
 }
 
 async function emailReport(studentId) {
@@ -1215,6 +1227,10 @@ function studentCard(student, mode) {
       h('b', null, 'Next step: '),
       st.next ? st.next.title : 'All program lessons done — review and celebrate! 🎉'
     ),
+    st.gameBests.length ? h('p', { class: 'mb-student-next' },
+      h('b', null, '🎮 Best game scores: '),
+      st.gameBests.map((g) => `${g.title} ${g.best}${g.max ? ' of ' + g.max : ''}`).join(' · ')
+    ) : null,
     h('div', { class: 'mb-actions' },
       h('button', { class: 'btn btn--coral btn--sm', type: 'button', onclick: () => printOneCard(student) }, '🖨️ Print login card'),
       h('button', { class: 'btn btn--white btn--sm', type: 'button', onclick: () => emailReport(student.id) }, '✉️ Email report'),

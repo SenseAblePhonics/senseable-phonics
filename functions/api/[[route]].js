@@ -79,6 +79,27 @@ function programForLesson(l) {
   return 'basic';
 }
 
+// Arcade game names, in the order the site lists them.
+const GAME_NAMES = {
+  asteroids: 'Star Letters', pals: 'Sound Pals', catcher: 'Letter Catcher', memory: 'Memory Match',
+  builders: 'Block Builders', bubbles: 'Bubble Pop', blend: 'Blend It', trace: 'Trace & Race',
+  rhyme: 'Rhyme Time', safari: 'Sound Safari', breaker: 'Letter Breaker', sightwords: 'Sight Word Flyer',
+};
+
+// Best score for each arcade game the child has played, from progress.games.
+function gameBests(progress) {
+  const g = (progress && progress.games) || {};
+  const out = [];
+  for (const [id, name] of Object.entries(GAME_NAMES)) {
+    const row = g[id];
+    const best = Number(row && row.best);
+    if (!Number.isFinite(best) || best <= 0) continue;
+    const max = Number(row && row.max);
+    out.push({ id, name, best, max: Number.isFinite(max) && max > 0 ? max : 0 });
+  }
+  return out;
+}
+
 function quizStars(progress) {
   const g = (progress && progress.games) || {};
   return QUIZ_SECTIONS.reduce((n, id) => {
@@ -765,13 +786,17 @@ async function emailReport(context) {
     const next = progLessons.find((l) => !p.lessons.includes(l.id));
     const doneCount = progLessons.filter((l) => p.lessons.includes(l.id)).length;
     const stars = quizStars(p);
+    const games = gameBests(p);
+    const gameText = games.length ? games.map((g) => `${g.name} ${g.best}${g.max ? ' of ' + g.max : ''}`).join(' · ') : 'none yet';
     lines.push(`${s.name || 'Student'} (@${s.username || 'student'}) — ${PROGRAM_NAMES[prog]}`);
     lines.push(`  Letters: ${p.letters.length} of 26 · Lessons: ${doneCount} of ${progLessons.length} · Check stars: ${stars} of 18`);
+    lines.push(`  Best game scores: ${gameText}`);
     lines.push(`  Next step: ${next ? next.title : 'All program lessons done. Review and celebrate!'}`);
     lines.push('');
     htmlBits.push(`<div style="border-top:2px dashed #DDE7F5;padding-top:12px;margin-top:12px">
 <p style="margin:0 0 4px"><b>${esc(s.name || 'Student')}</b> (@${esc(s.username || 'student')}) — ${esc(PROGRAM_NAMES[prog])}</p>
 <p style="margin:0">Letters: <b>${p.letters.length} of 26</b> · Lessons: <b>${doneCount} of ${progLessons.length}</b> · Check stars: <b>${stars} of 18</b></p>
+<p style="margin:4px 0 0">Best game scores: <b>${esc(gameText)}</b></p>
 <p style="margin:4px 0 0">Next step: <b>${esc(next ? next.title : 'All program lessons done. Review and celebrate!')}</b></p>
 </div>`);
   }
